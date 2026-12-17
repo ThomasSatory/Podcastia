@@ -1,0 +1,54 @@
+# Saison 0 — les fondamentaux, du classifieur d'images aux papiers de recherche.
+# L'auditeur a déjà entraîné un classifieur d'images et pratique RAG et MCP :
+# ces deux-là servent d'exemples, pas de sujets.
+
+episodes:
+  - number: 1
+    title: "Du classifieur de photos au réseau de neurones"
+    topics: [neurone artificiel, couches, fonction de perte, descente de gradient, rétropropagation, surapprentissage]
+    hook: "Partir du classifieur de photos que l'auditeur a déjà entraîné et expliquer ce qui s'est réellement passé pendant l'entraînement."
+
+  - number: 2
+    title: "Les embeddings : transformer le sens en coordonnées"
+    topics: [vecteur, espace d'embedding, similarité cosinus, word2vec, embeddings de phrases, recherche vectorielle]
+    hook: "C'est exactement ce qui fait marcher la recherche dans un RAG."
+
+  - number: 3
+    title: "L'attention et les Transformers"
+    topics: [séquence, attention, requête-clé-valeur, multi-têtes, encodage de position, architecture Transformer]
+    hook: "Pourquoi le papier 'Attention Is All You Need' a tout changé en 2017."
+
+  - number: 4
+    title: "Comment un LLM écrit : tokens et mot suivant"
+    topics: [tokenisation, prédiction du token suivant, logits, softmax, température, fenêtre de contexte, hallucinations]
+    hook: "Ce qui se passe entre l'envoi d'un prompt et la réponse affichée."
+
+  - number: 5
+    title: "Pré-entraînement, fine-tuning et RLHF"
+    topics: [pré-entraînement, lois d'échelle, fine-tuning supervisé, LoRA, RLHF, DPO, alignement]
+    hook: "Pourquoi un modèle brut n'est pas un assistant, et comment on le transforme."
+
+  - number: 6
+    title: "Les modèles de raisonnement"
+    topics: [chain-of-thought, calcul au moment de l'inférence, apprentissage par renforcement sur vérificateur, tool use, agents]
+    hook: "Pourquoi les modèles récents 'réfléchissent' avant de répondre, et le lien avec les agents."
+
+  - number: 7
+    title: "Les modèles de diffusion"
+    topics: [bruit gaussien, débruitage, U-Net et DiT, espace latent, guidage par le texte, génération vidéo]
+    hook: "Comment on génère une image en partant de pure neige."
+
+  - number: 8
+    title: "Le multimodal : quand un modèle voit et entend"
+    topics: [Vision Transformer, patchs d'image, CLIP, modèles vision-langage, audio et voix]
+    hook: "Le retour du classifieur d'images, version 2026."
+
+  - number: 9
+    title: "Benchmarks et évaluation : ne pas se faire avoir"
+    topics: [benchmark, contamination, MMLU et SWE-bench, LLM-as-a-judge, évaluer un assistant en production]
+    hook: "Comment lire un tableau de résultats sans se faire avoir par les chiffres."
+
+  - number: 10
+    title: "Comment lire un papier de recherche IA"
+    topics: [structure d'un papier, abstract, méthode, ablations, limites, arXiv et Hugging Face Papers]
+    hook: "Préparer l'auditeur aux épisodes quotidiens."

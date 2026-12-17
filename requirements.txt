@@ -1,0 +1,6 @@
+requests>=2.31
+pyyaml>=6.0
+edge-tts>=7.0
+pypdf>=5.0
+# Optionnel, voix 100 % locales :
+# piper-tts>=1.3

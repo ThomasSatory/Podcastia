@@ -1,0 +1,59 @@
+# Configuration du podcast — modifie librement.
+
+podcast:
+  title: "Papiers IA du jour"
+  description: "Les papiers de recherche IA qui comptent, expliqués à plusieurs voix."
+  author: "Toam"
+  language: "fr"
+  # URL publique où le dossier public/ est servi (ton VPS). Sert au flux RSS.
+  base_url: "https://podcast.example.com"
+
+# Ce qui rend un papier pertinent pour toi. Claude s'en sert pour noter les papiers.
+profile: >
+  Développeur Java (bac+5 ingénierie logicielle) qui se forme à l'AI engineering :
+  intégrer des assistants IA dans des produits (ex. déplacer un rendez-vous ou
+  ajouter un rappel en langage naturel), agents, tool use, MCP, RAG, évaluation,
+  fiabilité et coût des LLM en production. Intérêt modéré pour la génération
+  d'images/vidéo. Peu d'intérêt pour la théorie mathématique pure, la robotique
+  ou les benchmarks de niche.
+
+selection:
+  max_papers: 3          # papiers maximum par épisode
+  min_score: 6           # note minimale (sur 10) pour être retenu
+  lookback_days: 3       # fenêtre de recherche (les papiers déjà traités sont ignorés)
+  max_candidates: 40     # papiers les plus votés envoyés à Claude pour notation
+  fulltext_chars: 40000  # texte du papier transmis au scénariste (tronqué)
+
+# Les voix du podcast : autant de personnages que tu veux (2 à 4 conseillé).
+# Voix edge-tts françaises : fr-FR-DeniseNeural, fr-FR-HenriNeural,
+# fr-FR-EloiseNeural, fr-FR-RemyMultilingualNeural, fr-FR-VivienneMultilingualNeural
+speakers:
+  - name: "Camille"
+    role: "animatrice et pédagogue : explique les idées avec des analogies concrètes"
+    voice: "fr-FR-DeniseNeural"
+    piper_model: "fr_FR-siwis-medium"
+  - name: "Hugo"
+    role: "développeur curieux qui connaît le RAG et MCP en pratique mais pas les fondamentaux ; pose les questions que l'auditeur se pose"
+    voice: "fr-FR-HenriNeural"
+    piper_model: "fr_FR-gilles-low"
+  - name: "Léa"
+    role: "chercheuse un peu sceptique : nuance les résultats, pointe les limites et les benchmarks douteux"
+    voice: "fr-FR-VivienneMultilingualNeural"
+    piper_model: "fr_FR-upmc-medium"
+
+episode:
+  daily_minutes: 15      # durée visée d'un épisode quotidien
+  course_minutes: 20     # durée visée d'un épisode de la saison 0
+  words_per_minute: 150
+  pause_ms: 350          # silence entre deux répliques
+
+tts:
+  engine: "edge"         # "edge" (gratuit, en ligne) ou "piper" (gratuit, local)
+  rate: "+5%"            # vitesse de lecture edge-tts
+  bitrate: "96k"
+
+llm:
+  # Claude Code en mode non interactif, connecté à ton abonnement.
+  command: "claude"      # chemin complet conseillé dans le cron, ex. /home/toam/.local/bin/claude
+  model: null            # ex. "sonnet" ou "opus" ; null = modèle par défaut
+  timeout_seconds: 1200
