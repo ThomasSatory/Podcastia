@@ -1,6 +1,7 @@
 """Point d'entrée.
 
   python -m podcast daily              # épisode quotidien (papiers du jour)
+  python -m podcast weekly             # épisode de la semaine (le meilleur des papiers de la semaine)
   python -m podcast course --episode 1 # un épisode de la saison 0
   python -m podcast course --all       # toute la saison 0
   python -m podcast feed               # régénère le flux RSS
@@ -11,7 +12,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from . import config as C
 from .feed import add_episode, build_feed
@@ -68,6 +69,54 @@ def cmd_daily(args, cfg) -> int:
     # L'état n'est mis à jour qu'après réussite, pour pouvoir relancer en cas d'erreur.
     if not args.script_only:
         C.mark_covered([p.id for p, *_ in chosen])
+        publies = C.STATE_DIR / "publies.json"  # papiers déjà racontés : l'épisode de la semaine ne les reprend pas
+        C.write_json(publies, sorted(set(C.read_json(publies, [])) | {p.id for p, *_ in chosen}))
+        C.add_concepts(script["new_concepts"])
+    return 0
+
+
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+
+
+def _periode(debut: date, fin: date) -> str:
+    if debut.month == fin.month:
+        return f"du {debut.day} au {fin.day} {MOIS[fin.month - 1]}"
+    return f"du {debut.day} {MOIS[debut.month - 1]} au {fin.day} {MOIS[fin.month - 1]}"
+
+
+def cmd_weekly(args, cfg) -> int:
+    """Épisode de la semaine : les papiers les plus marquants du lundi à aujourd'hui, en un seul épisode.
+    Même agent éditorial que le quotidien, sur une fenêtre plus large ; les notes minimales sont celles de
+    selection.weekly_* : un récapitulatif garde les meilleurs papiers de la semaine, même si aucun ne valait
+    un épisode du jour à lui seul."""
+    today = date.fromisoformat(args.date) if args.date else date.today()
+    lundi = today - timedelta(days=today.weekday())
+    fin = min(today, lundi + timedelta(days=4))
+    sel = dict(cfg["selection"])
+    sel["min_score"] = sel.get("weekly_min_score", sel["min_score"])
+    sel["shortlist_min_score"] = sel.get("weekly_shortlist_min_score", sel["shortlist_min_score"])
+    sel["shortlist_size"] = sel.get("weekly_shortlist_size", sel["shortlist_size"])
+    sel["max_papers"] = sel.get("weekly_max_papers", sel["max_papers"])
+    wcfg = {**cfg, "selection": sel}
+    # Les papiers relus et écartés ces derniers jours restent candidats : la barre de la semaine est différente.
+    exclus = set(C.read_json(C.STATE_DIR / "publies.json", []))
+    candidates = fetch_candidates(fin, (fin - lundi).days + 2, exclus, sel.get("weekly_max_candidates", 60))
+    log.info("Semaine %s : %d papiers candidats", _periode(lundi, fin), len(candidates))
+    chosen, journal = decide(candidates, wcfg, fetch_fulltext)
+    C.write_json(C.STATE_DIR / "decisions" / f"semaine-{lundi.isoformat()}.json", journal)
+    if not chosen:
+        log.info("Rien d'assez solide cette semaine : pas d'épisode.")
+        return 0
+    papers = [(p, text, s) for p, s, text in chosen]
+    periode = _periode(lundi, fin)
+    script = write_daily(papers, C.known_concepts(), cfg, semaine=periode)
+    titre = f"La semaine {periode} · {script.get('title', '')}".rstrip(" ·")
+    stamp = datetime.combine(fin, datetime.now().time()).replace(microsecond=0).isoformat()
+    if _publish(script, f"{lundi.isoformat()}-semaine", cfg, args.script_only, {"title": titre, "date": stamp}):
+        ids = [p.id for p, *_ in chosen]
+        C.mark_covered(ids)
+        C.write_json(C.STATE_DIR / "publies.json", sorted(exclus | set(ids)))
         C.add_concepts(script["new_concepts"])
     return 0
 
@@ -129,6 +178,9 @@ def main() -> int:
     d.add_argument("--date", help="AAAA-MM-JJ (par défaut : aujourd'hui)")
     d.add_argument("--force", action="store_true", help="tourner même le week-end")
     d.add_argument("--script-only", action="store_true")
+    w = sub.add_parser("weekly", help="épisode de la semaine")
+    w.add_argument("--date", help="un jour de la semaine voulue, AAAA-MM-JJ (par défaut : aujourd'hui)")
+    w.add_argument("--script-only", action="store_true")
     c = sub.add_parser("course", help="saison 0")
     c.add_argument("--episode", type=int)
     c.add_argument("--all", action="store_true")
@@ -142,6 +194,8 @@ def main() -> int:
     cfg = C.load_config()
     if args.cmd == "daily":
         return cmd_daily(args, cfg)
+    if args.cmd == "weekly":
+        return cmd_weekly(args, cfg)
     if args.cmd == "course":
         return cmd_course(args, cfg)
     if args.cmd == "idees":

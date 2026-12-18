@@ -59,8 +59,9 @@ def _validate(script: dict, cfg: dict[str, Any]) -> dict:
     return script
 
 
-def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: dict[str, Any]) -> dict:
-    """papers : liste de (Paper, texte intégral, notation)."""
+def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: dict[str, Any], semaine: str | None = None) -> dict:
+    """papers : liste de (Paper, texte intégral, notation). semaine : « du 14 au 18 décembre » pour l'épisode
+    de la semaine (le meilleur de la semaine écoulée) au lieu de l'épisode quotidien."""
     blocks = []
     for i, (p, text, score) in enumerate(papers, 1):
         blocks.append(
@@ -68,7 +69,10 @@ def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: di
             f"Pourquoi il a été retenu : {score.get('raison', '')}\n"
             f"Code : {p.github or 'non indiqué'}\n\nTexte :\n{text}"
         )
-    prompt = f"""Écris le script de l'épisode quotidien d'un podcast qui explique la recherche en IA.
+    cadre = (f"l'épisode de la semaine ({semaine}) d'un podcast qui explique la recherche en IA : "
+             "les papiers les plus marquants de la semaine écoulée, pour qui n'a pas suivi l'actualité au jour le jour"
+             if semaine else "l'épisode quotidien d'un podcast qui explique la recherche en IA")
+    prompt = f"""Écris le script de {cadre}.
 
 Auditeurs : {cfg['profile']}
 
@@ -79,7 +83,7 @@ Personnages :
 {_cast(cfg)}
 
 Déroulé :
-1. Accroche courte et annonce des {len(papers)} papier(s).
+1. Accroche courte et annonce des {len(papers)} papier(s){' retenus parmi ceux de la semaine' if semaine else ''}.
 2. Pour chaque papier : si une notion de base nécessaire n'est pas dans la liste des notions connues, l'expliquer d'abord simplement (1 à 3 minutes).
    Puis : le problème, l'idée clé, comment ça marche, les résultats, les limites (rôle du personnage sceptique),
    et ce que ça change concrètement pour quelqu'un qui intègre de l'IA dans un produit.

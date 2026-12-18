@@ -26,6 +26,13 @@ selection:
   shortlist_size: 6      # papiers relus en entier par l'agent éditorial
   shortlist_min_score: 6 # note minimale au premier tri pour être relu
   fulltext_chars: 40000  # texte du papier transmis au scénariste (tronqué)
+  # Épisode de la semaine (python -m podcast weekly) : les meilleurs papiers du lundi à aujourd'hui,
+  # même s'ils ne valaient pas un épisode du jour à eux seuls (d'où une barre plus basse).
+  weekly_min_score: 5
+  weekly_shortlist_min_score: 5
+  weekly_max_papers: 3
+  weekly_shortlist_size: 8
+  weekly_max_candidates: 60
 
 # Les voix du podcast : autant de personnages que tu veux (2 à 4 conseillé).
 # Voix edge-tts françaises : fr-FR-DeniseNeural, fr-FR-HenriNeural,

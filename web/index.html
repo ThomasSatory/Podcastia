@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Papiers IA du jour</title>
-<meta name="description" content="Un podcast en français pour comprendre l'IA : les bases d'abord, puis les papiers de recherche qui comptent.">
+<meta name="description" content="Un podcast en français sur la recherche en IA : les papiers qui comptent, expliqués à trois voix. Et les bases pour qui débute.">
 <link rel="alternate" type="application/rss+xml" title="Papiers IA du jour" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +45,8 @@
   .latest .cv { width: 76px; border-radius: 3px; overflow: hidden; display: block; }
   .latest small, .feat small { display: block; color: var(--ink-3); font-size: 14px; }
   .latest b { display: block; font-weight: 600; font-size: 17px; line-height: 1.3; }
+  a.latest { text-decoration: none; }
+  .latest .num { width: 76px; aspect-ratio: 1; border-radius: 3px; display: grid; place-items: center; background: var(--bg-3); font: 800 24px/1 var(--display); color: var(--hot); letter-spacing: -.03em; }
 
   .feat { position: relative; text-align: left; display: block; width: 100%; }
   .feat .sleeve { width: 82%; }
@@ -76,6 +78,7 @@
   .sh p { margin: 10px 0 0; color: var(--ink-2); max-width: 56ch; }
   .count { color: var(--ink-3); font-size: 15px; font-variant-numeric: tabular-nums; }
   .meter { display: flex; align-items: center; gap: 12px; }
+  .meter[hidden] { display: none; }
   .meter i { display: block; width: 140px; height: 4px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
   .meter i b { display: block; height: 100%; background: var(--hot); }
 
@@ -184,33 +187,25 @@
   <header class="top">
     <a class="brand" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#f2b33d"/><circle cx="15" cy="15" r="4.5" fill="#23201d"/><path d="M15 0a15 15 0 0 1 15 15H15z" fill="#d9472b"/></svg>Papiers IA du jour</a>
     <nav aria-label="Rubriques">
-      <a class="hide-s" href="#bases">Les bases</a>
       <a class="hide-s" href="#actu">L’actualité</a>
       <a class="hide-s" href="#idees">Idées</a>
+      <a class="hide-s" href="#bases">Les bases</a>
       <a class="rss" href="feed.xml">Flux RSS</a>
     </nav>
   </header>
 
   <div class="hero">
     <div>
-      <h1>Comprendre l’IA, <span>à voix haute.</span></h1>
-      <p class="pitch">Trois voix, des explications claires. D’abord les bases, dans l’ordre. Puis chaque jour ouvré, les papiers de recherche qui valent le détour.</p>
+      <h1>La recherche en IA, <span>à voix haute.</span></h1>
+      <p class="pitch">Chaque jour ouvré, les papiers de recherche qui valent le détour, expliqués à trois voix. Pas d’épisode les jours sans papier assez solide.</p>
       <div id="latest"></div>
     </div>
     <div id="feat"></div>
   </div>
 
-  <section id="bases">
-    <div class="sh">
-      <div><h2>Les bases</h2><p>De l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
-      <div class="meter"><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
-    </div>
-    <div id="basesList"></div>
-  </section>
-
   <section id="actu">
     <div class="sh">
-      <div><h2>L’actualité des papiers</h2><p>Les recherches du moment, triées sur le volet. Pas d’épisode les jours sans papier assez solide.</p></div>
+      <div><h2>L’actualité des papiers</h2><p>Les recherches du moment, triées sur le volet. Un épisode par semaine en résumé, et un par jour quand un papier le mérite.</p></div>
       <span class="count" id="dailyCount"></span>
     </div>
     <ul class="crate" id="dailyList" style="margin-top:32px"></ul>
@@ -232,6 +227,14 @@
       </form>
       <ul class="wish" id="ideaList"><li class="empty">Chargement…</li></ul>
     </div>
+  </section>
+
+  <section id="bases">
+    <div class="sh">
+      <div><h2>Les bases</h2><p>Pour qui débute : de l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
+      <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
+    </div>
+    <div id="basesList"></div>
   </section>
 
   <footer class="notes">
@@ -293,8 +296,8 @@
       if (p > 30 && e.dur) return { done: false, pos: p, pct: Math.min(99, Math.round(p / e.dur * 100)), label: `${P.fmt(p)} / ${P.mins(e)}` };
       return { done: false, pos: 0, pct: 0, label: P.mins(e) };
     },
-    /** Épisode conseillé : la prochaine base non écoutée, sinon le dernier quotidien. */
-    next: () => P.bases.find(e => !P.done(e)) || P.daily[0] || P.bases[0],
+    /** Épisode lu par défaut : le dernier épisode de l'actualité, sinon la prochaine base non écoutée. */
+    next: () => P.daily[0] || P.bases.find(e => !P.done(e)) || P.bases[0],
     /** Programme des bases complet, publié ou non : [{n, partie, titre, ep|null}] */
     syllabus() {
       const byNo = new Map(P.bases.map(e => [e.ep, e]));
@@ -366,10 +369,10 @@
       const q = s => it.querySelector(s)?.textContent?.trim() || "";
       const tag = n => it.getElementsByTagName(n)[0]?.textContent?.trim() || "";
       const dur = (tag("itunes:duration") || "0").split(":").map(Number).reduce((a, b) => a * 60 + b, 0);
-      const title = q("title"), m = title.match(/^Les bases (\d+)\/\d+ · (.*)$/);
+      const title = q("title"), m = title.match(/^Les bases (\d+)\/\d+ · (.*)$/), w = title.match(/^La semaine (.+?) · (.*)$/);
       const ep = +tag("itunes:episode") || (m ? +m[1] : 0);
       const enc = it.querySelector("enclosure")?.getAttribute("url");
-      return { title: m ? m[2] : title, full: title, description: q("description"), guid: q("guid"),
+      return { title: m ? m[2] : w ? w[2] : title, full: title, semaine: w ? w[1] : null, description: q("description"), guid: q("guid"),
         url: enc && new URL(enc, feedUrl).href, date: new Date(q("pubDate")), dur, ep, base: !!m || /^s00e/.test(q("guid")) };
     }).filter(e => e.url);
   }
@@ -445,6 +448,10 @@ const PALETTES = [
   ["#0f6e6e", "#e9d8a6", "#bb3e2e", "#141414", "#e9d8a6"],  // Le contexte
 ];
 const DAILY_PAL = ["#ecebe6", "#141414", "#d9472b", "#7a8a99", "#141414"];
+const WEEK_PAL = ["#141414", "#f2b33d", "#d9472b", "#ecebe6", "#ecebe6"];
+/** Numéro de semaine ISO (S51…). */
+const weekNo = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
 const parts = [];
 const palFor = partie => { let i = parts.indexOf(partie); if (i < 0) { parts.push(partie); i = parts.length - 1; } return PALETTES[i % PALETTES.length]; };
 
@@ -506,9 +513,12 @@ const partOf = new Map();
 function coverFor(e, outline = false) {
   if (e.base) return cover({ seed: e.ep, pal: palFor(partOf.get(e.ep) || ""), big: String(e.ep).padStart(2, "0"), small: "les bases", label: `Pochette, les bases n° ${e.ep}` });
   const seed = +e.date.toISOString().slice(0, 10).replace(/-/g, "") % 9973;
+  if (e.semaine) return cover({ seed, pal: WEEK_PAL, big: "S" + weekNo(e.date), small: "la semaine", label: `Pochette, la semaine ${e.semaine}` });
   return cover({ seed, pal: DAILY_PAL, big: dayNo(e.date), small: monthShort(e.date) + " " + e.date.getFullYear(), label: `Pochette du ${P.longDay(e.date)}` });
 }
-const labelColor = e => e.base ? palFor(partOf.get(e.ep) || "")[1] : DAILY_PAL[2];
+const labelColor = e => e.base ? palFor(partOf.get(e.ep) || "")[1] : (e.semaine ? WEEK_PAL : DAILY_PAL)[2];
+/** Ce qu'on dit d'un épisode de l'actualité : son jour, ou sa semaine. */
+const whenOf = (e, long) => e.semaine ? "La semaine " + e.semaine : long ? P.longDay(e.date) : P.shortDay(e.date);
 
 function sleeve(inner, e) { return `<span class="sleeve"><span class="disc" style="--lab:${e ? labelColor(e) : "#f2b33d"}"></span><span class="cv">${inner}</span></span>`; }
 
@@ -536,25 +546,31 @@ function render() {
           + `<span class="t">${esc(s.titre)}</span><span class="m">n° ${s.n} · à venir</span></div></li>`).join("") + `</ul>`;
   }).join("");
   const total = syl.length, heard = P.bases.filter(P.done).length;
+  const startedBases = heard > 0 || P.bases.some(e => P.pos(e) > 30);
+  $("basesMeter").hidden = !startedBases;
   $("basesCount").textContent = `${heard} sur ${total} écoutés`;
   $("basesBar").style.width = (total ? heard / total * 100 : 0) + "%";
 
-  $("dailyList").innerHTML = P.daily.length ? P.daily.map(e => item(e, P.shortDay(e.date) + " · " + P.mins(e))).join("")
+  $("dailyList").innerHTML = P.daily.length ? P.daily.map(e => item(e, whenOf(e) + " · " + P.mins(e))).join("")
     : `<li class="empty">Le premier épisode arrive un matin de semaine, dès qu’un papier le mérite.</li>`;
   $("dailyCount").textContent = P.daily.length ? `${P.daily.length} épisode${P.daily.length > 1 ? "s" : ""}` : "";
 
-  // Par où commencer
+  // En vitrine : le dernier épisode de l'actualité ; les bases ne viennent qu'en accès discret
   const nb = P.bases.find(e => !P.done(e));
-  const feat = nb || P.daily[0];
+  const feat = P.daily[0] || nb;
   if (feat) {
-    const started = P.bases.some(P.done) || P.pos(feat) > 30;
-    const kick = feat.base ? (started ? `Reprends les bases · n° ${feat.ep}` : "Nouveau ? Commence ici") : "Le dernier épisode";
+    const kick = feat.base ? "En attendant le premier épisode, les bases" : (feat.semaine ? "Le dernier épisode · la semaine " + feat.semaine : "Le dernier épisode · " + P.longDay(feat.date));
     $("feat").innerHTML = `<button class="feat" data-guid="${esc(feat.guid)}" aria-label="${esc(kick + " : " + feat.title)}">${sleeve(coverFor(feat), feat)}`
       + `<span class="info"><span><small>${esc(kick)} · ${esc(P.mins(feat))}</small><b>${esc(feat.title)}</b></span><span class="bigplay" aria-hidden="true">${PLAY}</span></span></button>`;
   }
-  const lt = P.daily[0];
-  $("latest").innerHTML = lt && lt !== feat ? `<button class="latest" data-guid="${esc(lt.guid)}"><span class="cv">${coverFor(lt)}</span>`
-    + `<span><small>Le dernier épisode · ${esc(P.longDay(lt.date))}</small><b>${esc(lt.title)}</b></span></button>` : "";
+  // Accès aux bases : reprendre là où on en est, sinon une invitation pour qui débute
+  if (feat && !feat.base && nb && startedBases)
+    $("latest").innerHTML = `<button class="latest" data-guid="${esc(nb.guid)}"><span class="cv">${coverFor(nb)}</span>`
+      + `<span><small>Reprends les bases · n° ${nb.ep} · ${esc(P.mins(nb))}</small><b>${esc(nb.title)}</b></span></button>`;
+  else if (feat && !feat.base && total)
+    $("latest").innerHTML = `<a class="latest" href="#bases"><span class="num" aria-hidden="true">${total}</span>`
+      + `<span><small>Débutant en IA ?</small><b>Les bases, en ${total} épisodes à écouter dans l’ordre</b></span></a>`;
+  else $("latest").innerHTML = "";
 
   document.querySelectorAll("[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
 }
@@ -565,7 +581,7 @@ P.on("data", render).on("progress", render).on("error", () => $("basesList").inn
 P.on("track", e => {
   $("player").classList.add("on");
   $("pcv").innerHTML = coverFor(e);
-  $("nk").textContent = e.base ? `Les bases · n° ${e.ep}` : P.longDay(e.date);
+  $("nk").textContent = e.base ? `Les bases · n° ${e.ep}` : whenOf(e, true);
   $("nt").textContent = e.title;
   render();
 });

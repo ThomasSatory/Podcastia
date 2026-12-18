@@ -50,6 +50,9 @@ which claude         # mets ce chemin dans config.yaml → llm.command
 
 # Épisode du jour
 .venv/bin/python -m podcast daily
+
+# Épisode de la semaine : les meilleurs papiers du lundi à aujourd'hui (barre plus basse, selection.weekly_*)
+.venv/bin/python -m podcast weekly
 .venv/bin/python -m podcast daily --date 2026-12-16 --script-only
 ```
 
