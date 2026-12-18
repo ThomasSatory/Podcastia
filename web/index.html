@@ -525,9 +525,11 @@
     mins: e => Math.max(1, Math.round(e.dur / 60)) + " min",
     longDay: d => d.toLocaleDateString(P.locale(), { weekday: "long", day: "numeric", month: "long" }),
     shortDay: d => d.toLocaleDateString(P.locale(), { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, ""),
-    /** « du 14 au 18 décembre » / « 14–18 December » : la semaine (lundi → vendredi) d'un épisode hebdo. */
+    /** « du 14 au 20 décembre » / « 14–20 December » : la semaine d'un épisode hebdo, du lundi au jour de sa
+     *  publication (le dimanche ; le vendredi pour les premiers). */
     weekRange(e) {
-      const a = e.monday, b = new Date(a); b.setDate(a.getDate() + 4);
+      const a = e.monday, b = new Date(e.date); b.setHours(0, 0, 0, 0);
+      if (b < a || b - a > 6 * 864e5) b.setTime(a.getTime() + 6 * 864e5);
       const loc = P.locale(), sameM = a.getMonth() === b.getMonth();
       const dm = d => d.toLocaleDateString(loc, { day: "numeric", month: "long" });
       if (P.lang === "fr") return sameM ? `du ${a.getDate()} au ${dm(b)}` : `du ${dm(a)} au ${dm(b)}`;
@@ -790,7 +792,7 @@ const I18N = {
     listened: t => `${t} écoutées`, no: n => `n° ${n}`, basesKick: n => `Les bases · n° ${n}`, week: r => `La semaine ${r}`, weekShort: "la semaine", basesShort: "les bases",
     open: "Ouvrir", listen: "Écouter", resume: t => `Reprendre à ${t}`, again: "Réécouter",
     onlyIn: l => l === "fr" ? "en français seulement" : "en anglais seulement",
-    emptyActu: "Le premier épisode de la semaine arrive vendredi.", error: "Impossible de charger les épisodes. Réessaie dans un instant.",
+    emptyActu: "Le premier épisode de la semaine arrive dimanche.", error: "Impossible de charger les épisodes. Réessaie dans un instant.",
     ideasEmpty: "Aucune idée pour l’instant : à toi de jouer.", ideasDown: "La boîte à idées est momentanément indisponible.",
     votedFor: "Tu as voté pour", voteFor: "Voter pour", votes: n => `${n} vote${n > 1 ? "s" : ""}`, proposedBy: p => `proposé par ${p}`, ideasN: n => `${n} idée${n > 1 ? "s" : ""}`,
     status: { "proposée": "proposée", "retenue": "retenue", "publiée": "publiée" },
@@ -820,7 +822,7 @@ const I18N = {
     listened: t => `${t} in`, no: n => `no. ${n}`, basesKick: n => `The basics · no. ${n}`, week: r => `Week of ${r}`, weekShort: "weekly", basesShort: "the basics",
     open: "Open", listen: "Play", resume: t => `Resume at ${t}`, again: "Play again",
     onlyIn: l => l === "fr" ? "French only" : "English only",
-    emptyActu: "The first weekly episode comes out on Friday.", error: "Couldn’t load the episodes. Try again in a moment.",
+    emptyActu: "The first weekly episode comes out on Sunday.", error: "Couldn’t load the episodes. Try again in a moment.",
     ideasEmpty: "No ideas yet: be the first.", ideasDown: "The idea box is temporarily unavailable.",
     votedFor: "You voted for", voteFor: "Vote for", votes: n => `${n} vote${n > 1 ? "s" : ""}`, proposedBy: p => `suggested by ${p}`, ideasN: n => `${n} idea${n > 1 ? "s" : ""}`,
     status: { "proposée": "suggested", "retenue": "picked", "publiée": "published" },

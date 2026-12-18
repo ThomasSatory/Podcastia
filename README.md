@@ -4,7 +4,7 @@ Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupar
 
 **Les bases** : un programme d'épisodes d'environ 10 à 12 minutes sur les fondamentaux (`curriculum.yaml`, principes dans `docs/pedagogie.md`), à générer une fois puis à compléter avec les idées des auditeurs. Chacun a une fiche de révision (résumé, schémas, petite simulation, questions d'auto-évaluation).
 
-**L'épisode de la semaine**, chaque vendredi matin :
+**L'épisode de la semaine**, chaque dimanche soir, sur les papiers du lundi au dimanche (toute la semaine suivante pour l'écouter) :
 
 1. récupère les papiers de recherche IA les plus votés de la semaine sur **Hugging Face Daily Papers** (sans ceux déjà racontés) ;
 2. confie le choix à un **agent éditorial** en deux étapes : présélection sur les résumés, puis lecture complète et décision (utilité, portée, solidité pour le public décrit dans `config.yaml` → `profile`). Une semaine sans papier assez solide, aucun épisode ; chaque décision est notée dans `state/decisions/` ;
@@ -65,15 +65,15 @@ which claude         # mets ce chemin dans config.yaml → llm.command
 
 Fichiers publiés (dans `public/`) : `episodes/<id>.mp3` et `<id>.en.mp3`, `transcripts/<id>.<lang>.json` (répliques avec leur début estimé en secondes), `revision/<id>.<lang>.html` (fiches), `catalogue.json` (lu par la page), `programme.json` (page et widget), `feed.xml`, `feed-en.xml`.
 
-## Planification, le vendredi
+## Planification, le dimanche
 
 `crontab -e` (remplace l'ancienne ligne `run_daily.sh`) :
 
 ```
-30 6 * * 5  /home/<toi>/podcastia/run_weekly.sh
+0 17 * * 0  /home/<toi>/podcastia/run_weekly.sh
 ```
 
-Le cron suit le fuseau de la machine : sur un VPS en UTC, `30 6` tombe à 7h30 à Paris (8h30 l'été).
+Le cron suit le fuseau de la machine : sur un VPS en UTC, `0 17` tombe à 18h à Paris (19h l'été). L'épisode couvre le lundi au dimanche ; la recherche remonte aussi au samedi et au dimanche précédents, pour ne rien perdre de ce qui est sorti après l'épisode d'avant. Une semaine déjà publiée n'est pas refaite (`weekly --force` pour la refaire).
 
 Les journaux sont dans `logs/`. En cas d'échec, relance simplement : l'état (papiers traités, notions connues) n'est mis à jour qu'après une publication réussie. Si seul l'audio a échoué (Gradium occupé), `weekly --audio-only` reprend les scripts déjà écrits.
 

@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
 from . import config as C
-from .feed import add_episode, build_feed, paper_ref, write_transcript
+from .feed import add_episode, build_feed, load_episodes, paper_ref, write_transcript
 from .fetch import fetch_candidates, fetch_fulltext
 from .script import adapt_english, plan_examples, to_markdown, write_course, write_daily
 from .select import decide
@@ -150,13 +150,14 @@ def _period(debut: date, fin: date) -> str:
 
 
 def cmd_weekly(args, cfg) -> int:
-    """Épisode de la semaine : les papiers les plus marquants du lundi à aujourd'hui, en un seul épisode.
+    """Épisode de la semaine, publié le dimanche : les papiers les plus marquants du lundi à aujourd'hui (dimanche
+    compris), en un seul épisode, pour laisser toute la semaine suivante pour l'écouter.
     Même agent éditorial que le quotidien, sur une fenêtre plus large ; les notes minimales sont celles de
     selection.weekly_* : un récapitulatif garde les meilleurs papiers de la semaine, même si aucun ne valait
     un épisode du jour à lui seul."""
     today = date.fromisoformat(args.date) if args.date else date.today()
     lundi = today - timedelta(days=today.weekday())
-    fin = min(today, lundi + timedelta(days=4))
+    fin = min(today, lundi + timedelta(days=6))
     sel = dict(cfg["selection"])
     sel["min_score"] = sel.get("weekly_min_score", sel["min_score"])
     sel["shortlist_min_score"] = sel.get("weekly_shortlist_min_score", sel["shortlist_min_score"])
@@ -167,6 +168,10 @@ def cmd_weekly(args, cfg) -> int:
     periode, slug, langs = _periode(lundi, fin), f"{lundi.isoformat()}-semaine", _langs(args.lang)
     journal_f = C.STATE_DIR / "decisions" / f"semaine-{lundi.isoformat()}.json"
     noms = {"fr": periode, "en": _period(lundi, fin)}
+    if not args.audio_only and not args.force and any(e["id"] == slug for e in load_episodes()):
+        # Une semaine déjà publiée (par exemple un vendredi, avant le passage au dimanche) n'est pas écrasée.
+        log.info("Semaine %s : épisode déjà publié (--force pour le refaire).", periode)
+        return 0
     if args.audio_only:
         # Scripts déjà écrits (par exemple quand Gradium était occupé) : seulement l'audio et la publication.
         try:
@@ -332,9 +337,10 @@ def main() -> int:
     d.add_argument("--force", action="store_true", help="tourner même le week-end")
     d.add_argument("--script-only", action="store_true")
     d.add_argument("--lang", choices=["fr", "en", "all"], default="all")
-    w = sub.add_parser("weekly", help="épisode de la semaine (planifié le vendredi)")
+    w = sub.add_parser("weekly", help="épisode de la semaine (planifié le dimanche)")
     w.add_argument("--date", help="un jour de la semaine voulue, AAAA-MM-JJ (par défaut : aujourd'hui)")
     w.add_argument("--script-only", action="store_true")
+    w.add_argument("--force", action="store_true", help="refaire une semaine déjà publiée")
     w.add_argument("--audio-only", action="store_true", help="synthétise l'audio du script de la semaine déjà écrit")
     w.add_argument("--lang", choices=["fr", "en", "all"], default="all")
     c = sub.add_parser("course", help="les bases")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lancé par cron le vendredi matin : l'épisode de la semaine (FR et EN). Voir README.
+# Lancé par cron le dimanche soir : l'épisode de la semaine (FR et EN). Voir README.
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p logs
