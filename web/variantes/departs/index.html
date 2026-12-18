@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="podcast-root" content="../demo/">
+<meta name="podcast-demo" content="1">
+<title>Papiers IA du jour</title>
+<meta name="description" content="Un podcast en français pour comprendre l'IA : les bases d'abord, puis les papiers de recherche qui comptent.">
+<link rel="alternate" type="application/rss+xml" title="Papiers IA du jour" href="../demo/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #0a1426;
+    --night-2: #0f1c33;
+    --night-3: #16253f;
+    --rule: #22324f;
+    --text: #ece8dc;
+    --dim: #8a95ac;
+    --dimmer: #56627c;
+    --yellow: #ffcc00;
+    --sans: "Overpass", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Martian Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; padding-bottom: 140px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 3px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* —— en-tête —— */
+  header.top { border-bottom: 1px solid var(--rule); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+  .brand .pict { width: 34px; height: 34px; border-radius: 6px; background: var(--yellow); color: var(--night); display: grid; place-items: center; }
+  .brand .pict svg { width: 20px; height: 20px; }
+  .top nav { display: flex; align-items: center; gap: 26px; font-size: 15px; color: var(--dim); }
+  .top nav a { text-decoration: none; }
+  .top nav a:hover { color: var(--text); }
+  .clock { font: 500 15px var(--mono); color: var(--yellow); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+
+  /* —— prochain départ —— */
+  .hero { padding: 48px 0 24px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+  .lede { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 18px; }
+  .lede h1 { margin: 0; font-weight: 800; font-size: clamp(36px, 5vw, 56px); line-height: 1; letter-spacing: -.025em; }
+  .lede p { margin: 0; max-width: 40ch; color: var(--dim); font-size: 16px; }
+  .panel { position: relative; display: grid; align-content: space-between; gap: 28px; min-height: 260px; padding: 26px 28px; border-radius: 10px;
+    background: var(--night-2); border: 1px solid var(--rule); transition: border-color .15s ease, background .15s ease; }
+  .panel:hover { border-color: #3a4d72; background: #112038; }
+  .panel .lab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--dim); }
+  .panel .lab b { color: var(--text); font-weight: 700; }
+  .panel .dest { font-weight: 800; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.08; letter-spacing: -.02em; color: var(--yellow); text-wrap: balance; }
+  .panel.small .dest { font-size: clamp(22px, 2.2vw, 28px); color: var(--text); }
+  .panel .foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .panel .info { font: 13px/1.5 var(--mono); color: var(--dim); }
+  .go { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px 0 16px; border-radius: 999px; background: var(--yellow); color: var(--night); font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .panel.small .go { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px #4a5d82; }
+  .go svg { width: 16px; height: 16px; }
+  .panel.on { border-color: var(--yellow); }
+
+  .linebadge { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; font: 800 13px/1 var(--sans); color: #08111f; background: var(--c, var(--dim)); }
+  .linebadge.sq { border-radius: 5px; }
+
+  /* —— sections —— */
+  section { padding: 56px 0 8px; }
+  .sh { display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 2px solid var(--text); padding-bottom: 14px; }
+  .sh h2 { margin: 0; font-weight: 800; font-size: 30px; line-height: 1.05; letter-spacing: -.02em; display: flex; align-items: center; gap: 14px; }
+  .sh p { margin: 6px 0 0; color: var(--dim); font-size: 15px; max-width: 60ch; }
+  .sh .count { font: 13px var(--mono); color: var(--dim); white-space: nowrap; }
+
+  /* —— tableau des départs —— */
+  .board { width: 100%; }
+  .board .head, .board .row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 90px 170px; gap: 24px; align-items: center; padding: 0 14px; }
+  .board .head { height: 42px; font-size: 13px; font-weight: 600; color: var(--dimmer); border-bottom: 1px solid var(--rule); }
+  .board ol { list-style: none; margin: 0; padding: 0; }
+  .board li { border-bottom: 1px solid var(--rule); }
+  .board li:nth-child(even) .row { background: #0c172b; }
+  .board .row { width: 100%; min-height: 64px; padding-top: 12px; padding-bottom: 12px; transition: background .12s ease; }
+  .board .row:hover { background: var(--night-3) !important; }
+  .board .day { font: 500 14px var(--mono); color: var(--yellow); text-transform: capitalize; font-variant-numeric: tabular-nums; }
+  .board .ttl { font-weight: 700; font-size: 18px; line-height: 1.3; }
+  .board .dur { font: 14px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+  .st { font: 500 13px var(--mono); display: flex; align-items: center; gap: 10px; color: var(--text); }
+  .st .meter { flex: 0 0 48px; height: 4px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+  .st .meter b { display: block; height: 100%; background: var(--yellow); }
+  .st.done { color: var(--dimmer); }
+  .st.fresh { color: var(--yellow); }
+  .st.live { color: var(--night); background: var(--yellow); padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+  li.playing .row { box-shadow: inset 4px 0 0 var(--yellow); background: var(--night-3) !important; }
+  .row.isdone .ttl { color: var(--dim); font-weight: 600; }
+  .empty { padding: 26px 14px; color: var(--dim); border-bottom: 1px solid var(--rule); }
+
+  /* —— la ligne des bases —— */
+  .lines { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; align-items: start; margin-top: 8px; }
+  .part { padding-top: 26px; }
+  .part h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; color: var(--dim); }
+  .part h3 span { color: var(--text); }
+  ol.stops { list-style: none; margin: 0; padding: 0; position: relative; }
+  ol.stops li { position: relative; }
+  ol.stops li::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 6px; background: var(--c); }
+  ol.stops li:first-child::before { top: 50%; }
+  ol.stops li:last-child::before { bottom: 50%; }
+  ol.stops li:only-child::before { display: none; }
+  ol.stops li.soon::before { background: repeating-linear-gradient(to bottom, var(--rule) 0 6px, transparent 6px 11px); }
+  ol.stops li.soon + li.soon::before, ol.stops li.soon:first-child::before { }
+  .stop { position: relative; width: 100%; display: grid; grid-template-columns: 48px 40px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 56px; padding: 8px 12px 8px 0; border-radius: 8px; }
+  .stop:not([disabled]):hover { background: var(--night-2); }
+  .stop .dot { justify-self: center; z-index: 1; width: 20px; height: 20px; border-radius: 50%; background: var(--night); border: 5px solid var(--c); }
+  .stop.isdone .dot { background: var(--c); border-color: var(--c); }
+  .stop.part-way .dot { border-color: var(--yellow); }
+  .stop .no { font: 500 14px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+  .stop .ttl { font-weight: 700; font-size: 17px; line-height: 1.3; }
+  .stop.isdone .ttl { color: var(--dim); font-weight: 600; }
+  .stop[disabled] { cursor: default; }
+  .stop[disabled] .dot { border-color: var(--rule); border-width: 3px; width: 14px; height: 14px; }
+  .stop[disabled] .ttl { color: var(--dimmer); font-weight: 500; }
+  .stop[disabled] .no { color: var(--dimmer); }
+  .stop .soonlab { font: 12px var(--mono); color: var(--dimmer); white-space: nowrap; }
+  li.playing .stop { background: var(--night-3); }
+  li.playing .stop .ttl { color: var(--yellow); }
+
+  aside.legend { position: sticky; top: 24px; padding: 22px 22px 18px; border: 1px solid var(--rule); border-radius: 10px; background: var(--night-2); }
+  aside.legend h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .bigfig { font: 600 44px/1 var(--mono); color: var(--yellow); letter-spacing: -.03em; margin: 14px 0 4px; font-variant-numeric: tabular-nums; }
+  .bigfig small { font-size: 18px; color: var(--dim); letter-spacing: 0; }
+  .legend .sub { font-size: 14px; color: var(--dim); margin: 0 0 18px; }
+  .legend ul { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--rule); display: grid; gap: 10px; }
+  .legend li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+  .legend li em { font: normal 12px var(--mono); color: var(--dim); }
+  .keys { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); display: grid; gap: 8px; font-size: 13px; color: var(--dim); }
+  .keys div { display: flex; align-items: center; gap: 10px; }
+  .keys i { flex: 0 0 14px; height: 14px; border-radius: 50%; border: 4px solid var(--dim); }
+  .keys i.f { background: var(--dim); }
+  .keys i.y { border-color: var(--yellow); }
+  .keys i.g { border: 3px dashed var(--rule); }
+
+  /* —— boîte à idées —— */
+  .ideas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 48px; align-items: start; padding-top: 28px; }
+  form.idea { display: grid; gap: 16px; }
+  form.idea label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; color: var(--dim); }
+  form.idea input, form.idea textarea { font: 16px/1.4 var(--sans); color: var(--text); background: var(--night-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+  form.idea textarea { min-height: 96px; resize: vertical; }
+  form.idea input:focus, form.idea textarea:focus { outline: 2px solid var(--yellow); outline-offset: 0; border-color: transparent; }
+  form.idea ::placeholder { color: var(--dimmer); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send { justify-self: start; height: 46px; padding: 0 22px; border-radius: 999px; background: var(--yellow); color: var(--night); font-weight: 800; font-size: 15px; }
+  .send[disabled] { opacity: .5; cursor: default; }
+  .msg { font: 13px var(--mono); color: var(--yellow); min-height: 1.4em; }
+  ul.wish { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  ul.wish li { display: grid; grid-template-columns: 58px 1fr; gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .vote { display: grid; justify-items: center; gap: 3px; width: 54px; padding: 8px 0 7px; border-radius: 8px; border: 1px solid var(--rule); font: 600 15px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .vote:hover { border-color: var(--dim); }
+  .vote.on { background: var(--yellow); color: var(--night); border-color: var(--yellow); cursor: default; }
+  .vote svg { width: 11px; height: 11px; }
+  .wish .t { font-weight: 700; }
+  .wish .d { display: block; color: var(--dim); font-size: 14px; margin-top: 3px; }
+  .tag { display: inline-block; font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 4px; margin-left: 10px; vertical-align: 2px; border: 1px solid var(--dim); color: var(--dim); }
+  .tag.retenue { border-color: var(--yellow); color: var(--yellow); }
+  .tag.publiée { background: var(--yellow); border-color: var(--yellow); color: var(--night); }
+
+  footer.notes { margin-top: 64px; padding: 20px 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 13px; color: var(--dim); }
+  footer.notes kbd { font: 12px var(--mono); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; color: var(--text); }
+
+  /* —— bandeau d'information (lecteur) —— */
+  .player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #050b17; border-top: 1px solid #2a3a5a; transform: translateY(110%); visibility: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s; }
+  .player.on { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .scrub { position: relative; height: 16px; margin-top: -8px; }
+  .scrub input { position: absolute; inset: 0; width: 100%; margin: 0; }
+  .pin { max-width: 1180px; margin: 0 auto; padding: 6px 32px 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 22px; align-items: center; }
+  .pp { width: 54px; height: 54px; border-radius: 50%; background: var(--yellow); color: var(--night); display: grid; place-items: center; }
+  .pp svg { width: 20px; height: 20px; }
+  .now { min-width: 0; }
+  .now .where { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dim); font-weight: 600; }
+  .now .tt { font: 600 19px/1.25 var(--mono); color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; margin-top: 3px; }
+  .time { font: 14px var(--mono); color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .time b { color: var(--text); font-weight: 500; }
+  .tools { display: flex; align-items: center; gap: 6px; }
+  .chip { height: 36px; min-width: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #2a3a5a; font: 500 13px var(--mono); color: var(--text); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+  .chip:hover { border-color: var(--dim); }
+  .chip svg { width: 18px; height: 18px; }
+  .vol { display: flex; align-items: center; gap: 8px; margin-left: 6px; }
+  .vol input { width: 92px; --fill: var(--text); }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 16px; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--fill, var(--yellow)) var(--p, 0%), #22324f var(--p, 0%)); }
+  input[type=range]::-moz-range-track { height: 4px; background: #22324f; }
+  input[type=range]::-moz-range-progress { height: 4px; background: var(--fill, var(--yellow)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 2px; background: var(--fill, var(--yellow)); margin-top: -5px; border: 0; }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 2px; background: var(--fill, var(--yellow)); border: 0; }
+
+  @media (max-width: 900px) {
+    .wrap { padding: 0 18px; }
+    header.top .wrap { height: 60px; }
+    .top nav .hide-s { display: none; }
+    .brand { font-size: 16px; gap: 10px; white-space: nowrap; } .brand .pict { width: 30px; height: 30px; }
+    .top nav { gap: 16px; white-space: nowrap; }
+    .stop .st { font-size: 12px; }
+    .hero { grid-template-columns: 1fr; padding: 32px 0 36px; gap: 14px; }
+    .lede { display: block; margin-bottom: 8px; }
+    .lede p { margin-top: 12px; }
+    .panel { min-height: 0; gap: 22px; padding: 20px; }
+    .panel .foot { flex-direction: column; align-items: flex-start; }
+    section { padding-top: 44px; }
+    .sh { display: block; }
+    .sh h2 { font-size: 26px; }
+    .sh .count { display: block; margin-top: 10px; }
+    .board .head { display: none; }
+    .board .row { grid-template-columns: 1fr auto; grid-template-areas: "day dur" "ttl ttl" "st st"; gap: 6px 12px; padding: 14px 10px; }
+    .board .day { grid-area: day; } .board .ttl { grid-area: ttl; font-size: 17px; } .board .dur { grid-area: dur; } .board .st { grid-area: st; }
+    .lines { grid-template-columns: 1fr; gap: 24px; }
+    aside.legend { position: static; order: -1; }
+    .stop { grid-template-columns: 48px 30px minmax(0, 1fr); padding-right: 6px; }
+    .stop .st, .stop .soonlab { grid-column: 3; }
+    .ideas { grid-template-columns: 1fr; gap: 32px; }
+    .pin { grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; padding: 6px 18px 14px; }
+    .time { display: none; }
+    .tools { grid-column: 1 / -1; justify-content: space-between; }
+    .vol input { width: 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .player { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="pict" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 9v6M9 6v12M13 4v16M17 8v8M21 11v2"/></svg></span>Papiers IA du jour</div>
+    <nav aria-label="Navigation">
+      <a href="#departs" class="hide-s">Départs</a>
+      <a href="#ligne" class="hide-s">Les bases</a>
+      <a href="#idees" class="hide-s">Idées</a>
+      <a href="../demo/feed.xml">Flux RSS</a>
+      <span class="clock" id="clock" aria-hidden="true">--:--</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="lede">
+      <h1>Comprendre l’IA,<br>un trajet à la fois.</h1>
+      <p>Trois voix, des explications claires. D’abord les bases, dans l’ordre. Puis chaque jour ouvré, les papiers de recherche qui valent le détour.</p>
+    </div>
+    <button class="panel" id="nextPanel" hidden></button>
+    <button class="panel small" id="lastPanel" hidden></button>
+  </div>
+
+  <section id="departs" aria-labelledby="hDeparts">
+    <div class="sh">
+      <div><h2 id="hDeparts">L’actualité des papiers</h2><p>Les recherches du moment, triées sur le volet. Pas de départ les jours sans papier assez solide.</p></div>
+      <span class="count" id="dailyCount"></span>
+    </div>
+    <div class="board">
+      <div class="head" aria-hidden="true"><span>Jour</span><span>Destination</span><span>Durée</span><span>État</span></div>
+      <ol id="dailyList"></ol>
+    </div>
+  </section>
+
+  <section id="ligne" aria-labelledby="hLigne">
+    <div class="sh">
+      <div><h2 id="hLigne"><span class="linebadge sq" style="--c:var(--yellow)">B</span>Les bases</h2><p>De l’histoire de l’IA à la lecture d’un papier : à écouter dans l’ordre, sans prérequis.</p></div>
+      <span class="count" id="basesCount"></span>
+    </div>
+    <div class="lines">
+      <div id="basesList"></div>
+      <aside class="legend" id="legend" aria-label="Avancement sur la ligne"></aside>
+    </div>
+  </section>
+
+  <section id="idees" aria-labelledby="hIdees">
+    <div class="sh">
+      <div><h2 id="hIdees">La boîte à idées</h2><p>Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.</p></div>
+      <span class="count" id="ideasCount"></span>
+    </div>
+    <div class="ideas">
+      <form class="idea" id="ideaForm" novalidate>
+        <label>Le sujet<input name="sujet" maxlength="120" required placeholder="Ex. : comment marchent les agents de code"></label>
+        <label>Ce qui t’intéresse dedans (facultatif)<textarea name="details" maxlength="500" placeholder="Une question précise, un angle, un exemple…"></textarea></label>
+        <label>Ton prénom (facultatif)<input name="prenom" maxlength="40" autocomplete="given-name"></label>
+        <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+        <button class="send" type="submit">Proposer</button>
+        <div class="msg" id="ideaMsg" role="status"></div>
+      </form>
+      <ul class="wish" id="ideaList"><li class="empty">Chargement…</li></ul>
+    </div>
+  </section>
+
+  <footer class="notes">
+    <span><kbd>Espace</kbd> lecture / pause</span>
+    <span><kbd>←</kbd> <kbd>→</kbd> −15 s / +30 s</span>
+    <span><kbd>↑</kbd> <kbd>↓</kbd> volume · <kbd>M</kbd> muet</span>
+    <span>Ta progression est retenue dans ce navigateur.</span>
+  </footer>
+</main>
+
+<div class="player" id="player" role="region" aria-label="Lecteur">
+  <div class="scrub"><input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Position dans l’épisode"></div>
+  <div class="pin">
+    <button class="pp" id="pp" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor" id="ppi"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+    <div class="now"><div class="where" id="nk"></div><div class="tt" id="nt" aria-live="off"></div></div>
+    <div class="time"><b id="cur">0:00</b> / <span id="dur">0:00</span></div>
+    <div class="tools">
+      <button class="chip" id="back" aria-label="Reculer de 15 secondes">−15</button>
+      <button class="chip" id="fwd" aria-label="Avancer de 30 secondes">+30</button>
+      <button class="chip" id="speed" aria-label="Vitesse de lecture">1×</button>
+      <div class="vol">
+        <button class="chip" id="mute" aria-label="Couper le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="mutei"></svg></button>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../core.js"></script>
+<script>
+const P = window.Podcast, $ = id => document.getElementById(id), esc = P.esc;
+const COLORS = ["#4aa3ff", "#ff6a4d", "#35c47e", "#c58bff", "#ff9f2e", "#43d1d1"];
+const ICON = { play: '<path d="M7 4.5v15l12.5-7.5z"/>', pause: '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>',
+  vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>' };
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let parts = [];
+const partOf = n => parts.findIndex(p => p.items.some(i => i.n === n));
+const colorOf = n => COLORS[Math.max(0, partOf(n)) % COLORS.length];
+const isCur = e => P.current && e && P.current.guid === e.guid;
+
+// horloge de quai
+const tick = () => $("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+tick(); setInterval(tick, 15000);
+
+function status(e) {
+  const s = P.state(e);
+  if (isCur(e) && !P.audio.paused) return `<span class="st live">en lecture</span>`;
+  if (s.done) return `<span class="st done">écouté</span>`;
+  if (s.pct) return `<span class="st"><span class="meter"><b style="width:${s.pct}%"></b></span>en cours ${s.pct} %</span>`;
+  return `<span class="st fresh">à l’heure</span>`;
+}
+
+function render() {
+  // tableau des départs
+  $("dailyList").innerHTML = P.daily.length ? P.daily.map(e => `<li class="${isCur(e) ? "playing" : ""}"><button class="row ${P.done(e) ? "isdone" : ""}" data-guid="${esc(e.guid)}" aria-label="Écouter ${esc(e.title)}, ${esc(P.longDay(e.date))}">`
+    + `<span class="day">${esc(P.shortDay(e.date))}</span><span class="ttl">${esc(e.title)}</span><span class="dur">${esc(P.mins(e))}</span>${status(e)}</button></li>`).join("")
+    : `<li class="empty">Premier départ un matin de semaine, dès qu’un papier le mérite.</li>`;
+  $("dailyCount").textContent = P.daily.length ? `${P.daily.length} départ${P.daily.length > 1 ? "s" : ""}` : "";
+
+  // la ligne des bases
+  const syl = P.syllabus();
+  parts = [];
+  syl.forEach(s => { const last = parts[parts.length - 1]; if (!last || last.name !== (s.partie || "")) parts.push({ name: s.partie || "", items: [s] }); else last.items.push(s); });
+  $("basesList").innerHTML = parts.map((p, i) => `<div class="part" style="--c:${COLORS[i % COLORS.length]}">`
+    + (p.name ? `<h3><span class="linebadge" style="--c:${COLORS[i % COLORS.length]}">${i + 1}</span><span>${esc(p.name)}</span></h3>` : "")
+    + `<ol class="stops">` + p.items.map(s => {
+      if (!s.ep) return `<li class="soon"><button class="stop" disabled><span class="dot"></span><span class="no">${String(s.n).padStart(2, "0")}</span><span class="ttl">${esc(s.titre)}</span><span class="soonlab">service à venir</span></button></li>`;
+      const st = P.state(s.ep);
+      return `<li class="${isCur(s.ep) ? "playing" : ""}"><button class="stop ${st.done ? "isdone" : ""} ${st.pct && !st.done ? "part-way" : ""}" data-guid="${esc(s.ep.guid)}" aria-label="Écouter l’épisode ${s.n} : ${esc(s.titre)}">`
+        + `<span class="dot"></span><span class="no">${String(s.n).padStart(2, "0")}</span><span class="ttl">${esc(s.titre)}</span>${status(s.ep)}</button></li>`;
+    }).join("") + `</ol></div>`).join("");
+  const heard = P.bases.filter(P.done).length, total = syl.length;
+  $("basesCount").textContent = `${P.bases.length} arrêts desservis sur ${total}`;
+  $("legend").innerHTML = `<h3>Ton trajet</h3><div class="bigfig">${heard}<small> / ${total}</small></div><p class="sub">arrêts écoutés · ${P.bases.length} en service</p>`
+    + `<ul>${parts.map((p, i) => { const pub = p.items.filter(s => s.ep), d = pub.filter(s => P.done(s.ep)).length;
+      return `<li><span class="linebadge" style="--c:${COLORS[i % COLORS.length]}">${i + 1}</span><span>${esc(p.name || "Les bases")}</span><em>${d}/${p.items.length}</em></li>`; }).join("")}</ul>`
+    + `<div class="keys"><div><i class="f"></i>écouté</div><div><i class="y"></i>en cours</div><div><i></i>à écouter</div><div><i class="g"></i>service à venir</div></div>`;
+
+  document.querySelectorAll("[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
+
+  // prochain départ
+  const next = P.bases.find(e => !P.done(e)), last = P.daily[0];
+  const np = $("nextPanel"), lp = $("lastPanel");
+  if (next) {
+    const st = P.state(next), resume = st.pct || P.bases.some(P.done);
+    np.hidden = false; np.classList.toggle("on", isCur(next));
+    np.innerHTML = `<span class="lab"><span class="linebadge" style="--c:${colorOf(next.ep)}">${partOf(next.ep) + 1}</span><b>Prochain départ</b><span>·</span><span>${resume ? `Les bases, arrêt ${next.ep}` : "Nouveau ? Commence ici"}</span></span>`
+      + `<span class="dest">${esc(next.title)}</span>`
+      + `<span class="foot"><span class="info">${st.pct ? `Reprise à ${P.fmt(st.pos)} · ` : ""}${P.mins(next)} · arrêt ${next.ep} sur ${total}</span><span class="go">${PLAY}${st.pct ? "Reprendre" : "Écouter"}</span></span>`;
+    np.setAttribute("aria-label", `${st.pct ? "Reprendre" : "Écouter"} : ${next.title}`);
+    np.onclick = () => P.play(next);
+  } else np.hidden = true;
+  if (last) {
+    lp.hidden = false; lp.classList.toggle("on", isCur(last));
+    lp.innerHTML = `<span class="lab"><b>Dernier arrivé</b><span>·</span><span style="text-transform:capitalize">${esc(P.longDay(last.date))}</span></span>`
+      + `<span class="dest">${esc(last.title)}</span>`
+      + `<span class="foot"><span class="info">${esc(P.mins(last))}${P.state(last).pct || P.done(last) ? " · " + esc(P.state(last).label) : ""}</span><span class="go">${PLAY}Écouter</span></span>`;
+    lp.setAttribute("aria-label", `Écouter le dernier épisode : ${last.title}`);
+    lp.onclick = () => P.play(last);
+  } else lp.hidden = true;
+  if (!next && last) lp.classList.remove("small");
+}
+
+// —— effet palettes sur le titre en cours ——
+const FLAP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+let flapTimer = 0;
+function flap(el, text) {
+  cancelAnimationFrame(flapTimer);
+  el.setAttribute("aria-label", text);
+  if (reduce) { el.textContent = text; return; }
+  const t0 = performance.now(), per = 18, base = 220;
+  const step = now => {
+    const t = now - t0; let out = "", doneAll = true;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === " " || t > base + i * per) out += c;
+      else { out += FLAP[(Math.random() * FLAP.length) | 0]; doneAll = false; }
+    }
+    el.textContent = out;
+    if (!doneAll) flapTimer = requestAnimationFrame(step);
+  };
+  flapTimer = requestAnimationFrame(step);
+}
+
+// —— lecteur ——
+const paint = el => el.style.setProperty("--p", (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + "%");
+P.on("track", e => {
+  $("player").classList.add("on");
+  $("nk").innerHTML = e.base ? `<span class="linebadge" style="--c:${colorOf(e.ep)}">${partOf(e.ep) + 1}</span><span>Les bases, arrêt ${e.ep}</span>`
+    : `<span class="linebadge sq" style="--c:var(--yellow)">J</span><span style="text-transform:capitalize">${esc(P.longDay(e.date))}</span>`;
+  flap($("nt"), e.title);
+  render();
+});
+P.on("play", playing => { $("ppi").innerHTML = playing ? ICON.pause : ICON.play; $("pp").setAttribute("aria-label", playing ? "Pause" : "Lecture"); render(); });
+P.on("time", (t, d) => {
+  if (isFinite(d)) { $("seek").max = Math.floor(d); $("dur").textContent = P.fmt(d); }
+  if (!seeking) { $("seek").value = Math.floor(t); paint($("seek")); }
+  $("cur").textContent = P.fmt(t);
+});
+P.on("rate", l => $("speed").textContent = l);
+P.on("volume", (v, muted) => { $("volume").value = v; paint($("volume")); $("mutei").innerHTML = muted || v === 0 ? ICON.mute : ICON.vol; $("mute").setAttribute("aria-label", muted ? "Remettre le son" : "Couper le son"); });
+P.on("progress", render);
+P.on("data", render);
+P.on("error", () => { $("dailyList").innerHTML = '<li class="empty">Impossible de charger le flux. Réessaie dans un instant.</li>'; });
+
+let seeking = false;
+$("seek").addEventListener("pointerdown", () => seeking = true);
+$("seek").addEventListener("pointerup", () => seeking = false);
+$("seek").oninput = e => { P.seek(+e.target.value); paint(e.target); };
+$("pp").onclick = () => P.toggle();
+$("back").onclick = () => P.jump(-15);
+$("fwd").onclick = () => P.jump(30);
+$("speed").onclick = () => P.cycleSpeed();
+$("speed").textContent = P.speedLabel();
+$("mute").onclick = () => P.toggleMute();
+$("volume").oninput = e => { P.audio.muted = false; P.setVolume(+e.target.value); };
+P.setVolume(P.audio.volume, false);
+
+// —— boîte à idées ——
+const UP = '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 2l5 7H1z"/></svg>';
+async function loadIdeas() {
+  try {
+    const list = await P.ideas.load();
+    $("ideaList").innerHTML = list.length ? list.map(i => `<li><button class="vote ${P.ideas.voted.has(i.id) ? "on" : ""}" data-id="${i.id}" aria-label="Voter pour ${esc(i.sujet)} (${i.votes} votes)" ${P.ideas.voted.has(i.id) ? 'aria-pressed="true"' : ""}>${UP}${i.votes}</button>`
+      + `<div><span class="t">${esc(i.sujet)}</span>${i.statut !== "proposée" ? `<span class="tag ${esc(i.statut)}">${esc(i.statut)}</span>` : ""}`
+      + `${i.details || i.prenom ? `<span class="d">${esc(i.details || "")}${i.details && i.prenom ? " · " : ""}${i.prenom ? "proposé par " + esc(i.prenom) : ""}</span>` : ""}</div></li>`).join("")
+      : '<li class="empty">Aucune idée pour l’instant : à toi de jouer.</li>';
+    $("ideasCount").textContent = list.length ? `${list.length} idée${list.length > 1 ? "s" : ""}` : "";
+    document.querySelectorAll(".vote").forEach(b => b.onclick = async () => { if (await P.ideas.vote(+b.dataset.id)) loadIdeas(); });
+  } catch { $("ideaList").innerHTML = '<li class="empty">La boîte à idées est momentanément indisponible.</li>'; }
+}
+$("ideaForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector(".send");
+  btn.disabled = true;
+  try { await P.ideas.propose(Object.fromEntries(new FormData(f))); f.reset(); $("ideaMsg").textContent = "Merci ! Ton idée est dans la liste."; loadIdeas(); }
+  catch (err) { $("ideaMsg").textContent = err.message; }
+  btn.disabled = false;
+};
+loadIdeas();
+</script>
+</body>
+</html>

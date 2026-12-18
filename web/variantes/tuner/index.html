@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papiers IA du jour</title>
+<meta name="description" content="Un podcast en français pour comprendre l'IA : les bases d'abord, puis les papiers de recherche qui comptent.">
+<meta name="podcast-root" content="../demo/">
+<meta name="podcast-demo" content="1">
+<link rel="alternate" type="application/rss+xml" title="Papiers IA du jour" href="../demo/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --case: #c9c6bf;        /* fond derrière l'appareil */
+    --panel: #dcdad4;       /* façade */
+    --panel-2: #e7e5e0;     /* touches */
+    --edge: #b3b0a8;        /* arêtes */
+    --edge-d: #8f8b83;
+    --ink: #1d1c1a;
+    --ink-2: #4d4b46;
+    --ink-3: #7a776f;
+    --glass: #161614;       /* vitre du cadran et afficheur */
+    --lcd: #e9e6dc;
+    --lcd-2: #9c988c;
+    --lcd-3: #5c5a53;
+    --signal: #ef5a23;
+    --signal-d: #c2410c;
+    --mono: "DM Mono", ui-monospace, monospace;
+    --sans: "Figtree", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--case); color: var(--ink); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; padding: 28px 20px 110px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  /* —— l'appareil —— */
+  .device { background: var(--panel); border-radius: 18px; border: 1px solid var(--edge-d);
+    box-shadow: inset 0 1px 0 #f4f3ef, inset 0 -2px 0 var(--edge); padding: 22px 26px 26px; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 2px 16px; }
+  .brand { font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+  .brand span { font-weight: 400; color: var(--ink-3); margin-left: 10px; font-size: 14px; }
+  .top a { color: var(--ink-2); font-size: 14px; text-decoration: none; border-bottom: 1px solid var(--edge-d); }
+  .top a:hover { color: var(--signal-d); border-color: currentColor; }
+
+  /* cadran */
+  .dial { background: var(--glass); border-radius: 8px; border: 1px solid #000; box-shadow: inset 0 2px 0 #000, 0 1px 0 #f4f3ef;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #444 transparent; }
+  .scale { position: relative; height: 128px; min-width: 100%; }
+  .parts { position: absolute; left: 0; right: 0; top: 14px; height: 18px; }
+  .part { position: absolute; top: 0; height: 18px; border-left: 1px solid #55534d; border-right: 1px solid #55534d; border-top: 1px solid #55534d;
+    font: 400 11px/1 var(--mono); color: var(--lcd-2); padding: 4px 6px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticks { position: absolute; left: 0; right: 0; top: 44px; height: 34px; }
+  .minor { position: absolute; top: 12px; width: 1px; height: 10px; background: #4a4843; }
+  .st { position: absolute; top: 0; width: 34px; height: 76px; margin-left: -17px; display: grid; justify-items: center; align-content: start; gap: 6px; border-radius: 4px; }
+  .st i { width: 2px; height: 30px; background: var(--lcd); }
+  .st b { font: 500 13px/1 var(--mono); color: var(--lcd); font-variant-numeric: tabular-nums; }
+  .st u { width: 5px; height: 5px; border-radius: 50%; text-decoration: none; background: transparent; }
+  .st.done u { background: var(--lcd-2); }
+  .st.partial u { background: transparent; box-shadow: inset 0 0 0 1px var(--lcd-2); }
+  .st[disabled] { cursor: default; }
+  .st[disabled] i { background: #4a4843; height: 18px; margin-top: 6px; }
+  .st[disabled] b { color: #5f5c55; }
+  .st:not([disabled]):hover i { background: #fff; }
+  .st:not([disabled]):hover b { color: #fff; }
+  .needle { position: absolute; top: 38px; height: 42px; width: 2px; margin-left: -1px; background: var(--signal); pointer-events: none;
+    transition: left .7s cubic-bezier(.3,.7,.2,1); }
+  .needle::after { content: ""; position: absolute; left: -4px; top: -6px; border: 5px solid transparent; border-top: 6px solid var(--signal); }
+  .st.tuned b { color: var(--signal); }
+  .st.tuned i { background: transparent; }
+  .legend { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--ink-3); padding: 8px 2px 0; }
+
+  /* commandes */
+  .controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; margin-top: 20px; align-items: stretch; }
+  .lcd { background: var(--glass); color: var(--lcd); border-radius: 6px; border: 1px solid #000; box-shadow: inset 0 2px 0 #000, 0 1px 0 #f4f3ef;
+    padding: 16px 18px 12px; font-family: var(--mono); display: grid; gap: 6px; min-width: 0; }
+  .lcd .k { font-size: 12px; color: var(--lcd-2); display: flex; justify-content: space-between; gap: 12px; }
+  .lcd .k .rec { color: var(--signal); }
+  .lcd .tt { font-size: 19px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; letter-spacing: -.01em; min-height: 1.3em; }
+  .lcd .row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--lcd-2); font-variant-numeric: tabular-nums; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; margin: 0; cursor: pointer; width: 100%; }
+  .seek { height: 20px; }
+  .seek::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(to right, var(--lcd) var(--p, 0%), var(--lcd-3) var(--p, 0%)); }
+  .seek::-moz-range-track { height: 3px; background: var(--lcd-3); }
+  .seek::-moz-range-progress { height: 3px; background: var(--lcd); }
+  .seek::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 14px; background: var(--signal); margin-top: -5.5px; border: 0; border-radius: 0; }
+  .seek::-moz-range-thumb { width: 4px; height: 14px; background: var(--signal); border: 0; border-radius: 0; }
+  .seek:disabled { cursor: default; opacity: .5; }
+
+  .keys { display: grid; grid-template-columns: repeat(4, 64px) auto; gap: 10px; align-items: stretch; }
+  .key { min-height: 72px; background: var(--panel-2); border: 1px solid var(--edge-d); border-bottom-width: 4px; border-radius: 6px;
+    display: grid; place-items: center; align-content: center; gap: 4px; font: 500 13px/1 var(--mono); color: var(--ink-2);
+    box-shadow: inset 0 1px 0 #fff; transition: transform .06s, border-bottom-width .06s; }
+  .key small { font: 400 10px/1 var(--sans); color: var(--ink-3); }
+  .key:active, .key.down { transform: translateY(3px); border-bottom-width: 1px; margin-bottom: 0; }
+  .key.play { background: var(--ink); color: var(--panel-2); border-color: #000; box-shadow: inset 0 1px 0 #3a3936; }
+  .key.play svg { width: 22px; height: 22px; }
+  .key.play.on { background: var(--signal); border-color: var(--signal-d); box-shadow: inset 0 1px 0 #ff8a5c; color: #fff; }
+
+  .fader { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; width: 108px; padding: 0 0 0 10px; border-left: 1px solid var(--edge); }
+  .fader label { font-size: 11px; color: var(--ink-3); }
+  .vol { height: 28px; }
+  .vol::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--glass); box-shadow: inset 0 1px 0 #000, 0 1px 0 #f4f3ef; }
+  .vol::-moz-range-track { height: 6px; border-radius: 3px; background: var(--glass); }
+  .vol::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 26px; margin-top: -10px; border-radius: 3px; border: 1px solid var(--edge-d); border-bottom-width: 3px;
+    background: repeating-linear-gradient(90deg, var(--panel-2) 0 3px, var(--edge) 3px 4px); }
+  .vol::-moz-range-thumb { width: 16px; height: 24px; border-radius: 3px; border: 1px solid var(--edge-d); background: repeating-linear-gradient(90deg, var(--panel-2) 0 3px, var(--edge) 3px 4px); }
+  .mute { font: 400 12px var(--mono); color: var(--ink-2); padding: 3px 8px; border-radius: 4px; border: 1px solid var(--edge-d); background: var(--panel-2); }
+  .mute[aria-pressed=true] { background: var(--ink); color: var(--panel-2); }
+
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .preset { text-align: left; display: grid; grid-template-columns: 34px 1fr; gap: 2px 12px; align-items: center; padding: 12px 14px;
+    background: var(--panel-2); border: 1px solid var(--edge-d); border-bottom-width: 3px; border-radius: 6px; box-shadow: inset 0 1px 0 #fff; }
+  .preset:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .preset .m { grid-row: span 2; width: 34px; height: 34px; border-radius: 4px; display: grid; place-items: center; font: 500 14px var(--mono); background: var(--panel); border: 1px solid var(--edge); }
+  .preset.first .m { background: var(--signal); color: #fff; border-color: var(--signal-d); }
+  .preset .l { font-size: 12px; color: var(--ink-3); }
+  .preset .t { font-weight: 600; font-size: 15px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* —— notice —— */
+  .notice { padding: 0 6px; }
+  section { margin-top: 56px; }
+  .sh { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+  .sh .no { font: 500 14px var(--mono); color: var(--ink-3); }
+  .sh h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .sh p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; max-width: 60ch; }
+  .sh .count { font: 13px var(--mono); color: var(--ink-3); white-space: nowrap; }
+  ol.list { list-style: none; margin: 0; padding: 0; }
+  li.part-h { display: flex; justify-content: space-between; gap: 14px; padding: 26px 0 8px 66px; font-weight: 600; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--edge-d); }
+  li.part-h span:last-child { font: 400 12px var(--mono); color: var(--ink-3); }
+  .ep { width: 100%; text-align: left; display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--edge); }
+  .ep:not([disabled]):hover .t { color: var(--signal-d); }
+  .ep .n { font: 500 15px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .ep .t { font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .ep .d { display: block; font-weight: 400; color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+  .ep .s { font: 13px var(--mono); color: var(--ink-3); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .meter { display: inline-flex; gap: 2px; }
+  .meter i { width: 4px; height: 10px; background: var(--edge); }
+  .meter i.on { background: var(--ink-2); }
+  .ep.done .s { color: var(--ink-2); }
+  .ep.done .n::after { content: " ✓"; }
+  .ep[disabled] { cursor: default; }
+  .ep[disabled] .t { font-weight: 500; color: var(--ink-3); }
+  li.playing .ep .n, li.playing .ep .t { color: var(--signal-d); }
+  li.playing .ep .s::before { content: "en écoute"; color: var(--signal-d); }
+  .daily .ep { grid-template-columns: 96px 1fr auto; }
+  .daily .ep .n { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+  .daily .ep.done .n::after { content: none; }
+  .empty { padding: 18px 0; color: var(--ink-3); border-bottom: 1px solid var(--edge); }
+
+  .ideas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 36px; margin-top: 20px; align-items: start; }
+  form.idea { display: grid; gap: 12px; padding: 18px; background: var(--panel); border: 1px solid var(--edge-d); border-radius: 8px; box-shadow: inset 0 1px 0 #f4f3ef; }
+  form.idea label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  form.idea input, form.idea textarea { font: 15px/1.4 var(--sans); color: var(--ink); background: #f1f0ec; border: 1px solid var(--edge-d); border-radius: 4px; padding: 9px 10px; }
+  form.idea textarea { min-height: 78px; resize: vertical; }
+  form.idea input:focus-visible, form.idea textarea:focus-visible { outline-offset: 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send { justify-self: start; padding: 10px 18px; font-weight: 600; background: var(--ink); color: var(--panel-2); border-radius: 5px; border: 1px solid #000; border-bottom-width: 3px; }
+  .send:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .send[disabled] { opacity: .5; cursor: default; }
+  .msg { font: 13px var(--mono); color: var(--ink-2); min-height: 1.4em; }
+  ul.wish { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--edge-d); }
+  ul.wish li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--edge); }
+  .vote { display: grid; justify-items: center; gap: 1px; padding: 6px 0 4px; width: 46px; background: var(--panel-2); border: 1px solid var(--edge-d); border-bottom-width: 3px; border-radius: 5px; font: 500 14px/1 var(--mono); }
+  .vote svg { width: 10px; height: 10px; }
+  .vote:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .vote.on { background: var(--ink); color: var(--panel-2); border-color: #000; cursor: default; }
+  .wish .t { font-weight: 600; }
+  .wish .d { display: block; color: var(--ink-3); font-size: 13px; margin-top: 2px; }
+  .tag { font: 400 11px/1 var(--mono); padding: 3px 6px; border-radius: 3px; margin-left: 8px; vertical-align: 2px; border: 1px solid var(--edge-d); color: var(--ink-2); }
+  .tag.retenue { border-color: var(--signal-d); color: var(--signal-d); }
+  .tag.publiée { background: var(--ink); color: var(--panel-2); border-color: var(--ink); }
+
+  footer { margin-top: 48px; padding: 16px 6px 0; border-top: 1px solid var(--edge-d); display: flex; flex-wrap: wrap; gap: 8px 26px; font: 12px/1.6 var(--mono); color: var(--ink-3); }
+  footer kbd { font: inherit; border: 1px solid var(--edge-d); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: var(--panel-2); color: var(--ink-2); }
+
+  /* mini-lecteur quand l'appareil sort de l'écran */
+  .mini { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 5; max-width: 760px; margin: 0 auto; background: var(--glass); color: var(--lcd);
+    border-radius: 8px; border: 1px solid #000; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 10px 14px 10px 10px;
+    transform: translateY(150%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; font-family: var(--mono); }
+  .mini.on { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .mini .pp { width: 42px; height: 42px; border-radius: 5px; background: var(--signal); color: #fff; display: grid; place-items: center; }
+  .mini .pp svg { width: 18px; height: 18px; }
+  .mini .tt { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini .tm { font-size: 12px; color: var(--lcd-2); font-variant-numeric: tabular-nums; }
+  .mini .up { font-size: 12px; color: var(--lcd-2); border: 1px solid var(--lcd-3); border-radius: 4px; padding: 6px 8px; }
+  .mini .bar { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--lcd-3); border-radius: 8px 8px 0 0; overflow: hidden; }
+  .mini .bar b { display: block; height: 100%; width: 0; background: var(--signal); }
+
+  @media (prefers-reduced-motion: reduce) { .needle, .mini { transition: none; } }
+
+  @media (max-width: 860px) {
+    body { padding: 12px 10px 100px; }
+    .device { padding: 16px 14px 16px; border-radius: 14px; }
+    .brand span { display: none; }
+    .scale { min-width: 1000px; }
+    .controls { grid-template-columns: 1fr; gap: 14px; }
+    .keys { grid-template-columns: repeat(4, 1fr); }
+    .fader { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; grid-template-rows: none; width: auto; padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--edge); align-items: center; gap: 12px; }
+    .key { min-height: 62px; }
+    .presets { grid-template-columns: 1fr; }
+    .legend span:last-child { display: none; }
+    .notice { padding: 0 4px; }
+    .sh { grid-template-columns: 1fr auto; }
+    .sh .no { display: none; }
+    .sh h2 { font-size: 22px; }
+    li.part-h { padding-left: 0; }
+    .lcd .tt { font-size: 16px; }
+    .ep { grid-template-columns: 40px 1fr; gap: 10px; }
+    .ep .s { grid-column: 2; }
+    .daily .ep { grid-template-columns: 1fr; }
+    .daily .ep .s { grid-column: 1; }
+    .daily .ep .n { order: -1; }
+    .ideas { grid-template-columns: 1fr; gap: 22px; }
+    .mini { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .mini .tm { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="device" id="device">
+    <div class="top">
+      <div class="brand">Papiers IA du jour<span>Un podcast pour comprendre l’IA, à trois voix · lun–ven</span></div>
+      <a href="../demo/feed.xml">Flux RSS</a>
+    </div>
+
+    <div class="dial" id="dial" aria-label="Cadran des bases">
+      <div class="scale" id="scale">
+        <div class="parts" id="parts"></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="needle" id="needle" style="left:0"></div>
+      </div>
+    </div>
+    <div class="legend"><span>Les bases, à écouter dans l’ordre : choisis une station sur le cadran.</span><span id="dialCount"></span></div>
+
+    <div class="controls">
+      <div class="lcd" aria-live="polite">
+        <div class="k"><span id="nk">Prêt</span><span id="speedLcd">1×</span></div>
+        <div class="tt" id="nt">Chargement…</div>
+        <div class="row">
+          <span id="cur">0:00</span>
+          <input type="range" class="seek" id="seek" min="0" max="0" step="1" value="0" aria-label="Position dans l’épisode" disabled>
+          <span id="dur">0:00</span>
+        </div>
+      </div>
+      <div class="keys">
+        <button class="key" id="back" aria-label="Reculer de 15 secondes">−15<small>s</small></button>
+        <button class="key play" id="pp" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor" id="ppi"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+        <button class="key" id="fwd" aria-label="Avancer de 30 secondes">+30<small>s</small></button>
+        <button class="key" id="speed" aria-label="Vitesse de lecture">1×<small>vitesse</small></button>
+        <div class="fader">
+          <label for="volume">Volume</label>
+          <input type="range" class="vol" id="volume" min="0" max="1" step="0.01" value="1">
+          <button class="mute" id="mute" aria-pressed="false">Muet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="notice">
+    <section id="bases">
+      <div class="sh"><span class="no">1</span><div><h2>Les bases</h2><p>De l’histoire de l’IA à la lecture d’un papier, sans prérequis.</p></div><span class="count" id="basesCount"></span></div>
+      <ol class="list" id="basesList"></ol>
+    </section>
+
+    <section id="actu" class="daily">
+      <div class="sh"><span class="no">2</span><div><h2>L’actualité des papiers</h2><p>Chaque jour ouvré, les recherches qui valent le détour. Pas d’épisode les jours sans papier assez solide.</p></div><span class="count" id="dailyCount"></span></div>
+      <ol class="list" id="dailyList"></ol>
+    </section>
+
+    <section id="idees">
+      <div class="sh"><span class="no">3</span><div><h2>La boîte à idées</h2><p>Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.</p></div><span class="count" id="ideasCount"></span></div>
+      <div class="ideas">
+        <form class="idea" id="ideaForm" novalidate>
+          <label>Le sujet<input name="sujet" maxlength="120" required placeholder="Ex. : comment marchent les agents de code"></label>
+          <label>Ce qui t’intéresse dedans (facultatif)<textarea name="details" maxlength="500" placeholder="Une question précise, un angle, un exemple…"></textarea></label>
+          <label>Ton prénom (facultatif)<input name="prenom" maxlength="40" autocomplete="given-name"></label>
+          <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+          <button class="send" type="submit">Proposer</button>
+          <div class="msg" id="ideaMsg" role="status"></div>
+        </form>
+        <ul class="wish" id="ideaList"><li class="empty">Chargement…</li></ul>
+      </div>
+    </section>
+
+    <footer>
+      <span><kbd>Espace</kbd> lecture / pause</span>
+      <span><kbd>←</kbd> <kbd>→</kbd> −15 s / +30 s</span>
+      <span><kbd>↑</kbd> <kbd>↓</kbd> volume · <kbd>M</kbd> muet</span>
+      <span>Ta progression reste dans ce navigateur.</span>
+    </footer>
+  </div>
+</div>
+
+<div class="mini" id="mini" aria-label="Lecteur réduit">
+  <div class="bar"><b id="miniBar"></b></div>
+  <button class="pp" id="miniPP" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor" id="miniPPi"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+  <div class="tt" id="miniT"></div>
+  <span class="tm" id="miniTm"></span>
+  <button class="up" id="miniUp" aria-label="Revenir au lecteur">Lecteur ↑</button>
+</div>
+
+<script src="../core.js"></script>
+<script>
+const P = window.Podcast, $ = id => document.getElementById(id), esc = P.esc;
+const ICON = { play: '<path d="M7 4.5v15l12.5-7.5z"/>', pause: '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>' };
+
+/* —— cadran —— */
+function renderDial() {
+  const syl = P.syllabus(), N = syl.length || 1, x = i => ((i + .5) / N * 100) + "%";
+  // segments des parties
+  const groups = [];
+  syl.forEach((s, i) => { const g = groups[groups.length - 1]; if (g && g.name === s.partie) g.end = i; else groups.push({ name: s.partie, start: i, end: i }); });
+  $("parts").innerHTML = groups.filter(g => g.name).map(g =>
+    `<span class="part" style="left:calc(${g.start / N * 100}% + 4px);width:calc(${(g.end - g.start + 1) / N * 100}% - 8px)" title="${esc(g.name)}">${esc(g.name)}</span>`).join("");
+  // graduations
+  let html = "";
+  for (let i = 0; i < N - 1; i++) for (let k = 1; k < 4; k++) html += `<span class="minor" style="left:${(i + .5 + k / 4) / N * 100}%"></span>`;
+  html += syl.map((s, i) => {
+    if (!s.ep) return `<button class="st" style="left:${x(i)}" disabled aria-label="Épisode ${s.n}, à venir : ${esc(s.titre)}" title="${s.n}. ${esc(s.titre)} (à venir)"><i></i><b>${s.n}</b><u></u></button>`;
+    const st = P.state(s.ep);
+    return `<button class="st ${st.done ? "done" : st.pct ? "partial" : ""}" style="left:${x(i)}" data-guid="${esc(s.ep.guid)}" aria-label="Écouter l’épisode ${s.n} : ${esc(s.titre)} (${st.label})" title="${s.n}. ${esc(s.titre)}"><i></i><b>${s.n}</b><u></u></button>`;
+  }).join("");
+  $("ticks").innerHTML = html;
+  $("ticks").querySelectorAll(".st[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
+  // aiguille : épisode en cours s'il fait partie des bases, sinon la prochaine base conseillée
+  const target = P.current?.base ? P.current : P.bases.find(e => !P.done(e)) || P.bases[0];
+  const idx = target ? syl.findIndex(s => s.n === target.ep) : 0;
+  $("needle").style.left = x(Math.max(0, idx));
+  $("ticks").querySelectorAll(".st")[idx]?.classList.add("tuned");
+  const heard = P.bases.filter(P.done).length;
+  $("dialCount").textContent = `${heard}/${N} écoutés · ${P.bases.length} publiés`;
+  return idx / N;
+}
+let dialCentered = false;
+function centerDial(frac) {
+  const d = $("dial");
+  if (d.scrollWidth <= d.clientWidth) return;
+  d.scrollTo({ left: frac * d.scrollWidth - d.clientWidth / 2 + 40, behavior: dialCentered && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+  dialCentered = true;
+}
+
+/* —— afficheur —— */
+function renderLcd() {
+  const e = P.current;
+  if (e) {
+    $("nk").innerHTML = e.base ? `Les bases · station ${e.ep}` : esc(P.longDay(e.date));
+    $("nt").textContent = e.title;
+  } else {
+    const n = P.next();
+    $("nk").textContent = n ? (n.base ? `Conseillé · station ${n.ep}` : "Conseillé") : "Prêt";
+    $("nt").textContent = n ? n.title : "Aucun épisode pour l’instant";
+    const st = n ? P.state(n) : null;
+    $("cur").textContent = st && st.pos ? P.fmt(st.pos) : "0:00";
+    $("dur").textContent = n ? P.fmt(n.dur) : "0:00";
+    $("seek").max = n ? n.dur : 0; $("seek").value = st ? st.pos : 0; paint($("seek"));
+  }
+}
+
+/* —— préréglages —— */
+let presets = [];
+function renderPresets() {
+  const nextBase = P.bases.find(e => !P.done(e)), latest = P.daily[0];
+  presets = [];
+  if (nextBase) presets.push({ e: nextBase, cls: "first", m: "1", l: P.bases.some(P.done) || P.pos(nextBase) > 30 ? `Reprendre les bases · n° ${nextBase.ep} · ${P.mins(nextBase)}` : `Nouveau ? Commence ici · ${P.mins(nextBase)}` });
+  if (latest) presets.push({ e: latest, cls: "", m: "2", l: `Le dernier épisode · ${P.shortDay(latest.date)} · ${P.mins(latest)}` });
+  $("presets").innerHTML = presets.map((p, i) => `<button class="preset ${p.cls}" data-i="${i}"><span class="m">${p.m}</span><span class="l">${esc(p.l)}</span><span class="t">${esc(p.e.title)}</span></button>`).join("");
+  $("presets").querySelectorAll(".preset").forEach(b => b.onclick = () => P.play(presets[+b.dataset.i].e));
+}
+
+/* —— notice : listes —— */
+const meter = pct => `<span class="meter" aria-hidden="true">${[0, 1, 2, 3, 4].map(k => `<i class="${pct > k * 20 ? "on" : ""}"></i>`).join("")}</span>`;
+function epRow(e, n, daily) {
+  if (!e) return `<button class="ep" disabled><span class="n">${String(n).padStart(2, "0")}</span><span class="t">${esc(daily)}<span class="d">à venir</span></span><span class="s">—</span></button>`;
+  const st = P.state(e), playing = P.current === e;
+  return `<button class="ep ${st.done ? "done" : ""}" data-guid="${esc(e.guid)}"${playing ? ' aria-current="true"' : ""}>`
+    + `<span class="n">${daily === true ? esc(P.shortDay(e.date)) : String(n).padStart(2, "0")}</span>`
+    + `<span class="t">${esc(e.title)}<span class="d">${daily === true ? esc(P.longDay(e.date)) + (e.description ? " · " + esc(e.description) : "") : esc(e.description || "Les bases · épisode " + n)}</span></span>`
+    + `<span class="s">${playing ? "" : (st.pct && !st.done ? meter(st.pct) : "") + st.label}</span></button>`;
+}
+function renderLists() {
+  let partie = null; const syl = P.syllabus();
+  $("basesList").innerHTML = syl.map(s => {
+    let head = "";
+    if (s.partie && s.partie !== partie) { const all = syl.filter(x => x.partie === s.partie); head = `<li class="part-h"><span>${esc(s.partie)}</span><span>${all.filter(x => x.ep && P.done(x.ep)).length}/${all.length}</span></li>`; }
+    partie = s.partie;
+    return head + `<li class="${s.ep && P.current === s.ep ? "playing" : ""}">${epRow(s.ep, s.n, s.titre)}</li>`;
+  }).join("");
+  $("basesCount").textContent = `${P.bases.filter(P.done).length}/${P.syllabus().length}`;
+  $("dailyList").innerHTML = P.daily.length ? P.daily.map(e => `<li class="${P.current === e ? "playing" : ""}">${epRow(e, 0, true)}</li>`).join("")
+    : `<li class="empty">Le premier épisode arrive un matin de semaine, dès qu’un papier le mérite.</li>`;
+  $("dailyCount").textContent = P.daily.length ? `${P.daily.length} épisode${P.daily.length > 1 ? "s" : ""}` : "";
+  document.querySelectorAll(".ep[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
+}
+
+function renderAll() { const f = renderDial(); renderLcd(); renderPresets(); renderLists(); return f; }
+
+P.on("data", () => centerDial(renderAll()));
+P.on("error", () => { $("nt").textContent = "Impossible de charger le flux"; $("basesList").innerHTML = '<li class="empty">Impossible de charger le flux. Réessaie dans un instant.</li>'; });
+P.on("track", e => { const f = renderAll(); if (e.base) centerDial(f); $("seek").disabled = false; $("miniT").textContent = e.title; });
+P.on("progress", renderAll);
+
+/* —— commandes —— */
+const paint = el => el.style.setProperty("--p", (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + "%");
+P.on("play", on => {
+  $("ppi").innerHTML = $("miniPPi").innerHTML = on ? ICON.pause : ICON.play;
+  $("pp").classList.toggle("on", on);
+  $("pp").setAttribute("aria-label", on ? "Pause" : "Lecture"); $("miniPP").setAttribute("aria-label", on ? "Pause" : "Lecture");
+});
+let seeking = false;
+P.on("time", (t, d) => {
+  if (!seeking) { $("seek").max = Math.floor(d || 0); $("seek").value = Math.floor(t); paint($("seek")); }
+  $("cur").textContent = P.fmt(t); $("dur").textContent = P.fmt(d);
+  $("miniTm").textContent = `${P.fmt(t)} / ${P.fmt(d)}`;
+  $("miniBar").style.width = d ? (t / d * 100) + "%" : 0;
+});
+P.on("rate", l => { $("speed").innerHTML = `${l}<small>vitesse</small>`; $("speedLcd").textContent = l; });
+P.on("volume", (v, muted) => { $("volume").value = v; $("mute").setAttribute("aria-pressed", muted); $("mute").textContent = muted ? "Coupé" : "Muet"; });
+$("volume").setAttribute("aria-label", "Volume");
+$("volume").value = P.audio.muted ? 0 : P.audio.volume;
+
+$("seek").oninput = e => { seeking = true; paint(e.target); $("cur").textContent = P.fmt(+e.target.value); };
+$("seek").onchange = e => { P.seek(+e.target.value); seeking = false; };
+$("pp").onclick = $("miniPP").onclick = () => P.toggle();
+$("back").onclick = () => P.jump(-15);
+$("fwd").onclick = () => P.jump(30);
+$("speed").onclick = () => P.cycleSpeed();
+$("volume").oninput = e => { P.audio.muted = false; P.setVolume(+e.target.value); };
+$("mute").onclick = () => P.toggleMute();
+$("miniUp").onclick = () => $("device").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const rate = P.speedLabel(); $("speed").innerHTML = `${rate}<small>vitesse</small>`; $("speedLcd").textContent = rate;
+
+// mini-lecteur : visible seulement quand la façade est hors champ et qu'un épisode est chargé
+new IntersectionObserver(([en]) => $("mini").classList.toggle("on", !en.isIntersecting && !!P.current), { threshold: 0.05 }).observe($("device").querySelector(".controls"));
+P.on("track", () => { const r = $("device").querySelector(".controls").getBoundingClientRect(); $("mini").classList.toggle("on", r.bottom < 0 || r.top > innerHeight); });
+
+/* —— boîte à idées —— */
+const UP = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2l5 7H1z"/></svg>';
+async function loadIdeas() {
+  try {
+    const list = await P.ideas.load();
+    $("ideaList").innerHTML = list.length ? list.map(i => `<li><button class="vote ${P.ideas.voted.has(i.id) ? "on" : ""}" data-id="${i.id}" aria-label="${P.ideas.voted.has(i.id) ? "Déjà voté pour" : "Voter pour"} ${esc(i.sujet)}, ${i.votes} vote${i.votes > 1 ? "s" : ""}">${UP}${i.votes}</button>`
+      + `<div><span class="t">${esc(i.sujet)}</span>${i.statut !== "proposée" ? `<span class="tag ${esc(i.statut)}">${esc(i.statut)}</span>` : ""}`
+      + `${i.details || i.prenom ? `<span class="d">${esc(i.details || "")}${i.details && i.prenom ? " · " : ""}${i.prenom ? "proposé par " + esc(i.prenom) : ""}</span>` : ""}</div></li>`).join("")
+      : '<li class="empty">Aucune idée pour l’instant : à toi de jouer.</li>';
+    $("ideasCount").textContent = list.length ? `${list.length} idée${list.length > 1 ? "s" : ""}` : "";
+    document.querySelectorAll(".vote").forEach(b => b.onclick = async () => { if (await P.ideas.vote(+b.dataset.id)) loadIdeas(); });
+  } catch { $("ideaList").innerHTML = '<li class="empty">La boîte à idées est momentanément indisponible.</li>'; }
+}
+$("ideaForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector(".send");
+  btn.disabled = true;
+  try { await P.ideas.propose(Object.fromEntries(new FormData(f))); f.reset(); $("ideaMsg").textContent = "Merci ! Ton idée est dans la liste."; loadIdeas(); }
+  catch (err) { $("ideaMsg").textContent = err.message; }
+  btn.disabled = false;
+};
+loadIdeas();
+</script>
+</body>
+</html>

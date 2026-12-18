@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papiers IA du jour</title>
+<meta name="description" content="Un podcast en français pour comprendre l'IA : les bases d'abord, puis les papiers de recherche qui comptent.">
+<meta name="color-scheme" content="light dark">
+<meta name="podcast-root" content="../demo/">
+<meta name="podcast-demo" content="1">
+<link rel="alternate" type="application/rss+xml" title="Papiers IA du jour" href="../demo/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdfdfc; --fg: #1b1b1a; --fg-2: #55554f; --fg-3: #8d8d86; --rule: #e4e4df; --rule-2: #cfcfc8;
+    --link: #1f5fbf; --hover: #f4f4f1;
+    --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #e8e8e4; --fg-2: #aeaea7; --fg-3: #75756f; --rule: #2a2a28; --rule-2: #3a3a37; --link: #7aaaf0; --hover: #1e1e1d; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16.5px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums; padding-bottom: 96px; }
+  main { max-width: 640px; margin: 0 auto; padding: 72px 24px 24px; }
+  a, .link { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); }
+  a:hover, .link:hover { text-decoration-color: currentColor; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+
+  header h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  header .sub { color: var(--fg-3); margin: 0; }
+  .intro { margin: 28px 0 0; color: var(--fg-2); }
+  .intro p { margin: 0 0 12px; }
+  .start { margin: 0; padding: 0; list-style: none; }
+  .start { margin-top: 24px; display: grid; gap: 14px; }
+  .start li { margin: 0; }
+  .start .when { display: block; color: var(--fg-3); font-size: 14.5px; }
+
+  h2 { font-size: 17px; font-weight: 600; margin: 56px 0 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  h2 small { font-size: 14px; font-weight: 400; color: var(--fg-3); }
+  .lede { color: var(--fg-2); margin: 0 0 16px; }
+  h3 { font-size: 13.5px; font-weight: 500; color: var(--fg-3); margin: 24px 0 2px; }
+
+  ol.list { list-style: none; margin: 0; padding: 0; }
+  .row { width: 100%; display: flex; align-items: baseline; gap: 12px; padding: 5px 8px; margin: 0 -8px; width: calc(100% + 16px); border-radius: 4px; }
+  button.row:hover { background: var(--hover); }
+  .row .n { flex: none; width: 2.2ch; color: var(--fg-3); }
+  .daily .row .n { width: 6.5ch; }
+  .row .t { flex: 0 1 auto; min-width: 0; }
+  .row .dots { flex: 1 1 24px; min-width: 24px; border-bottom: 1px dotted var(--rule-2); transform: translateY(-5px); }
+  .row .s { flex: none; color: var(--fg-3); font-size: 14.5px; }
+  .row.done .t { color: var(--fg-3); }
+  .row.done .s::before { content: "✓ "; }
+  .row.part .s { color: var(--fg); }
+  .row.soon { cursor: default; }
+  .row.soon .t, .row.soon .s { color: var(--fg-3); }
+  .row.soon .t { font-style: italic; }
+  .row.now .t { font-weight: 600; color: var(--fg); }
+  .row.now .n { color: var(--link); }
+  .row.now .s { color: var(--link); }
+  .empty { color: var(--fg-3); margin: 8px 0; }
+
+  /* idées */
+  ul.ideas { list-style: none; margin: 0; padding: 0; }
+  ul.ideas li { display: flex; gap: 14px; align-items: baseline; padding: 6px 0; }
+  .vote { flex: none; width: 5ch; text-align: right; white-space: nowrap; color: var(--fg-3); font-size: 14.5px; padding: 2px 6px; margin: -2px -6px; border-radius: 4px; }
+  .vote::before { content: "+ "; }
+  .vote:hover { color: var(--link); background: var(--hover); }
+  .vote.on { color: var(--link); cursor: default; }
+  .vote.on::before { content: "✓ "; }
+  .ideas .d { display: block; color: var(--fg-3); font-size: 14.5px; }
+  .ideas .st { color: var(--fg-3); font-size: 14.5px; font-style: italic; }
+  form { margin: 24px 0 0; display: grid; gap: 14px; }
+  label { display: grid; gap: 4px; font-size: 14.5px; color: var(--fg-2); }
+  label .opt { color: var(--fg-3); }
+  input:not([type=range]), textarea { font: 16px/1.5 var(--font); color: var(--fg); background: transparent; border: 0; border-bottom: 1px solid var(--rule-2);
+    border-radius: 0; padding: 6px 0; }
+  textarea { resize: vertical; min-height: 56px; }
+  ::placeholder { color: var(--fg-3); opacity: .7; }
+  input:not([type=range]):focus, textarea:focus { outline: none; border-bottom-color: var(--link); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .actions { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .send { font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); }
+  .send:hover { text-decoration-color: currentColor; }
+  .send[disabled] { opacity: .5; cursor: default; }
+  .msg { color: var(--fg-2); font-size: 14.5px; }
+
+  footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--fg-3); font-size: 14px; }
+  footer p { margin: 0 0 4px; }
+  kbd { font: inherit; color: var(--fg-2); }
+
+  /* lecteur : une ligne, un filet qui est aussi la barre de position */
+  .player { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 5; transform: translateY(100%); visibility: hidden;
+    transition: transform .25s ease, visibility .25s; padding-bottom: env(safe-area-inset-bottom); }
+  .player.on { transform: none; visibility: visible; }
+  .seek { position: absolute; left: 0; right: 0; top: -8px; height: 17px; }
+  .seek input { width: 100%; height: 17px; margin: 0; display: block; }
+  .bar { max-width: 800px; margin: 0 auto; height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 4px; }
+  .pp { flex: none; width: 44px; height: 44px; display: grid; place-items: center; margin-left: -12px; border-radius: 4px; }
+  .pp svg { width: 15px; height: 15px; }
+  .now { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+  .now .k { color: var(--fg-3); }
+  .time { flex: none; color: var(--fg-3); font-size: 14px; margin: 0 8px; }
+  .c { flex: none; min-width: 40px; height: 44px; padding: 0 6px; font-size: 14px; color: var(--fg-2); display: grid; place-items: center; border-radius: 4px; }
+  .c:hover, .pp:hover { background: var(--hover); color: var(--fg); }
+  .c svg { width: 17px; height: 17px; }
+  #volume { width: 64px; flex: none; }
+  .now .k::after { content: " ·"; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 17px; }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(to right, var(--fg) var(--p, 0%), var(--rule-2) var(--p, 0%)); }
+  input[type=range]::-moz-range-track { height: 1px; background: var(--rule-2); }
+  input[type=range]::-moz-range-progress { height: 1px; background: var(--fg); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; border-radius: 50%; background: var(--fg); margin-top: -4px; border: 0; }
+  input[type=range]::-moz-range-thumb { width: 9px; height: 9px; border-radius: 50%; background: var(--fg); border: 0; }
+  .seek input::-webkit-slider-runnable-track { height: 2px; }
+  .seek input::-webkit-slider-thumb { opacity: 0; margin-top: -3.5px; }
+  .seek input:hover::-webkit-slider-thumb, .seek input:focus-visible::-webkit-slider-thumb { opacity: 1; }
+  .seek input::-moz-range-track, .seek input::-moz-range-progress { height: 2px; }
+
+  @media (max-width: 600px) {
+    main { padding: 40px 20px 24px; }
+    body { font-size: 16px; }
+    .bar { padding: 0 14px; }
+    .pp { margin-left: -6px; }
+    .time, #volume, #mute { display: none; }
+    .now { font-size: 14.5px; }
+    .now .k { display: block; font-size: 12.5px; line-height: 1.2; }
+    .now .k::after { content: none; }
+    .row .dots { display: none; }
+    .row { gap: 10px; }
+    .row .t { flex: 1 1 auto; }
+    .daily .row { flex-wrap: wrap; row-gap: 0; }
+    .daily .row .n { width: 100%; font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .player { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Papiers IA du jour</h1>
+    <p class="sub">Un podcast en français, du lundi au vendredi.</p>
+  </header>
+
+  <div class="intro">
+    <p>Trois voix qui t’expliquent l’IA sans jargon inutile. On pose d’abord les bases, dans l’ordre ; ensuite, chaque jour ouvré, un épisode sur les papiers de recherche qui valent le détour. Les jours sans papier assez solide, il n’y a pas d’épisode.</p>
+    <p>À écouter ici, ou dans ton appli de podcast avec le <a href="../demo/feed.xml">flux RSS</a>.</p>
+    <ul class="start" id="start"></ul>
+  </div>
+
+  <section aria-labelledby="h-bases">
+    <h2 id="h-bases">Les bases <small id="basesProgress"></small></h2>
+    <p class="lede">De l’histoire de l’IA à la lecture d’un papier. Sans prérequis, à écouter dans l’ordre.</p>
+    <div id="basesList"></div>
+  </section>
+
+  <section aria-labelledby="h-actu" class="daily">
+    <h2 id="h-actu">L’actualité des papiers <small id="dailyCount"></small></h2>
+    <p class="lede">Les recherches du moment, choisies pour leur intérêt pratique.</p>
+    <ol class="list" id="dailyList"></ol>
+  </section>
+
+  <section aria-labelledby="h-idees">
+    <h2 id="h-idees">Boîte à idées <small id="ideasCount"></small></h2>
+    <p class="lede">Un sujet que tu aimerais entendre expliqué ? Propose-le, ou soutiens ceux des autres.</p>
+    <ul class="ideas" id="ideaList"><li class="empty">Chargement…</li></ul>
+    <form id="ideaForm" novalidate>
+      <label>Le sujet<input name="sujet" maxlength="120" required placeholder="Comment marchent les agents de code"></label>
+      <label><span>Ce qui t’intéresse dedans <span class="opt">(facultatif)</span></span><textarea name="details" maxlength="500" placeholder="Une question précise, un angle, un exemple"></textarea></label>
+      <label><span>Ton prénom <span class="opt">(facultatif)</span></span><input name="prenom" maxlength="40" autocomplete="given-name"></label>
+      <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+      <div class="actions"><button class="send" type="submit">Proposer ce sujet</button><span class="msg" id="ideaMsg" role="status"></span></div>
+    </form>
+  </section>
+
+  <footer>
+    <p><kbd>Espace</kbd> lecture ou pause · <kbd>←</kbd> <kbd>→</kbd> −15 s, +30 s · <kbd>↑</kbd> <kbd>↓</kbd> volume · <kbd>M</kbd> muet</p>
+    <p>Ta progression est retenue dans ce navigateur.</p>
+  </footer>
+</main>
+
+<div class="player" id="player" role="region" aria-label="Lecteur">
+  <div class="seek"><input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Position dans l’épisode"></div>
+  <div class="bar">
+    <button class="pp" id="pp" aria-label="Lecture"><svg viewBox="0 0 16 16" fill="currentColor" id="ppi"></svg></button>
+    <div class="now"><span class="k" id="nk"></span> <span id="nt"></span></div>
+    <span class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></span>
+    <button class="c" id="back" aria-label="Reculer de 15 secondes">−15</button>
+    <button class="c" id="fwd" aria-label="Avancer de 30 secondes">+30</button>
+    <button class="c" id="speed" aria-label="Vitesse de lecture">1×</button>
+    <button class="c" id="mute" aria-label="Couper le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="mutei"></svg></button>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+  </div>
+</div>
+
+<script src="../core.js"></script>
+<script>
+const P = window.Podcast, $ = id => document.getElementById(id);
+// typographie française : espace fine insécable avant ? ! ; :
+const esc = s => P.esc(s).replace(/ ([?!;:])/g, "\u202f$1");
+const ICON = { play: '<path d="M4 2.5v11l9.5-5.5z"/>', pause: '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>',
+  vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>',
+  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>' };
+const pad = n => String(n).padStart(2, "0");
+const day = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).replace(/\./g, "");
+const shortTitle = e => e.base ? `Bases ${pad(e.ep)}` : P.longDay(e.date);
+
+function row(e, n, title) {
+  if (!e) return `<li><div class="row soon"><span class="n">${n}</span><span class="t">${esc(title)}</span><span class="dots"></span><span class="s">à venir</span></div></li>`;
+  const st = P.state(e), now = P.current === e;
+  const cls = ["row", st.done ? "done" : "", st.pct && !st.done ? "part" : "", now ? "now" : ""].join(" ");
+  const s = now ? (P.audio.paused ? "en pause" : "en lecture") : st.done ? P.mins(e) : st.pct ? `${st.pct} %` : P.mins(e);
+  const label = `${e.title}, ${st.done ? "écouté" : st.pct ? st.pct + " % écouté" : P.mins(e)}`;
+  return `<li><button class="${cls}" data-guid="${esc(e.guid)}" aria-label="${esc(label)}"><span class="n">${n}</span><span class="t">${esc(e.title)}</span><span class="dots"></span><span class="s">${s}</span></button></li>`;
+}
+
+function render() {
+  const syl = P.syllabus();
+  let html = "", partie = null, open = false;
+  for (const p of syl) {
+    if (p.partie !== partie) { if (open) html += "</ol>"; html += (p.partie ? `<h3>${esc(p.partie)}</h3>` : "") + '<ol class="list">'; open = true; partie = p.partie; }
+    html += row(p.ep, pad(p.n), p.titre);
+  }
+  $("basesList").innerHTML = html + (open ? "</ol>" : "");
+  const heard = P.bases.filter(P.done).length;
+  $("basesProgress").textContent = `${heard} sur ${syl.length} écoutés`;
+
+  $("dailyList").innerHTML = P.daily.length ? P.daily.map(e => row(e, esc(day(e.date)))).join("")
+    : '<li class="empty">Le premier épisode arrive un matin de semaine, dès qu’un papier le mérite.</li>';
+  $("dailyCount").textContent = P.daily.length ? `${P.daily.length} épisode${P.daily.length > 1 ? "s" : ""}` : "";
+
+  const next = P.bases.find(e => !P.done(e)), latest = P.daily[0], items = [];
+  if (next) items.push([next, P.bases.some(P.done) || P.pos(next) > 30 ? "Reprendre les bases" : "Nouveau ici ? Commence ici", `épisode ${next.ep}, ${P.mins(next)}`]);
+  if (latest) items.push([latest, "Le dernier épisode", `${P.longDay(latest.date)}, ${P.mins(latest)}`]);
+  $("start").innerHTML = items.map(([e, k, m]) => `<li><span class="when">${k} · ${esc(m)}</span><button class="link" data-guid="${esc(e.guid)}">${esc(e.title)}</button></li>`).join("");
+
+  document.querySelectorAll("[data-guid]").forEach(b => b.onclick = () => P.current === P.byGuid(b.dataset.guid) ? P.toggle() : P.play(P.byGuid(b.dataset.guid)));
+}
+
+const paint = el => el.style.setProperty("--p", (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + "%");
+P.on("data", render).on("progress", render).on("error", () => $("basesList").innerHTML = '<p class="empty">Impossible de charger le flux. Réessaie dans un instant.</p>');
+P.on("track", e => { $("nk").textContent = shortTitle(e); $("nt").textContent = e.title; $("player").classList.add("on"); render(); });
+P.on("play", playing => { $("ppi").innerHTML = playing ? ICON.pause : ICON.play; $("pp").setAttribute("aria-label", playing ? "Pause" : "Lecture"); if (P.current) render(); });
+P.on("time", (t, d) => { const s = $("seek"); s.max = Math.floor(d || 0); s.value = Math.floor(t); paint(s); $("cur").textContent = P.fmt(t); $("dur").textContent = P.fmt(d); });
+P.on("rate", l => $("speed").textContent = l);
+P.on("volume", (v, muted) => { $("volume").value = v; paint($("volume")); $("mutei").innerHTML = muted || !v ? ICON.mute : ICON.vol; $("mute").setAttribute("aria-label", muted ? "Remettre le son" : "Couper le son"); });
+$("ppi").innerHTML = ICON.play;
+$("speed").textContent = P.speedLabel();
+P.setVolume(P.audio.volume, false);
+
+$("pp").onclick = () => P.toggle();
+$("back").onclick = () => P.jump(-15);
+$("fwd").onclick = () => P.jump(30);
+$("speed").onclick = () => P.cycleSpeed();
+$("mute").onclick = () => P.toggleMute();
+$("volume").oninput = e => { P.audio.muted = false; P.setVolume(+e.target.value); };
+$("seek").oninput = e => { P.seek(+e.target.value); paint(e.target); };
+
+// Boîte à idées
+async function loadIdeas() {
+  try {
+    const list = await P.ideas.load();
+    $("ideaList").innerHTML = list.length ? list.map(i => {
+      const on = P.ideas.voted.has(i.id);
+      const meta = [i.details, i.prenom && "proposé par " + i.prenom].filter(Boolean).join(" — ");
+      return `<li><button class="vote ${on ? "on" : ""}" data-id="${i.id}" aria-label="${on ? "Déjà soutenu" : "Soutenir"} : ${esc(i.sujet)}, ${i.votes} vote${i.votes > 1 ? "s" : ""}">${i.votes}</button>`
+        + `<div><span>${esc(i.sujet)}</span>${i.statut !== "proposée" ? ` <span class="st">— ${esc(i.statut)}</span>` : ""}${meta ? `<span class="d">${esc(meta)}</span>` : ""}</div></li>`;
+    }).join("") : '<li class="empty">Aucune idée pour l’instant : à toi de jouer.</li>';
+    $("ideasCount").textContent = list.length ? `${list.length} idée${list.length > 1 ? "s" : ""}` : "";
+    document.querySelectorAll(".vote").forEach(b => b.onclick = async () => { if (await P.ideas.vote(+b.dataset.id)) loadIdeas(); });
+  } catch { $("ideaList").innerHTML = '<li class="empty">La boîte à idées est momentanément indisponible.</li>'; }
+}
+$("ideaForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector(".send");
+  btn.disabled = true;
+  try { await P.ideas.propose(Object.fromEntries(new FormData(f))); f.reset(); $("ideaMsg").textContent = "Merci, ton idée est dans la liste."; loadIdeas(); }
+  catch (err) { $("ideaMsg").textContent = err.message; }
+  btn.disabled = false;
+};
+loadIdeas();
+</script>
+</body>
+</html>

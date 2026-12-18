@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes du site du podcast</title>
+<meta name="claude:search" content="Comparateur de six maquettes pour la page d'écoute d'un podcast français sur l'IA. On passe d'une maquette à l'autre avec des onglets, chacune s'ouvre en vrai, avec lecteur audio, progression et boîte à idées sur des données d'exemple. Aussi : galerie de propositions de design, choix de direction visuelle.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#999);--rule:light-dark(#ddd,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,sans-serif;display:grid;grid-template-rows:auto 1fr}
+nav{display:flex;gap:4px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--rule);overflow-x:auto}
+nav b{margin-right:10px;white-space:nowrap;font-weight:600}
+nav a{flex:none;padding:10px 14px;border-radius:8px;color:inherit;text-decoration:none;white-space:nowrap;min-height:44px;display:grid;place-items:center}
+nav a span{color:var(--mute);margin-right:6px}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+nav a[aria-current] span{color:inherit;opacity:.6}
+nav a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+nav small{margin-left:auto;color:var(--mute);white-space:nowrap;padding-left:12px}
+iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+</style>
+</head>
+<body>
+<nav id="tabs"><b>Maquettes</b></nav>
+<iframe id="view" title="Maquette"></iframe>
+<script>
+{
+  const list = [
+    ["index-suisse", "Index"], ["tuner", "Tuner"], ["departs", "Départs"],
+    ["pochettes", "Pochettes"], ["parcours", "Parcours"], ["sobre", "Sobre"],
+  ];
+  const tabs = document.getElementById("tabs"), view = document.getElementById("view");
+  // Données d'exemple : quelques bases déjà écoutées, une en cours.
+  try {
+    if (!localStorage.getItem("seeded")) {
+      ["s00e01.mp3", "s00e02.mp3", "s00e03.mp3", "2026-12-17.mp3"].forEach(g => localStorage.setItem("done:" + g, 1));
+      localStorage.setItem("pos:s00e04.mp3", 410); localStorage.setItem("seeded", 1);
+    }
+  } catch {}
+  tabs.insertAdjacentHTML("beforeend", list.map(([s, n], i) => `<a href="#${s}" data-s="${s}"><span>${i + 1}</span>${n}</a>`).join("")
+    + "<small>Données d’exemple · audio de test de 20 s</small>");
+  const show = () => {
+    const s = list.some(([k]) => k === location.hash.slice(1)) ? location.hash.slice(1) : list[0][0];
+    tabs.querySelectorAll("a").forEach(a => a.toggleAttribute("aria-current", a.dataset.s === s));
+    view.src = s + "/index.html";
+  };
+  addEventListener("hashchange", show); show();
+  addEventListener("keydown", e => {
+    if (!/^[1-6]$/.test(e.key) || e.target !== document.body) return;
+    location.hash = list[+e.key - 1][0];
+  });
+}
+</script>
+</body>
+</html>
