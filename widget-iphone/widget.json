@@ -1,0 +1,28 @@
+{
+ "skill": "ac03dee0.a8f0ded3",
+ "harness": "1.1",
+ "name": "Podcast IA",
+ "prompt": "Un widget sur mon iPhone où chaque jour je peux lancer l'épisode du jour de mon podcast IA (flux RSS sur mon serveur).",
+ "look": {
+  "level": 3,
+  "style": "On-air waveform",
+  "idea": "Today's episode, ready to play in one tap",
+  "hero": "The episode title, with its length as a row of minute dots",
+  "archetype": "headline",
+  "palette": "deep pink ground, white ink, peach accent",
+  "type": "rounded"
+ },
+ "hosts": [
+  "podcast.toam.tech"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 60
+  }
+ ]
+}

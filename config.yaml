@@ -6,7 +6,7 @@ podcast:
   author: "Toam"
   language: "fr"
   # URL publique où le dossier public/ est servi (ton VPS). Sert au flux RSS.
-  base_url: "https://podcast.example.com"
+  base_url: "https://podcast.toam.tech"
 
 # Ce qui rend un papier pertinent pour toi. Claude s'en sert pour noter les papiers.
 profile: >
@@ -53,7 +53,12 @@ tts:
   bitrate: "96k"
 
 llm:
+  # "auto" : module commun /opt/claude-appel (API d'abord, abonnement claude -p en secours).
+  # "cli" : uniquement claude -p (réglages command et model ci-dessous).
+  backend: "auto"
+  api_model: "claude-sonnet-5-5"
+  effort: "medium"
   # Claude Code en mode non interactif, connecté à ton abonnement.
-  command: "claude"      # chemin complet conseillé dans le cron, ex. /home/toam/.local/bin/claude
+  command: "/usr/local/bin/claude"      # chemin complet conseillé dans le cron, ex. /home/toam/.local/bin/claude
   model: null            # ex. "sonnet" ou "opus" ; null = modèle par défaut
   timeout_seconds: 1200

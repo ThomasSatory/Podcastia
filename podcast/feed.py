@@ -1,6 +1,7 @@
 """Génération du flux RSS (à ajouter dans n'importe quelle appli de podcast)."""
 from __future__ import annotations
 
+import shutil
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from typing import Any
@@ -47,3 +48,7 @@ def build_feed(cfg: dict[str, Any]) -> None:
 """
     PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     (PUBLIC_DIR / "feed.xml").write_text(xml, encoding="utf-8")
+    # Page d'écoute dans le navigateur (web/index.html), servie à la racine du site.
+    page = PUBLIC_DIR.parent / "web" / "index.html"
+    if page.exists():
+        shutil.copyfile(page, PUBLIC_DIR / "index.html")

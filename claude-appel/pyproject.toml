@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-appel"
+version = "0.1.0"
+description = "Appel commun à Claude pour les projets du VPS : API d'abord, abonnement (claude -p) en secours."
+requires-python = ">=3.10"
+dependencies = ["anthropic>=0.80"]
+
+[tool.setuptools]
+py-modules = ["claude_appel"]

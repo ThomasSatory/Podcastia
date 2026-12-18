@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papiers IA du jour</title>
+<link rel="alternate" type="application/rss+xml" title="Papiers IA du jour" href="feed.xml">
+<style>
+  :root {
+    --ground: #1c0614; --panel: #2a0a1f; --line: #4a1636;
+    --ink: #fff; --gray: #ffffffb3; --muted: #ffffff80;
+    --accent: #fed2a0; --pink: #930660;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header a { color: var(--gray); font-size: 14px; }
+  .now { background: var(--pink); border-radius: 20px; padding: 24px; }
+  .label { color: var(--gray); font-size: 14px; margin: 0 0 6px; }
+  .now h2 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
+  .meta { color: var(--gray); font-size: 14px; margin: 0; }
+  .controls { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .play { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ink); color: var(--pink);
+    display: grid; place-items: center; flex: none; }
+  .play svg { width: 22px; height: 22px; }
+  .skip { border: 1px solid #ffffff40; background: none; border-radius: 999px; height: 36px; padding: 0 12px; font-size: 14px; }
+  .speed { margin-left: auto; }
+  .bar { margin-top: 18px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .times { display: flex; justify-content: space-between; color: var(--gray); font-size: 13px; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 15px; color: var(--gray); font-weight: 500; margin: 36px 0 8px; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line);
+    padding: 14px 4px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
+  li button:hover { background: #ffffff08; }
+  li .t { font-weight: 600; }
+  li .d { color: var(--gray); font-size: 14px; grid-column: 1; }
+  li .s { color: var(--muted); font-size: 13px; grid-row: 1 / span 2; grid-column: 2; align-self: center; white-space: nowrap; }
+  li.current .t { color: var(--accent); }
+  .empty { color: var(--gray); }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  footer code { color: var(--gray); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Papiers IA du jour</h1>
+    <a href="feed.xml">Flux RSS</a>
+  </header>
+
+  <section class="now" aria-live="polite">
+    <p class="label" id="kind">Épisode du jour</p>
+    <h2 id="title">Chargement…</h2>
+    <p class="meta" id="meta"></p>
+    <div class="controls">
+      <button class="play" id="play" aria-label="Lecture" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor" id="icon"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="skip" id="back" title="Reculer de 15 s">−15 s</button>
+      <button class="skip" id="fwd" title="Avancer de 30 s">+30 s</button>
+      <button class="skip speed" id="speed" title="Vitesse de lecture">1×</button>
+    </div>
+    <div class="bar">
+      <input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Position">
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    </div>
+  </section>
+
+  <h3>Tous les épisodes</h3>
+  <ol id="list"><li class="empty">Chargement…</li></ol>
+
+  <footer>Espace : lecture / pause · ← → : −15 s / +30 s · La position de chaque épisode est retenue dans ce navigateur.</footer>
+</main>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+let episodes = [], current = null;
+
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const day = d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const posKey = e => "pos:" + e.guid;
+const saved = e => +localStorage.getItem(posKey(e)) || 0;
+
+function parse(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  return [...doc.querySelectorAll("item")].map(it => {
+    const q = s => it.querySelector(s)?.textContent?.trim() || "";
+    const dur = (it.getElementsByTagName("itunes:duration")[0]?.textContent || "0").split(":").map(Number).reduce((a, b) => a * 60 + b, 0);
+    return { title: q("title"), desc: q("description"), guid: q("guid"), url: it.querySelector("enclosure")?.getAttribute("url"),
+      date: new Date(q("pubDate")), dur };
+  }).filter(e => e.url).sort((a, b) => b.date - a.date);
+}
+
+function status(e) {
+  const p = saved(e);
+  if (localStorage.getItem("done:" + e.guid)) return "écouté";
+  if (p > 30) return `reprise à ${fmt(p)}`;
+  return `${Math.round(e.dur / 60)} min`;
+}
+
+function renderList() {
+  const ol = $("list");
+  ol.innerHTML = "";
+  if (!episodes.length) { ol.innerHTML = '<li class="empty">Aucun épisode pour l’instant.</li>'; return; }
+  for (const e of episodes) {
+    const li = document.createElement("li");
+    if (e === current) li.className = "current";
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="t"></span><span class="d"></span><span class="s"></span>`;
+    b.querySelector(".t").textContent = e.title;
+    b.querySelector(".d").textContent = day(e.date);
+    b.querySelector(".s").textContent = status(e);
+    b.onclick = () => { select(e); audio.play(); };
+    li.append(b); ol.append(li);
+  }
+}
+
+function select(e) {
+  if (current === e) return;
+  current = e;
+  $("kind").textContent = e === episodes[0] ? "Épisode du jour" : "Épisode précédent";
+  $("title").textContent = e.title;
+  $("meta").textContent = `${day(e.date)} · ${Math.round(e.dur / 60)} min`;
+  document.title = e.title + " · Papiers IA du jour";
+  audio.src = e.url;
+  audio.playbackRate = +localStorage.getItem("speed") || 1;
+  const p = saved(e);
+  audio.addEventListener("loadedmetadata", () => { if (p > 5 && p < audio.duration - 10) audio.currentTime = p; }, { once: true });
+  $("play").disabled = false;
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: "Papiers IA du jour", album: day(e.date) });
+  }
+  renderList();
+}
+
+const toggle = () => audio.paused ? audio.play() : audio.pause();
+const jump = s => { audio.currentTime = Math.min(Math.max(0, audio.currentTime + s), audio.duration || 0); };
+$("play").onclick = toggle;
+$("back").onclick = () => jump(-15);
+$("fwd").onclick = () => jump(30);
+$("speed").onclick = () => {
+  const next = SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length];
+  audio.playbackRate = next; localStorage.setItem("speed", next);
+};
+audio.onratechange = () => $("speed").textContent = audio.playbackRate.toString().replace(".", ",") + "×";
+audio.onplay = audio.onpause = () => {
+  $("icon").innerHTML = audio.paused ? '<path d="M8 5v14l11-7z"/>' : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+  $("play").setAttribute("aria-label", audio.paused ? "Lecture" : "Pause");
+};
+audio.ondurationchange = () => { $("seek").max = Math.floor(audio.duration); $("dur").textContent = fmt(audio.duration); };
+let lastSave = 0;
+audio.ontimeupdate = () => {
+  $("seek").value = Math.floor(audio.currentTime); $("cur").textContent = fmt(audio.currentTime);
+  if (current && Date.now() - lastSave > 5000) { localStorage.setItem(posKey(current), Math.floor(audio.currentTime)); lastSave = Date.now(); }
+};
+audio.onended = () => { if (!current) return; localStorage.setItem("done:" + current.guid, 1); localStorage.removeItem(posKey(current)); renderList(); };
+$("seek").oninput = e => { audio.currentTime = +e.target.value; };
+
+if ("mediaSession" in navigator) {
+  navigator.mediaSession.setActionHandler("play", () => audio.play());
+  navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+  navigator.mediaSession.setActionHandler("seekbackward", () => jump(-15));
+  navigator.mediaSession.setActionHandler("seekforward", () => jump(30));
+}
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.code === "Space") { e.preventDefault(); toggle(); }
+  if (e.code === "ArrowLeft") jump(-15);
+  if (e.code === "ArrowRight") jump(30);
+});
+
+fetch("feed.xml", { cache: "no-cache" }).then(r => r.text()).then(xml => {
+  episodes = parse(xml);
+  if (episodes.length) {
+    const resume = episodes.find(e => saved(e) > 30 && !localStorage.getItem("done:" + e.guid));
+    select(episodes[0].guid && !localStorage.getItem("done:" + episodes[0].guid) ? episodes[0] : resume || episodes[0]);
+  } else { $("title").textContent = "Premier épisode en préparation"; renderList(); }
+}).catch(() => { $("title").textContent = "Impossible de charger le flux"; });
+</script>
+</body>
+</html>

@@ -80,7 +80,7 @@ Déroulé :
    et ce que ça change concrètement pour quelqu'un qui intègre de l'IA dans un produit.
 3. Conclusion.
 
-Longueur visée : environ {_words(cfg, 'daily_minutes')} mots au total.
+Durée : aucune limite. Prends tout le temps nécessaire pour que chaque idée soit vraiment comprise, même si l'épisode dépasse trente minutes. Ne résume jamais et ne coupe jamais une explication pour tenir un format. Repère indicatif minimal : au moins {_words(cfg, 'daily_minutes')} mots, davantage dès que le sujet le demande.
 
 {STYLE_RULES}
 
@@ -113,7 +113,7 @@ Objectif : qu'à la fin, l'auditeur puisse expliquer chaque notion avec ses prop
 Construis progressivement, vérifie la compréhension par des questions du personnage candide,
 et annonce en une phrase le sujet de l'épisode suivant s'il y en a un.
 
-Longueur visée : environ {_words(cfg, 'course_minutes')} mots au total.
+Durée : aucune limite. Prends tout le temps nécessaire pour que chaque idée soit vraiment comprise, même si l'épisode dépasse trente minutes. Ne résume jamais et ne coupe jamais une explication pour tenir un format. Repère indicatif minimal : au moins {_words(cfg, 'course_minutes')} mots, davantage dès que le sujet le demande.
 
 {STYLE_RULES}
 
