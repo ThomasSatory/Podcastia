@@ -35,26 +35,6 @@
   .rss { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
   .rss:hover { border-color: var(--ink-2); }
 
-  /* —— vitrine —— */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 64px; align-items: center; padding: 64px 0 72px; }
-  h1 { font: 800 clamp(40px, 5.6vw, 76px)/1 var(--display); letter-spacing: -.035em; margin: 0; }
-  h1 span { color: var(--hot); }
-  .pitch { font-size: 19px; color: var(--ink-2); max-width: 40ch; margin: 26px 0 34px; }
-  .latest { display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: center; text-align: left; padding: 10px; margin-left: -10px; border-radius: 12px; max-width: 440px; }
-  .latest:hover { background: var(--bg-2); }
-  .latest .cv { width: 76px; border-radius: 3px; overflow: hidden; display: block; }
-  .latest small, .feat small { display: block; color: var(--ink-3); font-size: 14px; }
-  .latest b { display: block; font-weight: 600; font-size: 17px; line-height: 1.3; }
-  a.latest { text-decoration: none; }
-  .latest .num { width: 76px; aspect-ratio: 1; border-radius: 3px; display: grid; place-items: center; background: var(--bg-3); font: 800 24px/1 var(--display); color: var(--hot); letter-spacing: -.03em; }
-
-  .feat { position: relative; text-align: left; display: block; width: 100%; }
-  .feat .sleeve { width: 82%; }
-  .feat .info { margin-top: 22px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
-  .feat .info b { display: block; font: 600 22px/1.2 var(--display); letter-spacing: -.02em; margin-top: 4px; }
-  .bigplay { width: 60px; height: 60px; border-radius: 50%; background: var(--hot); color: #23201d; display: grid; place-items: center; flex: none; transition: transform .15s; }
-  .feat:hover .bigplay { transform: scale(1.06); }
-  .bigplay svg { width: 22px; height: 22px; margin-left: 3px; }
 
   /* —— pochette + disque —— */
   .sleeve { position: relative; display: block; aspect-ratio: 1; }
@@ -65,16 +45,15 @@
     background: repeating-radial-gradient(circle, transparent 0 3px, #ffffff0a 3px 4px); }
   .sleeve .cv { position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; box-shadow: 0 14px 30px -16px #000c; }
   .cv svg { display: block; width: 100%; height: 100%; }
-  .item:hover .disc, .feat:hover .disc, .item.playing .disc { transform: translateX(26%) rotate(40deg); }
-  .feat .disc { transform: translateX(18%); }
-  .feat:hover .disc { transform: translateX(22%) rotate(30deg); }
+  .item:hover .disc, .item.playing .disc { transform: translateX(26%) rotate(40deg); }
   .item.playing .disc { animation: spin 3.2s linear infinite; }
   @keyframes spin { from { transform: translateX(26%) rotate(0); } to { transform: translateX(26%) rotate(360deg); } }
 
   /* —— sections —— */
   section { padding: 56px 0 8px; border-top: 1px solid var(--line); }
+  header.top + section { border-top: 0; padding-top: 44px; }
   .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
-  h2 { font: 800 clamp(30px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; margin: 0; }
+  h1, h2 { font: 800 clamp(30px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; margin: 0; }
   .sh p { margin: 10px 0 0; color: var(--ink-2); max-width: 56ch; }
   .count { color: var(--ink-3); font-size: 15px; font-variant-numeric: tabular-nums; }
   .meter { display: flex; align-items: center; gap: 12px; }
@@ -160,16 +139,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sleeve .disc, .player { transition: none; }
-    .item:hover .disc, .feat:hover .disc { transform: none; }
-    .feat .disc, .item.playing .disc { transform: translateX(18%); animation: none; }
+    .item:hover .disc { transform: none; }
+    .item.playing .disc { transform: translateX(18%); animation: none; }
   }
 
   @media (max-width: 900px) {
     main { padding: 0 20px; }
     .top nav .hide-s { display: none; }
-    .hero { grid-template-columns: 1fr; gap: 40px; padding: 40px 0 52px; }
-    #feat { max-width: 340px; }
-    .pitch { margin: 20px 0 26px; font-size: 17px; }
     .crate { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 22px; }
     .ideas { grid-template-columns: 1fr; gap: 32px; }
     form.idea { padding: 20px; }
@@ -188,27 +164,26 @@
     <a class="brand" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#f2b33d"/><circle cx="15" cy="15" r="4.5" fill="#23201d"/><path d="M15 0a15 15 0 0 1 15 15H15z" fill="#d9472b"/></svg>Papiers IA du jour</a>
     <nav aria-label="Rubriques">
       <a class="hide-s" href="#actu">L’actualité</a>
-      <a class="hide-s" href="#idees">Idées</a>
       <a class="hide-s" href="#bases">Les bases</a>
+      <a class="hide-s" href="#idees">Idées</a>
       <a class="rss" href="feed.xml">Flux RSS</a>
     </nav>
   </header>
 
-  <div class="hero">
-    <div>
-      <h1>La recherche en IA, <span>à voix haute.</span></h1>
-      <p class="pitch">Chaque jour ouvré, les papiers de recherche qui valent le détour, expliqués à trois voix. Pas d’épisode les jours sans papier assez solide.</p>
-      <div id="latest"></div>
-    </div>
-    <div id="feat"></div>
-  </div>
-
   <section id="actu">
     <div class="sh">
-      <div><h2>L’actualité des papiers</h2><p>Les recherches du moment, triées sur le volet. Un épisode par semaine en résumé, et un par jour quand un papier le mérite.</p></div>
+      <div><h1>L’actualité des papiers</h1><p>Les recherches du moment, triées sur le volet. Un épisode par semaine en résumé, et un par jour quand un papier le mérite.</p></div>
       <span class="count" id="dailyCount"></span>
     </div>
     <ul class="crate" id="dailyList" style="margin-top:32px"></ul>
+  </section>
+
+  <section id="bases">
+    <div class="sh">
+      <div><h2>Les bases</h2><p>Pour qui débute : de l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
+      <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
+    </div>
+    <div id="basesList"></div>
   </section>
 
   <section id="idees">
@@ -227,14 +202,6 @@
       </form>
       <ul class="wish" id="ideaList"><li class="empty">Chargement…</li></ul>
     </div>
-  </section>
-
-  <section id="bases">
-    <div class="sh">
-      <div><h2>Les bases</h2><p>Pour qui débute : de l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
-      <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
-    </div>
-    <div id="basesList"></div>
   </section>
 
   <footer class="notes">
@@ -555,22 +522,6 @@ function render() {
     : `<li class="empty">Le premier épisode arrive un matin de semaine, dès qu’un papier le mérite.</li>`;
   $("dailyCount").textContent = P.daily.length ? `${P.daily.length} épisode${P.daily.length > 1 ? "s" : ""}` : "";
 
-  // En vitrine : le dernier épisode de l'actualité ; les bases ne viennent qu'en accès discret
-  const nb = P.bases.find(e => !P.done(e));
-  const feat = P.daily[0] || nb;
-  if (feat) {
-    const kick = feat.base ? "En attendant le premier épisode, les bases" : (feat.semaine ? "Le dernier épisode · la semaine " + feat.semaine : "Le dernier épisode · " + P.longDay(feat.date));
-    $("feat").innerHTML = `<button class="feat" data-guid="${esc(feat.guid)}" aria-label="${esc(kick + " : " + feat.title)}">${sleeve(coverFor(feat), feat)}`
-      + `<span class="info"><span><small>${esc(kick)} · ${esc(P.mins(feat))}</small><b>${esc(feat.title)}</b></span><span class="bigplay" aria-hidden="true">${PLAY}</span></span></button>`;
-  }
-  // Accès aux bases : reprendre là où on en est, sinon une invitation pour qui débute
-  if (feat && !feat.base && nb && startedBases)
-    $("latest").innerHTML = `<button class="latest" data-guid="${esc(nb.guid)}"><span class="cv">${coverFor(nb)}</span>`
-      + `<span><small>Reprends les bases · n° ${nb.ep} · ${esc(P.mins(nb))}</small><b>${esc(nb.title)}</b></span></button>`;
-  else if (feat && !feat.base && total)
-    $("latest").innerHTML = `<a class="latest" href="#bases"><span class="num" aria-hidden="true">${total}</span>`
-      + `<span><small>Débutant en IA ?</small><b>Les bases, en ${total} épisodes à écouter dans l’ordre</b></span></a>`;
-  else $("latest").innerHTML = "";
 
   document.querySelectorAll("[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
 }
