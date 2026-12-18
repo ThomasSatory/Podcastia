@@ -1,160 +1,344 @@
-# Les bases : de quoi comprendre l'IA moderne sans prérequis, puis suivre les papiers de recherche.
-# Les épisodes s'écoutent dans l'ordre ; chaque partie a un nom (affiché sur le site).
+# Les bases : comprendre l'IA d'aujourd'hui sans prérequis, s'en servir avec discernement,
+# puis suivre seul l'actualité (et les papiers de la semaine).
+#
+# Public : une équipe mixte, curieuse de tech, qui veut se former à l'IA (quelques devs, mais pas la majorité).
+# Le programme est fondé sur la recherche (détails et sources : docs/pedagogie.md ; ancien → nouveau :
+# docs/programme-changements.md). En bref :
+#   - on part de l'usage et de ce qu'on voit (approche « top-down » : fast.ai, Elements of AI, AI for Everyone),
+#     puis on ouvre le capot, puis on revient au travail et à la société ;
+#   - compétences d'« AI literacy » (Long & Magerko 2020 ; UNESCO 2024 ; cadre AILit CE/OCDE) : reconnaître l'IA,
+#     savoir ce qu'elle fait bien ou mal, comprendre qu'elle apprend de données, l'utiliser de façon critique,
+#     en mesurer les impacts ;
+#   - un épisode = une idée centrale, 3 à 6 notions (charge cognitive, segmentation : Sweller, Mayer) ;
+#     du concret vers l'abstrait (concreteness fading) ; une analogie de la vie courante par notion.
+#
+# Schéma d'un épisode :
+#   number     numéro (ordre d'écoute)
+#   part       nom de la partie (affiché sur le site) ; part_en : son nom anglais
+#   title      titre français ; title_en : titre anglais (version anglaise de l'épisode)
+#   topics     notions à couvrir, dans l'ordre (servent aussi à la liste des notions déjà vues)
+#   hook       fil rouge, formulé pour un non-dev
+#   objectifs  2 à 4 objectifs « à la fin, tu sais… » : ce que l'auditeur doit pouvoir faire ou expliquer
+#              (le script les vise, la fiche de révision les vérifie par ses questions d'auto-évaluation)
+#   rappels    (facultatif) épisodes antérieurs dont l'ouverture fait rappeler une notion à l'auditeur
+#              (pratique de récupération espacée)
+#
 # Pour ajouter un épisode (par exemple une idée de la boîte à idées) : l'ajouter ici, à sa place,
 # puis `python -m podcast course --episode N`.
 
 episodes:
-  # —— Partie 1 : d'où ça vient ——
+  # —— Partie 1 : premiers pas (ce qu'on voit, ce qu'on en fait) ——
   - number: 1
-    part: "D'où ça vient"
-    title: "Petite histoire de l'IA : des règles aux réseaux de neurones"
-    topics: [IA symbolique, systèmes experts, hivers de l'IA, apprentissage automatique, deep learning, ImageNet, ChatGPT]
-    hook: "Pourquoi l'IA a promis beaucoup pendant soixante ans, et ce qui a changé ces dix dernières années."
+    part: "Premiers pas"
+    part_en: "First steps"
+    title: "L'IA, c'est quoi au juste ?"
+    title_en: "What is AI, really?"
+    topics: [IA au quotidien, IA ou simple programme, IA spécialisée et IA générale, apprendre à partir d'exemples, IA générative, petite histoire de l'IA]
+    hook: "Le GPS, le filtre anti-spam, la suggestion Netflix et ChatGPT : lesquels sont de l'IA, et qu'ont-ils en commun ?"
+    objectifs:
+      - "reconnaître un système d'IA autour de toi et dire ce qui le distingue d'un programme classique"
+      - "distinguer une IA spécialisée d'une hypothétique IA générale"
+      - "situer en quelques dates pourquoi l'IA a explosé ces dix dernières années"
 
   - number: 2
-    part: "D'où ça vient"
-    title: "Du classifieur de photos au réseau de neurones"
-    topics: [neurone artificiel, couches, fonction de perte, descente de gradient, rétropropagation, surapprentissage]
-    hook: "Ce qui se passe réellement pendant l'entraînement d'un modèle qui reconnaît des chats et des chiens."
+    part: "Premiers pas"
+    part_en: "First steps"
+    title: "Un chatbot, ça marche comment ? Deviner la suite"
+    title_en: "How does a chatbot work? Guessing what comes next"
+    topics: [modèle de langue, prédiction du mot suivant, autocomplétion, probabilités, pourquoi c'est fluide mais pas forcément vrai, pas de compréhension « humaine »]
+    hook: "La suggestion de mots de ton téléphone, en version géante : c'est (presque) tout ce que fait ChatGPT."
+    objectifs:
+      - "expliquer en une phrase ce que fait un modèle de langue"
+      - "comprendre pourquoi une réponse peut être bien écrite et fausse à la fois"
+      - "savoir pourquoi la même question ne donne pas toujours la même réponse"
+    rappels: [1]
 
   - number: 3
-    part: "D'où ça vient"
-    title: "Les modèles de langue avant les LLM"
-    topics: [modèle de langue, n-grammes, réseaux récurrents, LSTM, traduction automatique, limites de la mémoire]
-    hook: "Prédire le mot suivant, une idée bien plus vieille que ChatGPT."
+    part: "Premiers pas"
+    part_en: "First steps"
+    title: "Bien se servir d'un assistant IA au quotidien"
+    title_en: "Getting the most out of an AI assistant"
+    topics: [consigne claire, donner du contexte, donner des exemples, préciser le format attendu, itérer et reformuler, découper une tâche, ce que l'assistant ne sait pas de toi]
+    hook: "Pourquoi « écris-moi un mail » donne un mail fade, et comment obtenir celui que tu aurais écrit."
+    objectifs:
+      - "rédiger une demande avec un objectif, un contexte, un exemple et un format"
+      - "améliorer une réponse décevante en deux ou trois échanges plutôt que repartir de zéro"
+      - "repérer les tâches où un assistant fait gagner du temps, et celles où il en fait perdre"
+    rappels: [2]
 
-  # —— Partie 2 : comment marche un LLM ——
   - number: 4
-    part: "Comment marche un LLM"
-    title: "Les embeddings : transformer le sens en coordonnées"
-    topics: [vecteur, espace d'embedding, similarité cosinus, word2vec, embeddings de phrases, recherche vectorielle]
-    hook: "C'est exactement ce qui fait marcher la recherche dans un RAG."
+    part: "Premiers pas"
+    part_en: "First steps"
+    title: "Vérifier une réponse : hallucinations et esprit critique"
+    title_en: "Checking an answer: hallucinations and critical thinking"
+    topics: [hallucination, aplomb sans fiabilité, sources inventées, demander ses sources, recouper, recherche web intégrée, quand ne pas faire confiance]
+    hook: "L'avocat américain qui a cité au tribunal des jugements inventés par ChatGPT : comment ne pas faire pareil."
+    objectifs:
+      - "expliquer pourquoi un modèle invente avec assurance"
+      - "appliquer une méthode simple pour vérifier une réponse (sources, recoupement, questions pièges)"
+      - "doser sa confiance selon l'enjeu de la tâche"
+    rappels: [2, 3]
 
   - number: 5
-    part: "Comment marche un LLM"
-    title: "Les tokens : comment un modèle découpe le texte"
-    topics: [tokenisation, BPE, vocabulaire, tokens et langues, coût en tokens, pourquoi les LLM comptent mal les lettres]
-    hook: "Pourquoi un modèle facture au token, et pourquoi le français coûte plus cher que l'anglais."
+    part: "Premiers pas"
+    part_en: "First steps"
+    title: "Tes données et l'IA : ce qu'on peut confier, ce qu'il faut garder"
+    title_en: "Your data and AI: what to share, what to keep"
+    topics: [ce que deviennent tes conversations, entraînement sur les données utilisateurs, comptes personnels et offres entreprise, données sensibles, RGPD, bonnes pratiques au bureau]
+    hook: "Coller un contrat client dans un chatbot gratuit : qu'est-ce qui se passe vraiment ensuite ?"
+    objectifs:
+      - "savoir ce qu'un service d'IA peut faire de ce que tu lui envoies"
+      - "trier ce qu'on peut confier à un assistant et ce qu'on garde pour soi"
+      - "connaître les réglages et les offres qui protègent tes données"
+    rappels: [3]
 
+  # —— Partie 2 : comment une machine apprend ——
   - number: 6
-    part: "Comment marche un LLM"
-    title: "L'attention et les Transformers"
-    topics: [séquence, attention, requête-clé-valeur, multi-têtes, encodage de position, architecture Transformer]
-    hook: "Pourquoi le papier « Attention Is All You Need » a tout changé en 2017."
+    part: "Comment une machine apprend"
+    part_en: "How a machine learns"
+    title: "Apprendre à partir d'exemples : le machine learning"
+    title_en: "Learning from examples: machine learning"
+    topics: [règles écrites à la main, apprentissage à partir d'exemples, données d'entraînement, apprentissage supervisé, classer et prédire, données de test, apprendre par cœur (surapprentissage)]
+    hook: "Comment un filtre anti-spam apprend tout seul ce qu'est un spam, sans qu'on lui donne la moindre règle."
+    objectifs:
+      - "expliquer la différence entre programmer des règles et apprendre à partir d'exemples"
+      - "décrire les étapes : exemples étiquetés, entraînement, test sur des cas nouveaux"
+      - "reconnaître un modèle qui a appris par cœur au lieu de généraliser"
+    rappels: [1]
 
   - number: 7
-    part: "Comment marche un LLM"
-    title: "Comment un LLM écrit : le mot suivant"
-    topics: [prédiction du token suivant, logits, softmax, température, échantillonnage, fenêtre de contexte, KV cache]
-    hook: "Ce qui se passe entre l'envoi d'un prompt et la réponse affichée."
+    part: "Comment une machine apprend"
+    part_en: "How a machine learns"
+    title: "Les données décident de tout : qualité et biais"
+    title_en: "Data decides everything: quality and bias"
+    topics: [qualité des données, données représentatives, biais hérités, étiquetage humain, corrélation n'est pas causalité, exemples de dérives réelles]
+    hook: "L'outil de recrutement qui écartait les CV de femmes : personne ne l'avait programmé pour ça."
+    objectifs:
+      - "expliquer comment un biais présent dans les données se retrouve dans les décisions du modèle"
+      - "poser les bonnes questions sur les données derrière un outil d'IA"
+      - "distinguer une corrélation apprise d'une vraie relation de cause"
+    rappels: [6]
 
   - number: 8
-    part: "Comment marche un LLM"
-    title: "Pré-entraînement et lois d'échelle"
-    topics: [données d'entraînement, pré-entraînement, lois d'échelle, calcul, GPU, coût d'un modèle, données synthétiques]
-    hook: "Pourquoi « plus gros » a si longtemps voulu dire « meilleur », et ce que ça coûte."
+    part: "Comment une machine apprend"
+    part_en: "How a machine learns"
+    title: "Les réseaux de neurones, sans équations"
+    title_en: "Neural networks, without the equations"
+    topics: [neurone artificiel, poids comme des boutons de réglage, couches, entraînement par essais et corrections, descente de gradient, deep learning, pourquoi c'est une boîte noire]
+    hook: "Des millions de petits boutons qu'on tourne un peu à chaque erreur : c'est ça, entraîner un réseau."
+    objectifs:
+      - "décrire un réseau de neurones comme un empilement de réglages ajustés par l'erreur"
+      - "expliquer l'idée de la descente de gradient avec une image simple"
+      - "comprendre pourquoi on a du mal à expliquer la décision d'un réseau"
+    rappels: [6]
 
   - number: 9
-    part: "Comment marche un LLM"
-    title: "Du modèle brut à l'assistant : fine-tuning et RLHF"
-    topics: [modèle de base, fine-tuning supervisé, LoRA, RLHF, DPO, alignement, refus]
-    hook: "Pourquoi un modèle brut n'est pas un assistant, et comment on le transforme."
+    part: "Comment une machine apprend"
+    part_en: "How a machine learns"
+    title: "Un modèle est-il bon ? Erreurs, probabilités et mesures"
+    title_en: "Is a model any good? Errors, probabilities and metrics"
+    topics: [taux de réussite, faux positifs et faux négatifs, le coût de chaque erreur, incertitude et probabilités, cas rares, évaluer sur ses propres exemples]
+    hook: "Un test qui a « 99 % de réussite » peut se tromper une fois sur deux : le paradoxe du dépistage."
+    objectifs:
+      - "lire un taux de réussite avec méfiance et demander « sur quoi, et quelles erreurs ? »"
+      - "distinguer faux positifs et faux négatifs, et juger lequel coûte le plus dans un cas donné"
+      - "tester soi-même un outil d'IA sur quelques exemples de son propre travail"
+    rappels: [6, 7]
 
+  # —— Partie 3 : dans le capot d'un LLM ——
   - number: 10
-    part: "Comment marche un LLM"
-    title: "Les modèles de raisonnement"
-    topics: [chain-of-thought, calcul au moment de l'inférence, apprentissage par renforcement sur vérificateur, réflexion, limites]
-    hook: "Pourquoi les modèles récents « réfléchissent » avant de répondre."
+    part: "Dans le capot d'un LLM"
+    part_en: "Inside an LLM"
+    title: "Les tokens : comment un modèle découpe le texte"
+    title_en: "Tokens: how a model chops up text"
+    topics: [token, découpage en morceaux de mots, vocabulaire, tokens et langues, prix au token, pourquoi les modèles comptent mal les lettres]
+    hook: "Pourquoi ChatGPT a longtemps échoué à compter les « r » de « strawberry »."
+    objectifs:
+      - "expliquer ce qu'est un token et pourquoi le modèle ne voit pas des lettres"
+      - "comprendre pourquoi les services d'IA facturent et limitent en tokens"
+      - "prévoir les petites erreurs typiques qui viennent du découpage"
+    rappels: [2]
 
   - number: 11
-    part: "Comment marche un LLM"
-    title: "Les architectures récentes : experts, long contexte et au-delà"
-    topics: [mixture of experts, long contexte, attention efficace, modèles à espace d'états, distillation, petits modèles]
-    hook: "Comment on fait des modèles plus grands sans payer chaque paramètre à chaque mot."
+    part: "Dans le capot d'un LLM"
+    part_en: "Inside an LLM"
+    title: "Les embeddings : le sens devient une carte"
+    title_en: "Embeddings: turning meaning into a map"
+    topics: [représenter un mot par des nombres, carte du sens, proximité de sens, roi - homme + femme, recherche par le sens, recommandations]
+    hook: "Comment ton appli photo retrouve « plage » sans qu'aucune photo ne soit légendée."
+    objectifs:
+      - "expliquer l'idée d'une carte où les mots proches en sens sont proches en distance"
+      - "comprendre comment on cherche par le sens plutôt que par mot-clé"
+      - "reconnaître les embeddings derrière la recherche, les recommandations et la traduction"
+    rappels: [10]
 
-  # —— Partie 3 : construire avec les LLM ——
   - number: 12
-    part: "Construire avec les LLM"
-    title: "Prompt et contexte : parler à un modèle"
-    topics: [prompt système, exemples, consignes, sorties structurées, context engineering, mise en cache du prompt]
-    hook: "Ce qui marche vraiment pour obtenir ce qu'on veut d'un modèle, et pourquoi."
+    part: "Dans le capot d'un LLM"
+    part_en: "Inside an LLM"
+    title: "L'attention : comment le modèle relie les mots entre eux"
+    title_en: "Attention: how the model connects words"
+    topics: [contexte d'un mot, attention, chaque mot regarde les autres, Transformer, traitement en parallèle, fenêtre de contexte]
+    hook: "« La souris » : un animal ou un accessoire d'ordinateur ? Le modèle regarde le reste de la phrase."
+    objectifs:
+      - "expliquer avec un exemple comment l'attention lève une ambiguïté"
+      - "savoir ce qu'est un Transformer et pourquoi il a tout changé en 2017"
+      - "comprendre ce qu'est la fenêtre de contexte et ce qui se passe quand on la dépasse"
+    rappels: [10, 11]
 
   - number: 13
-    part: "Construire avec les LLM"
-    title: "Le RAG de A à Z"
-    topics: [découpage des documents, indexation, recherche hybride, reranking, citations, échecs typiques du RAG]
-    hook: "Donner à un modèle des connaissances qu'il n'a pas, sans le réentraîner."
+    part: "Dans le capot d'un LLM"
+    part_en: "Inside an LLM"
+    title: "Pré-entraînement : un modèle qui a lu Internet"
+    title_en: "Pre-training: a model that read the internet"
+    topics: [données d'entraînement, pré-entraînement, plus gros donc meilleur, lois d'échelle, GPU et centres de données, coût et énergie, date de coupure des connaissances]
+    hook: "Des milliers de puces pendant des mois et des centaines de millions d'euros : pour apprendre à deviner le mot suivant."
+    objectifs:
+      - "décrire ce qu'un modèle apprend pendant le pré-entraînement, et à partir de quoi"
+      - "comprendre pourquoi la taille, les données et le calcul ont tant compté"
+      - "expliquer ce qu'est la date de coupure et pourquoi le modèle ignore l'actualité récente"
+    rappels: [2, 8]
 
   - number: 14
-    part: "Construire avec les LLM"
-    title: "Outils, agents et MCP"
-    topics: [tool use, boucle d'agent, planification, MCP, mémoire, multi-agents, quand ne pas faire d'agent]
-    hook: "Du modèle qui répond au modèle qui agit : déplacer un rendez-vous, ajouter un rappel."
+    part: "Dans le capot d'un LLM"
+    part_en: "Inside an LLM"
+    title: "Du modèle brut à l'assistant : la mise au point"
+    title_en: "From raw model to assistant: fine-tuning"
+    topics: [modèle de base, fine-tuning sur des exemples de dialogue, retour humain (RLHF), préférences, personnalité et ton, refus, flagornerie]
+    hook: "Un modèle brut à qui on demande une recette te répond… par trois autres questions de forum. Comment on en fait un assistant poli."
+    objectifs:
+      - "expliquer la différence entre un modèle de base et un assistant"
+      - "décrire comment des notes humaines orientent le comportement du modèle"
+      - "comprendre pourquoi un assistant a tendance à te donner raison, et s'en méfier"
+    rappels: [13]
 
   - number: 15
-    part: "Construire avec les LLM"
-    title: "Prompter, faire du RAG ou fine-tuner ?"
-    topics: [arbre de décision, coût, données nécessaires, maintenance, cas concrets]
-    hook: "Le choix le plus fréquent quand on intègre un LLM dans un produit."
+    part: "Dans le capot d'un LLM"
+    part_en: "Inside an LLM"
+    title: "Les modèles qui « réfléchissent »"
+    title_en: "Models that 'think'"
+    topics: [raisonner étape par étape, chaîne de pensée, réfléchir plus longtemps avant de répondre, entraînement sur des problèmes vérifiables, quand c'est utile, limites et coût]
+    hook: "Pourquoi certains assistants prennent trente secondes avant de répondre, et quand ça vaut le coup d'attendre."
+    objectifs:
+      - "expliquer ce que change le fait de laisser un modèle « réfléchir » avant de répondre"
+      - "choisir entre un modèle rapide et un modèle de raisonnement selon la tâche"
+      - "savoir que le raisonnement affiché n'est pas une garantie de justesse"
+    rappels: [2, 14]
 
+  # —— Partie 4 : l'IA au travail ——
   - number: 16
-    part: "Construire avec les LLM"
-    title: "Évaluer un système à base de LLM"
-    topics: [benchmarks, contamination, jeux d'évaluation maison, LLM juge, évaluation en production, régressions]
-    hook: "Comment savoir si un changement de prompt ou de modèle améliore vraiment les choses."
+    part: "L'IA au travail"
+    part_en: "AI at work"
+    title: "Donner ses documents à l'IA : contexte et RAG"
+    title_en: "Giving AI your documents: context and RAG"
+    topics: [ce que le modèle ne sait pas, coller un document dans la conversation, limites de la fenêtre de contexte, RAG expliqué simplement, recherche puis réponse, citations, quand ça échoue]
+    hook: "Poser une question à 300 pages de procédures internes, et obtenir une réponse avec la page exacte."
+    objectifs:
+      - "expliquer pourquoi un modèle ne connaît pas tes documents, et deux façons de les lui donner"
+      - "décrire le RAG en deux étapes : retrouver les bons passages, puis répondre avec eux"
+      - "vérifier une réponse à partir de ses citations et reconnaître les échecs typiques"
+    rappels: [4, 11, 12]
 
   - number: 17
-    part: "Construire avec les LLM"
-    title: "Hallucinations et fiabilité"
-    topics: [hallucination, calibration, ancrage dans les sources, vérification, garde-fous, dire « je ne sais pas »]
-    hook: "Pourquoi un modèle invente avec aplomb, et comment limiter les dégâts."
+    part: "L'IA au travail"
+    part_en: "AI at work"
+    title: "Les agents : quand l'IA passe à l'action"
+    title_en: "Agents: when AI takes action"
+    topics: [répondre ou agir, outils, boucle d'agent, connecteurs et MCP, garder la main, quand un agent n'est pas une bonne idée]
+    hook: "Du chatbot qui te dit comment déplacer un rendez-vous à l'agent qui le déplace lui-même."
+    objectifs:
+      - "expliquer ce qui distingue un agent d'un simple assistant"
+      - "décrire la boucle : comprendre, choisir un outil, observer le résultat, recommencer"
+      - "décider quelles actions on peut déléguer et lesquelles doivent rester validées par un humain"
+    rappels: [3, 16]
 
   - number: 18
-    part: "Construire avec les LLM"
-    title: "Coût, latence et inférence"
-    topics: [prix au token, latence, quantization, batching, cache, petits modèles, routage entre modèles]
-    hook: "Ce qui fait la facture et le temps de réponse d'une fonctionnalité IA."
+    part: "L'IA au travail"
+    part_en: "AI at work"
+    title: "Générer des images et des vidéos"
+    title_en: "Generating images and videos"
+    topics: [diffusion, partir du bruit, débruiter pas à pas, guider par le texte, vidéo générée, deepfakes, droits et filigranes]
+    hook: "Comment on fabrique une photo réaliste en partant de pure neige télé."
+    objectifs:
+      - "expliquer l'idée de la diffusion : apprendre à enlever du bruit"
+      - "comprendre comment le texte guide l'image produite"
+      - "repérer les indices d'une image générée et connaître les limites de cette détection"
+    rappels: [6, 11]
 
   - number: 19
-    part: "Construire avec les LLM"
-    title: "Sécurité : injection de prompt et compagnie"
-    topics: [injection de prompt, injection indirecte, jailbreak, fuite de données, permissions des agents, défense en profondeur]
-    hook: "Quand un document ou une page web prend le contrôle de votre assistant."
+    part: "L'IA au travail"
+    part_en: "AI at work"
+    title: "Voir, écouter, parler : l'IA multimodale"
+    title_en: "Seeing, hearing, speaking: multimodal AI"
+    topics: [modèles qui lisent les images, captures d'écran et PDF, reconnaissance vocale, synthèse vocale, clonage de voix, conversation vocale en temps réel]
+    hook: "Les voix de ce podcast sont synthétiques : comment ça marche, et ce que ça permet (le meilleur comme le pire)."
+    objectifs:
+      - "expliquer comment un modèle de texte peut aussi « voir » une image"
+      - "décrire la chaîne voix → texte → réponse → voix et ce qui la rend fluide"
+      - "connaître les usages utiles et les risques du clonage de voix"
+    rappels: [10, 11]
 
-  # —— Partie 4 : au-delà du texte ——
   - number: 20
-    part: "Au-delà du texte"
-    title: "Les modèles de diffusion"
-    topics: [bruit gaussien, débruitage, espace latent, guidage par le texte, génération vidéo]
-    hook: "Comment on génère une image en partant de pure neige."
+    part: "L'IA au travail"
+    part_en: "AI at work"
+    title: "Choisir son outil : modèles ouverts, fermés, coût et vitesse"
+    title_en: "Choosing a tool: open and closed models, cost and speed"
+    topics: [grands et petits modèles, modèles ouverts et fermés, faire tourner un modèle chez soi, ce qui fait le prix, rapidité de réponse, souveraineté et acteurs européens]
+    hook: "ChatGPT, Claude, Mistral, Llama… et un modèle qui tourne sur ton ordinateur portable : comment choisir."
+    objectifs:
+      - "comparer des outils d'IA sur quelques critères simples : qualité, coût, rapidité, confidentialité"
+      - "expliquer ce qu'est un modèle ouvert et quand l'héberger soi-même a du sens"
+      - "comprendre pourquoi un petit modèle suffit souvent"
+    rappels: [5, 10, 13]
 
   - number: 21
-    part: "Au-delà du texte"
-    title: "Le multimodal : quand un modèle voit et entend"
-    topics: [encodeur d'image, Vision Transformer, CLIP, modèles vision-langage, documents et captures d'écran]
-    hook: "Comment un modèle de texte apprend à lire une photo ou un PDF."
+    part: "L'IA au travail"
+    part_en: "AI at work"
+    title: "Sécurité : arnaques, manipulations et injection de prompt"
+    title_en: "Security: scams, manipulation and prompt injection"
+    topics: [arnaques dopées à l'IA, faux appels avec voix clonée, hameçonnage personnalisé, injection de prompt, documents et pages piégés, réflexes de protection]
+    hook: "Une page web qui donne discrètement des ordres à ton assistant, ou un « appel de ton patron » qui n'en est pas un."
+    objectifs:
+      - "reconnaître les arnaques qui utilisent l'IA et les réflexes qui les déjouent"
+      - "expliquer ce qu'est une injection de prompt avec un exemple concret"
+      - "savoir quelles permissions ne pas donner à un assistant ou à un agent"
+    rappels: [17, 19]
 
+  # —— Partie 5 : l'IA et la société ——
   - number: 22
-    part: "Au-delà du texte"
-    title: "La voix : reconnaître et synthétiser la parole"
-    topics: [reconnaissance vocale, Whisper, synthèse vocale, clonage de voix, modèles de dialogue, voix temps réel]
-    hook: "Les voix de ce podcast sont synthétiques : comment ça marche."
+    part: "L'IA et la société"
+    part_en: "AI and society"
+    title: "Encadrer l'IA : alignement, règles et droit d'auteur"
+    title_en: "Governing AI: alignment, rules and copyright"
+    topics: [alignement, sécurité des modèles, AI Act européen, niveaux de risque, transparence, droit d'auteur et données d'entraînement]
+    hook: "Ce que la loi européenne interdit, impose ou laisse faire, et ce que ça change pour toi."
+    objectifs:
+      - "expliquer ce que veut dire « aligner » un modèle et pourquoi c'est difficile"
+      - "résumer la logique de l'AI Act par niveaux de risque"
+      - "comprendre les débats sur le droit d'auteur et les données d'entraînement"
+    rappels: [7, 14]
 
-  # —— Partie 5 : le contexte ——
   - number: 23
-    part: "Le contexte"
-    title: "Modèles ouverts et fermés"
-    topics: [poids ouverts, licences, hébergement soi-même, souveraineté, écosystème européen]
-    hook: "Utiliser une API ou faire tourner son propre modèle : ce que ça change vraiment."
+    part: "L'IA et la société"
+    part_en: "AI and society"
+    title: "Travail, énergie, apprentissage : les impacts de l'IA"
+    title_en: "Work, energy, learning: the impacts of AI"
+    topics: [métiers transformés plutôt que remplacés, gains de productivité réels, empreinte énergétique et eau, dépendance et perte de compétences, apprendre avec l'IA sans s'appauvrir]
+    hook: "Une requête à un chatbot, combien d'énergie ? Et est-ce que s'en servir tous les jours nous rend meilleurs ou paresseux ?"
+    objectifs:
+      - "distinguer les tâches que l'IA transforme de celles qu'elle remplace"
+      - "donner des ordres de grandeur sur le coût énergétique de l'IA"
+      - "adopter des habitudes qui font progresser au lieu de déléguer sa réflexion"
+    rappels: [13, 20]
 
   - number: 24
-    part: "Le contexte"
-    title: "Alignement, biais et régulation"
-    topics: [biais, alignement, sécurité des modèles, AI Act, droit d'auteur, transparence]
-    hook: "Ce que la loi et la recherche demandent aux systèmes d'IA, et pourquoi."
-
-  - number: 25
-    part: "Le contexte"
-    title: "Comment lire un papier de recherche IA"
-    topics: [structure d'un papier, abstract, méthode, ablations, benchmarks douteux, arXiv et relecture par les pairs]
-    hook: "Le dernier épisode des bases : de quoi suivre seul l'actualité des papiers."
+    part: "L'IA et la société"
+    part_en: "AI and society"
+    title: "Suivre l'actualité de l'IA sans se faire avoir"
+    title_en: "Following AI news without being fooled"
+    topics: [effets d'annonce, benchmarks et leurs pièges, démonstrations trompeuses, lire un papier de recherche, arXiv, où trouver des sources fiables]
+    hook: "Le dernier épisode des bases : de quoi suivre seul l'actualité et les papiers de la semaine."
+    objectifs:
+      - "repérer une annonce exagérée et les questions à se poser face à un nouveau record"
+      - "parcourir un papier de recherche : résumé, figure principale, limites"
+      - "se constituer quelques sources fiables pour continuer à apprendre"
+    rappels: [4, 9]
