@@ -1,18 +1,19 @@
-# Podcast papiers IA
+# Podcast IA
 
-Chaque matin du lundi au vendredi, cette pipeline :
+Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupart non développeurs) qui veut se former à l'IA. Chaque épisode existe **en français et en anglais** ; sur le site, on choisit la langue, on bascule de l'une à l'autre, on règle la vitesse (0,75× à 2×), et chaque épisode a son **transcript** et sa **fiche de révision**.
 
-1. récupère les papiers de recherche IA les plus votés sur **Hugging Face Daily Papers** (3 derniers jours, sans les papiers déjà traités) ;
-2. confie le choix à un **agent éditorial** en deux étapes : présélection sur les résumés, puis lecture complète et décision (utilité, portée, solidité pour le public décrit dans `config.yaml` → `profile`, note minimale 7/10). Un jour sans papier assez solide, aucun épisode n'est produit ; chaque décision est notée dans `state/decisions/` ;
+**Les bases** : un programme d'épisodes d'environ 10 à 12 minutes sur les fondamentaux (`curriculum.yaml`, principes dans `docs/pedagogie.md`), à générer une fois puis à compléter avec les idées des auditeurs. Chacun a une fiche de révision (résumé, schémas, petite simulation, questions d'auto-évaluation).
+
+**L'épisode de la semaine**, chaque vendredi matin :
+
+1. récupère les papiers de recherche IA les plus votés de la semaine sur **Hugging Face Daily Papers** (sans ceux déjà racontés) ;
+2. confie le choix à un **agent éditorial** en deux étapes : présélection sur les résumés, puis lecture complète et décision (utilité, portée, solidité pour le public décrit dans `config.yaml` → `profile`). Une semaine sans papier assez solide, aucun épisode ; chaque décision est notée dans `state/decisions/` ;
 3. télécharge leur texte intégral sur arXiv ;
-4. fait écrire par Claude un **dialogue à plusieurs voix** en français, qui explique d'abord les notions de base que tu n'as pas encore vues (`state/concepts.json`) ;
-5. génère l'audio avec **Gradium Full-Duplex** (la conversation à trois voix est générée d'un seul tenant) et le publie dans un **flux RSS**.
+4. fait **choisir les exemples** par deux appels qui se concertent (un idéateur propose plusieurs analogies du quotidien par notion, un critique qui joue des auditeurs non développeurs retient les meilleures ; plan dans `output/scripts/<id>.plan.json`), puis écrire le **dialogue** en français, et l'**adapter** à l'oral en anglais ;
+5. génère l'audio dans les deux langues avec **Gradium Full-Duplex**, avec de vrais temps de respiration (voir « Voix ») ;
+6. publie : flux RSS (`feed.xml` en français, `feed-en.xml` en anglais), catalogue de la page, transcripts, et une fiche « L'essentiel » avec les liens vers chaque papier (arXiv et PDF).
 
-Il y a aussi **Les bases** : 25 épisodes en 5 parties sur les fondamentaux (`curriculum.yaml`), à générer une fois, puis à compléter avec les idées des auditeurs.
-
-Les épisodes n'ont pas de durée imposée : Claude prend le temps qu'il faut, même au-delà de trente minutes.
-
-Claude passe par le module commun **`claude-appel`** (dossier `claude-appel/`) : l'**API Anthropic** d'abord (crédits API du plan, environ 20 centimes par épisode quotidien avec Sonnet 5.5), puis **`claude -p`** sur l'abonnement si l'API échoue. Sans le module, `claude -p` seul (`llm.backend: cli`).
+Claude passe par le module commun **`claude-appel`** (dossier `claude-appel/`) : l'**API Anthropic** d'abord (crédits API du plan, quelques dizaines de centimes par épisode et par langue avec Sonnet 5.5), puis **`claude -p`** sur l'abonnement si l'API échoue. Sans le module, `claude -p` seul (`llm.backend: cli`).
 
 ## Installation (VPS)
 
@@ -37,36 +38,44 @@ which claude         # mets ce chemin dans config.yaml → llm.command
 
 ## Utilisation
 
+`--lang fr|en|all` (défaut `all`) choisit la ou les langues. Le français s'écrit toujours d'abord ; l'anglais en est une adaptation orale (`<id>.en.json`).
+
 ```bash
-# Juger le ton sans générer l'audio (script lisible dans output/scripts/)
+# Juger le ton sans générer l'audio (scripts lisibles dans output/scripts/)
 .venv/bin/python -m podcast course --episode 1 --script-only
 
-# Saison 0 complète, audio compris (≈ 10 appels Claude, ça prend un moment)
-.venv/bin/python -m podcast course --all
-
-# Écrire tous les scripts d'abord, puis l'audio
-.venv/bin/python -m podcast course --all --script-only
+# Toutes les bases : scripts en parallèle (4 à la fois), puis l'audio, un épisode après l'autre
+.venv/bin/python -m podcast course --all --jobs 4 --script-only
 .venv/bin/python -m podcast course --all --audio-only
 
-# Épisode du jour
-.venv/bin/python -m podcast daily
+# Fiches de révision des bases (web/revision/<id>.<lang>.html, à relire puis commiter)
+.venv/bin/python -m podcast revision --all --jobs 4
+.venv/bin/python -m podcast revision --episode 3 --force   # réécrit une fiche
 
-# Épisode de la semaine : les meilleurs papiers du lundi à aujourd'hui (barre plus basse, selection.weekly_*)
+# Épisode de la semaine : les meilleurs papiers du lundi à aujourd'hui (selection.weekly_*)
 .venv/bin/python -m podcast weekly
-.venv/bin/python -m podcast daily --date 2026-12-16 --script-only
+.venv/bin/python -m podcast weekly --date 2026-12-16 --script-only
+.venv/bin/python -m podcast weekly --audio-only              # audio des scripts de la semaine déjà écrits
+
+# Régénère flux, catalogue, programme et transcripts (et migre state/episodes.json vers le format bilingue)
+.venv/bin/python -m podcast feed
 ```
 
-## Planification, du lundi au vendredi
+`python -m podcast daily` (un épisode par jour) existe toujours mais n'est plus planifié : un épisode par semaine suffit.
 
-`crontab -e` :
+Fichiers publiés (dans `public/`) : `episodes/<id>.mp3` et `<id>.en.mp3`, `transcripts/<id>.<lang>.json` (répliques avec leur début estimé en secondes), `revision/<id>.<lang>.html` (fiches), `catalogue.json` (lu par la page), `programme.json` (page et widget), `feed.xml`, `feed-en.xml`.
+
+## Planification, le vendredi
+
+`crontab -e` (remplace l'ancienne ligne `run_daily.sh`) :
 
 ```
-30 6 * * 1-5  /home/<toi>/podcast-ia/run_daily.sh
+30 6 * * 5  /home/<toi>/podcastia/run_weekly.sh
 ```
 
 Le cron suit le fuseau de la machine : sur un VPS en UTC, `30 6` tombe à 7h30 à Paris (8h30 l'été).
 
-Les journaux sont dans `logs/`. En cas d'échec, relance simplement : l'état (papiers traités, notions connues) n'est mis à jour qu'après une publication réussie.
+Les journaux sont dans `logs/`. En cas d'échec, relance simplement : l'état (papiers traités, notions connues) n'est mis à jour qu'après une publication réussie. Si seul l'audio a échoué (Gradium occupé), `weekly --audio-only` reprend les scripts déjà écrits.
 
 ## Écouter
 
@@ -100,7 +109,7 @@ podcast.ton-domaine.fr {
 Puis, au choix :
 
 - **Navigateur** : `https://podcast.toam.tech/`, une page d'écoute (`web/index.html`, recopiée dans `public/` à chaque génération du flux) avec reprise, vitesse, raccourcis clavier et touches média.
-- **Appli de podcast** : ajoute `https://podcast.toam.tech/feed.xml` (Podcasts d'Apple via « Suivre un podcast par URL », Pocket Casts, AntennaPod, gPodder…). Le widget de l'app Podcasts d'Apple lance la lecture d'un tap.
+- **Appli de podcast** : ajoute `https://podcast.toam.tech/feed.xml` (ou `feed-en.xml` pour l'anglais) (Podcasts d'Apple via « Suivre un podcast par URL », Pocket Casts, AntennaPod, gPodder…). Le widget de l'app Podcasts d'Apple lance la lecture d'un tap.
 - **Widget Claude sur iPhone** : voir `widget-iphone/`.
 
 Le flux est public : toute personne qui a le lien peut écouter. Pour le garder privé, mets-le derrière un chemin difficile à deviner ou une authentification basique.
@@ -127,10 +136,10 @@ Une idée retenue s'ajoute à `curriculum.yaml`, puis `python -m podcast course 
 
 ## Voix
 
-- `tts.engine: gradium` (par défaut) : Gradium Full-Duplex. Clé `GRADIUM_API_KEY` dans `.env` (jamais commitée). Le script est découpé en blocs d'environ 1 min 30 (une session dure 3 min au plus sur l'offre gratuite). Voix dans `speakers[].gradium_voice`. Attention : sur l'offre gratuite, l'audio est réservé à un usage interne et non commercial ; Full-Duplex est gratuit jusqu'au 31/12/2026, ensuite il est facturé par caractère et par voix.
-
-- `tts.engine: edge` : voix neuronales Microsoft, gratuites, sans clé. Ce n'est pas une API officielle : si elle casse un jour, bascule sur Piper.
-- `tts.engine: piper` : 100 % local sur CPU, un peu plus robotique. `pip install piper-tts`, puis `python -m piper.download_voices fr_FR-siwis-medium` (et les autres modèles cités dans `config.yaml`).
+- `tts.engine: gradium` (par défaut) : Gradium Full-Duplex. Clé `GRADIUM_API_KEY` dans `.env` (jamais commitée). Le script est découpé en blocs d'environ 2 minutes (une session dure 3 min au plus sur l'offre gratuite). Voix par langue dans `speakers[].gradium_voice` (`{fr: ..., en: ...}`) : en français, trois voix françaises natives ; en anglais, trois voix anglaises. Attention : sur l'offre gratuite, l'audio est réservé à un usage interne et non commercial ; Full-Duplex est gratuit jusqu'au 31/12/2026, ensuite il est facturé par caractère et par voix.
+- **Rythme** (`tts.gradium`) : pour que l'auditeur ait le temps d'assimiler, `turn_break_s` (balise `<break>` à chaque changement de voix : 1,2 s donne un blanc de 0,6 à 1,2 s ; sans elle, Gradium fait souvent démarrer la réplique suivante avant la fin de la précédente, même avec `turn_gap`), `turn_gap` (20), `padding_bonus` (pauses dans une réplique, -0.75 vif à 0 posé), `pause_between_blocks_ms`. Le scénariste marque aussi les moments à digérer (après une explication clé, une question posée à l'auditeur, un changement de partie) par `"pause": secondes` sur une réplique, converti en balise `<break time="…s"/>` (2 s au plus, une toutes les 30 s au plus). Les balises n'apparaissent jamais dans les transcripts.
+- `tts.engine: edge` : voix neuronales Microsoft, gratuites, sans clé (voix par langue dans `speakers[].voice`). Ce n'est pas une API officielle : si elle casse un jour, bascule sur Piper.
+- `tts.engine: piper` : 100 % local sur CPU, un peu plus robotique, français seulement. `pip install piper-tts`, puis `python -m piper.download_voices fr_FR-siwis-medium` (et les autres modèles cités dans `config.yaml`).
 
 Pour avoir plus de personnages, ajoute une entrée à `speakers` : le scénario s'adapte tout seul.
 
@@ -140,12 +149,14 @@ Pour avoir plus de personnages, ajoute une entrée à `speakers` : le scénario 
 podcast/
   fetch.py    Hugging Face Daily Papers + PDF arXiv
   select.py   notation de pertinence par Claude
-  script.py   écriture des dialogues (quotidien et saison 0)
-  tts.py      synthèse multi-voix + montage ffmpeg
-  feed.py     flux RSS (et copie de la page d'écoute)
+  script.py   concertation sur les exemples, dialogues (semaine et bases), adaptation anglaise
+  revision.py fiches de révision (bases) et « L'essentiel » (semaine)
+  tts.py      synthèse multi-voix + montage ffmpeg (tts_gradium.py : Gradium Full-Duplex)
+  feed.py     état des épisodes, flux RSS fr/en, catalogue, programme, transcripts, copie du site
   llm.py      appel à Claude (module claude-appel, ou claude -p)
 claude-appel/   module commun d'appel à Claude : API, puis abonnement en secours
-web/            page d'écoute dans le navigateur
+web/            page d'écoute dans le navigateur ; web/revision/ : fiches des bases
+docs/           pédagogie du podcast (principes et sources)
 widget-iphone/  widget « Podcast IA » de l'app Claude (copie de référence)
 state/          notions connues, papiers traités, épisodes publiés
 ```

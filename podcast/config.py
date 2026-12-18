@@ -12,6 +12,23 @@ OUTPUT_DIR = ROOT / "output"
 PUBLIC_DIR = ROOT / "public"
 EPISODES_DIR = PUBLIC_DIR / "episodes"
 SCRIPTS_DIR = OUTPUT_DIR / "scripts"
+TRANSCRIPTS_DIR = PUBLIC_DIR / "transcripts"
+REVISION_DIR = PUBLIC_DIR / "revision"      # fiches publiées (bases copiées de web/revision, hebdo générées)
+WEB_DIR = ROOT / "web"
+DOCS_DIR = ROOT / "docs"
+LANGS = ("fr", "en")
+
+
+def suffixe(lang: str) -> str:
+    """Suffixe des fichiers d'une langue : rien pour le français (noms historiques), « .en » pour l'anglais."""
+    return "" if lang == "fr" else f".{lang}"
+
+
+def par_langue(valeur: Any, lang: str) -> Any:
+    """Réglage qui peut être unique (chaîne) ou décliné par langue ({fr: ..., en: ...})."""
+    if isinstance(valeur, dict):
+        return valeur.get(lang) or valeur.get("fr") or next(iter(valeur.values()), None)
+    return valeur
 
 
 def load_config() -> dict[str, Any]:

@@ -1,22 +1,26 @@
 # Configuration du podcast — modifie librement.
 
 podcast:
-  title: "Papiers IA du jour"
-  description: "Les papiers de recherche IA qui comptent, expliqués à plusieurs voix."
+  title: "Podcast IA"
+  description: "Les bases de l'IA, puis chaque semaine les papiers de recherche qui comptent, expliqués à plusieurs voix."
+  title_en: "AI Podcast"
+  description_en: "The basics of AI, then each week the research papers that matter, explained by several voices."
   author: "Toam"
   language: "fr"
   # URL publique où le dossier public/ est servi (ton VPS). Sert au flux RSS.
   base_url: "https://podcast.toam.tech"
 
-# Ce qui rend un papier pertinent pour toi. Claude s'en sert pour noter les papiers.
+# Le public du podcast. Claude s'en sert pour noter les papiers et pour écrire les épisodes.
 profile: >
-  Une équipe de développeurs et d'ingénieurs logiciels, à qui le lien du podcast est
-  partagé. À l'aise avec le code, ils utilisent déjà des LLM (API, assistants de code)
-  et certains intègrent de l'IA dans des produits (assistants, agents, tool use, MCP, RAG),
-  mais la plupart ne connaissent pas le fonctionnement interne des modèles.
-  Ce qui les intéresse : ce qui change concrètement la façon de construire, d'évaluer,
-  de fiabiliser ou de payer des systèmes à base d'IA, et les avancées majeures dont tout
-  le monde va parler. Peu d'intérêt pour la théorie pure, la robotique ou les benchmarks de niche.
+  Une équipe mixte à qui le lien du podcast est partagé : des profils variés (produit, gestion de projet,
+  commercial, support, quelques développeurs mais pas la majorité). Ce sont des curieux de tech qui utilisent
+  déjà des assistants comme ChatGPT ou Claude et veulent se former à l'IA : comprendre comment ça marche,
+  ce que ça sait faire ou pas, et ce que ça change dans leur travail et leur quotidien.
+  Ils n'ont pas de bagage en mathématiques ni en programmation : chaque notion doit s'appuyer sur des
+  situations de la vie courante, du travail de bureau ou des produits grand public qu'ils connaissent.
+  Ce qui les intéresse : les avancées dont tout le monde va parler, ce qui rend l'IA plus fiable, plus utile,
+  moins chère ou plus risquée, et de quoi garder un regard critique. Peu d'intérêt pour la théorie pure,
+  la robotique ou les benchmarks de niche.
 
 selection:
   max_papers: 3          # papiers maximum par épisode
@@ -35,31 +39,39 @@ selection:
   weekly_max_candidates: 60
 
 # Les voix du podcast : autant de personnages que tu veux (2 à 4 conseillé).
-# Voix edge-tts françaises : fr-FR-DeniseNeural, fr-FR-HenriNeural,
-# fr-FR-EloiseNeural, fr-FR-RemyMultilingualNeural, fr-FR-VivienneMultilingualNeural
+# Chaque épisode existe en français et en anglais : rôle et voix Gradium par langue.
+# L'anglais n'est pas une traduction mot à mot mais une adaptation orale du même épisode.
+# Catalogue Gradium : GET https://api.gradium.ai/api/voices/?include_catalog=true (en-tête x-api-key).
+# Voix edge-tts (secours) : voice ; Piper (secours local) : piper_model.
 speakers:
   - name: "Camille"
-    role: "animatrice et pédagogue : explique les idées avec des analogies concrètes"
-    voice: "fr-FR-DeniseNeural"
+    role:
+      fr: "animatrice et pédagogue : explique les idées avec des analogies concrètes tirées du quotidien"
+      en: "host and teacher: explains ideas with concrete, everyday analogies"
+    gradium_voice: {fr: "0fvH6XAKvA748v2v", en: "4SZHfMpw-p46Ywgs"}   # Tiphaine / Harper
+    voice: {fr: "fr-FR-DeniseNeural", en: "en-US-AvaNeural"}
     piper_model: "fr_FR-siwis-medium"
-    gradium_voice: "0fvH6XAKvA748v2v"   # Tiphaine (française)
   - name: "Hugo"
-    role: "développeur curieux qui connaît le RAG et MCP en pratique mais pas les fondamentaux ; pose les questions que l'auditeur se pose"
-    voice: "fr-FR-HenriNeural"
+    role:
+      fr: "passionné de tech qui veut se former à l'IA, pas développeur ; pose les questions que se pose l'auditeur et ramène tout à des situations du quotidien"
+      en: "tech enthusiast learning about AI, not a developer; asks the questions the listener is asking and brings everything back to everyday situations"
+    gradium_voice: {fr: "F7Iib4MAyHIRed0x", en: "ShNU5dzYbQnT1B5z"}   # Armand / Nolan
+    voice: {fr: "fr-FR-HenriNeural", en: "en-US-AndrewNeural"}
     piper_model: "fr_FR-gilles-low"
-    gradium_voice: "F7Iib4MAyHIRed0x"   # Armand (français)
   - name: "Léa"
-    role: "chercheuse un peu sceptique : nuance les résultats, pointe les limites et les benchmarks douteux"
-    voice: "fr-FR-VivienneMultilingualNeural"
+    role:
+      fr: "chercheuse qui nuance : précise ce qui est vrai ou exagéré, pointe les limites et les résultats douteux"
+      en: "researcher who adds nuance: separates what is true from what is hyped, points out limits and shaky results"
+    gradium_voice: {fr: "rIYDMY3dLccdauWA", en: "7Qu2QSs0IjinH2yU"}   # Chloé (française native) / Elsie
+    voice: {fr: "fr-FR-VivienneMultilingualNeural", en: "en-GB-SoniaNeural"}
     piper_model: "fr_FR-upmc-medium"
-    gradium_voice: "7Qu2QSs0IjinH2yU"   # Elsie (anglaise, parle français) ; à remplacer par une voix française créée dans le Studio
 
 episode:
   daily_minutes: 15      # durée visée d'un épisode quotidien
   course_minutes: 20     # durée visée d'un épisode de la saison 0
-  course_date: "2026-12-01"  # date affichée des épisodes des bases (avant les quotidiens)
+  course_date: "2026-12-01"  # date affichée des épisodes des bases (avant ceux de la semaine)
   words_per_minute: 150
-  pause_ms: 350          # silence entre deux répliques
+  pause_ms: 350          # silence entre deux répliques (edge, piper)
 
 tts:
   # "gradium" : Gradium Full-Duplex, conversation générée d'un seul tenant (clé GRADIUM_API_KEY dans .env)
@@ -67,8 +79,14 @@ tts:
   engine: "gradium"
   gradium:
     max_words_per_session: 300     # une session dure 3 min au plus sur l'offre gratuite
-    padding_bonus: -0.75           # rythme : négatif = plus vif
-    pause_between_blocks_ms: 250
+    # Rythme : laisser à l'auditeur le temps d'assimiler (docs Gradium : full-duplex-tts, conversation-tags).
+    turn_gap: 20                   # silence max entre deux répliques, pas de 80 ms (non réglé ≈ 0,55 s ; 20 ≈ 0,9-1 s)
+    turn_break_s: 1.2              # balise <break> à chaque changement de voix : sans elle, les voix se chevauchent
+                                   # (mesuré le 18/12 : médiane -0,1 s) ; avec 1,2 s : blanc de 0,6 à 1,2 s, aucun chevauchement
+    padding_bonus: -0.25           # pauses à l'intérieur d'une réplique : -0.75 (vif) à 0 (posé)
+    pause_between_blocks_ms: 600
+    max_break_s: 2.0               # pause marquée par le scénariste ("pause" sur une réplique) : balise <break/>, 2 s au plus
+    min_seconds_between_breaks: 30 # au plus une pause marquée toutes les 30 s environ
   rate: "+5%"            # vitesse de lecture edge-tts
   bitrate: "96k"
 

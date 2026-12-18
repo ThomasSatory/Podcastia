@@ -1,36 +1,66 @@
-"""Écriture des scripts de dialogue (épisodes quotidiens et saison 0)."""
+"""Écriture des scripts de dialogue (épisodes de la semaine et les bases), en français puis adaptés en anglais.
+
+Avant le scénariste, deux appels se concertent sur les exemples (plan_examples) : un « idéateur » propose
+plusieurs exemples ou analogies par notion, un « critique » qui joue des auditeurs non spécialistes retient
+les meilleurs. Le scénariste écrit avec ces exemples.
+"""
 from __future__ import annotations
 
+import json
+import logging
+import re
 from typing import Any
 
+from . import config as C
 from .fetch import Paper
 from .llm import ask_json
+
+log = logging.getLogger(__name__)
 
 OUTPUT_FORMAT = """Format de sortie (JSON) :
 {
   "title": "titre de l'épisode",
   "description": "2-3 phrases pour la description du podcast",
   "new_concepts": ["notions de base expliquées dans cet épisode et pas encore connues de l'auditeur"],
-  "lines": [ {"speaker": "<prénom exact d'un personnage>", "text": "réplique"} ]
-}"""
+  "lines": [ {"speaker": "<prénom exact d'un personnage>", "text": "réplique", "pause": 1.5} ]
+}
+Le champ "pause" est facultatif (voir « Respiration ») : ne le mets que sur les répliques concernées."""
 
 STYLE_RULES = """Règles d'écriture (le texte sera lu par une synthèse vocale) :
 - Français oral, naturel et vivant : relances, petites réactions ("Attends, tu veux dire que…"), humour léger, mais jamais de remplissage.
 - Aucune mise en forme : pas de markdown, de listes, d'emojis, de parenthèses, d'URL, de formules mathématiques.
 - Les nombres et sigles s'écrivent comme ils se prononcent quand c'est ambigu (« GPT-4 » → « GPT quatre », « 3,5 % » → « trois virgule cinq pour cent »).
+  Toujours « virgule » (jamais « point ») et des ordres de grandeur français : « mille six cents milliards », pas « un point six billion ».
 - Les termes techniques anglais sont dits en anglais puis traduits ou expliqués la première fois.
 - Répliques de 1 à 5 phrases ; alterner souvent les personnages.
 - Vraie conversation : réactions courtes en répliques séparées (« Ah ouais ? », « Attends… », « C'est-à-dire ? »),
-  phrases qu'un personnage termine pour un autre, reprises (« c'est… enfin, c'est plutôt… »).
+  reprises (« c'est… enfin, c'est plutôt… »). Mais chacun laisse l'autre finir : pas d'interruption, pas de phrase
+  coupée par un tiret ou laissée en suspens pour qu'un autre la termine (la voix ferait parler les deux en même temps).
   N'écris jamais « euh » : la voix place elle-même ses hésitations.
 - Quand quelque chose est vraiment drôle, tu peux commencer la réplique par la balise [laughter] (rarement, une ou deux fois par épisode).
-  C'est la seule balise autorisée.
-- Utilise des analogies concrètes et des exemples tirés du développement logiciel et des assistants IA dans un produit.
+  C'est la seule balise autorisée : jamais de balise entre doubles crochets ni de balise <break>.
+- Exemples et analogies : ceux du plan retenu ci-dessous, tirés de la vie quotidienne, du travail de bureau et des produits
+  grand public. Pas de code, de SQL, d'API ni de bases de données, sauf si c'est le sujet même : l'auditeur n'est pas développeur.
+- Respiration : l'auditeur doit avoir le temps d'assimiler. Après une explication importante, laisse un personnage reformuler
+  en une phrase simple ou réagir brièvement avant de passer à la suite ; n'enchaîne jamais deux idées nouvelles d'affilée.
+  Ajoute "pause": secondes (entre 1 et 2) sur la réplique qui SUIT un moment à digérer : une explication clé, une question posée
+  à l'auditeur pour qu'il réfléchisse, ou le passage à une nouvelle partie. Une pause toutes les 45 secondes environ au plus
+  (à peu près une réplique sur huit), jamais deux de suite.
 - Termine par un récapitulatif rapide en trois idées à retenir."""
 
+EN_RULES = """Writing rules (the text will be read by a speech synthesizer):
+- Natural, lively spoken English, as in a good conversational podcast: same tone, humour and reactions as the French.
+- No formatting: no markdown, lists, emojis, parentheses, URLs or math formulas.
+- Write numbers and acronyms the way they are spoken when ambiguous ("GPT-4" → "GPT four", "3.5%" → "three point five percent").
+- Short reactions stay separate lines ("Wait, really?", "Hold on…"). Never write "um" or "uh": the voice adds its own hesitations.
+- Keep the [laughter] tag where the French has it; it is the only tag allowed.
+- The beginner series is called "the basics" ("episode twelve of the basics"); never "season zero".
+- Keep the same examples and analogies. Only adapt a reference that would be lost on an English-speaking listener
+  (a French-only TV show, a French administrative quirk…), replacing it with an equivalent everyday situation."""
 
-def _cast(cfg: dict[str, Any]) -> str:
-    return "\n".join(f"- {s['name']} : {s['role']}" for s in cfg["speakers"])
+
+def _cast(cfg: dict[str, Any], lang: str = "fr") -> str:
+    return "\n".join(f"- {s['name']} : {C.par_langue(s['role'], lang)}" for s in cfg["speakers"])
 
 
 def _known(known: list[str]) -> str:
@@ -42,6 +72,27 @@ def _words(cfg: dict[str, Any], key: str) -> int:
     return int(ep[key] * ep["words_per_minute"])
 
 
+def pedagogie(motif: str, max_chars: int = 8000) -> str:
+    """Section de docs/pedagogie.md dont le titre contient `motif` (regex, insensible à la casse).
+    Fichier absent ou section introuvable : texte vide (l'écriture n'en dépend pas)."""
+    f = C.DOCS_DIR / "pedagogie.md"
+    if not f.exists():
+        return ""
+    texte = f.read_text(encoding="utf-8")
+    titres = list(re.finditer(r"^(#{1,6})\s+(.*)$", texte, re.M))
+    for i, t in enumerate(titres):
+        if re.search(motif, t.group(2), re.I):
+            niveau = len(t.group(1))
+            fin = next((u.start() for u in titres[i + 1:] if len(u.group(1)) <= niveau), len(texte))
+            return texte[t.start():fin].strip()[:max_chars]
+    return ""
+
+
+def _principes(motif: str) -> str:
+    p = pedagogie(motif)
+    return f"\nPrincipes pédagogiques à appliquer (docs/pedagogie.md) :\n{p}\n" if p else ""
+
+
 def _validate(script: dict, cfg: dict[str, Any]) -> dict:
     names = {s["name"] for s in cfg["speakers"]}
     first = cfg["speakers"][0]["name"]
@@ -51,7 +102,14 @@ def _validate(script: dict, cfg: dict[str, Any]) -> dict:
         if not text:
             continue
         speaker = line.get("speaker") if line.get("speaker") in names else first
-        lines.append({"speaker": speaker, "text": text})
+        l = {"speaker": speaker, "text": text}
+        try:
+            pause = float(line.get("pause") or 0)
+        except (TypeError, ValueError):
+            pause = 0
+        if pause > 0:
+            l["pause"] = round(min(max(pause, 0.5), 2.0), 1)
+        lines.append(l)
     if not lines:
         raise ValueError("Script vide")
     script["lines"] = lines
@@ -59,7 +117,68 @@ def _validate(script: dict, cfg: dict[str, Any]) -> dict:
     return script
 
 
-def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: dict[str, Any], semaine: str | None = None) -> dict:
+# --- Concertation sur les exemples -------------------------------------------
+
+def plan_examples(sujet: str, notions: list[str], cfg: dict[str, Any], contexte: str = "") -> dict:
+    """Idéateur puis critique : un exemple retenu par notion clé. Renvoie le plan (JSON) passé au scénariste."""
+    liste = "\n".join(f"- {n}" for n in notions) if notions else "(à déterminer : les 3 à 6 notions clés du sujet)"
+    idees = ask_json(f"""Tu prépares un épisode de podcast qui explique l'IA à un public non spécialiste.
+
+Sujet : {sujet}
+Auditeurs : {cfg['profile']}
+
+Notions clés :
+{liste}
+{contexte}
+Pour chaque notion, propose 3 exemples ou analogies candidats, variés, qui la rendent évidente à l'oral, sans schéma.
+Puise dans la vie quotidienne (cuisine, transports, courses, famille, sport), le travail de bureau (mails, réunions,
+tableurs, recrutement, service client) et les produits grand public (smartphone, GPS, recommandations de séries,
+correcteur orthographique, assistant vocal). Évite le code, le SQL, les API et les bases de données sauf si c'est le sujet.
+Un bon exemple est juste (il ne fausse pas la notion), concret, court à raconter et mémorable ; signale ses limites.
+
+Format : {{"notions": [{{"notion": "...", "candidats": [{{"exemple": "l'exemple raconté en 2-3 phrases",
+"ce_qu_il_montre": "...", "limite": "ce que l'analogie ne dit pas ou déforme"}}]}}]}}""", cfg)
+    plan = ask_json(f"""Tu es le comité d'écoute d'un podcast sur l'IA. Tu joues trois auditeurs non développeurs :
+une responsable RH, un commercial et une cheffe de projet, curieux de tech, qui veulent se former à l'IA.
+
+Sujet de l'épisode : {sujet}
+Public visé : {cfg['profile']}
+
+Voici les exemples candidats proposés pour chaque notion :
+{idees}
+
+Pour chaque notion, choisis l'exemple que ces trois auditeurs comprendraient le plus vite et retiendraient le mieux,
+sans qu'il fausse la notion. Tu peux l'améliorer ou fusionner deux candidats. Écarte tout ce qui suppose de savoir coder.
+Si un même exemple peut servir de fil rouge à plusieurs notions, propose-le : un fil rouge aide à mémoriser.
+
+Format : {{"fil_rouge": "exemple qui revient dans tout l'épisode, ou chaîne vide",
+"notions": [{{"notion": "...", "exemple": "l'exemple retenu, en 2-3 phrases", "pourquoi": "pourquoi celui-ci",
+"precaution": "la limite de l'analogie à signaler à l'oral, ou chaîne vide"}}]}}""", cfg)
+    if not isinstance(plan, dict):
+        plan = {"notions": plan if isinstance(plan, list) else []}
+    plan.setdefault("fil_rouge", "")
+    plan.setdefault("notions", [])
+    return plan
+
+
+def _plan_texte(plan: dict | None) -> str:
+    if not plan or not plan.get("notions"):
+        return ""
+    out = ["Exemples retenus après concertation (utilise-les, tu peux les enrichir mais garde-les reconnaissables) :"]
+    if plan.get("fil_rouge"):
+        out.append(f"Fil rouge : {plan['fil_rouge']}")
+    for n in plan["notions"]:
+        ligne = f"- {n.get('notion', '')} : {n.get('exemple', '')}"
+        if n.get("precaution"):
+            ligne += f" (limite à signaler : {n['precaution']})"
+        out.append(ligne)
+    return "\n" + "\n".join(out) + "\n"
+
+
+# --- Scripts -------------------------------------------------------------------
+
+def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: dict[str, Any],
+                semaine: str | None = None, plan: dict | None = None) -> dict:
     """papers : liste de (Paper, texte intégral, notation). semaine : « du 14 au 18 décembre » pour l'épisode
     de la semaine (le meilleur de la semaine écoulée) au lieu de l'épisode quotidien."""
     blocks = []
@@ -81,12 +200,12 @@ Notions déjà expliquées dans les épisodes précédents (ne les réexplique p
 
 Personnages :
 {_cast(cfg)}
-
+{_plan_texte(plan)}
 Déroulé :
 1. Accroche courte et annonce des {len(papers)} papier(s){' retenus parmi ceux de la semaine' if semaine else ''}.
 2. Pour chaque papier : si une notion de base nécessaire n'est pas dans la liste des notions connues, l'expliquer d'abord simplement (1 à 3 minutes).
-   Puis : le problème, l'idée clé, comment ça marche, les résultats, les limites (rôle du personnage sceptique),
-   et ce que ça change concrètement pour quelqu'un qui intègre de l'IA dans un produit.
+   Puis : le problème, l'idée clé, comment ça marche, les résultats, les limites (rôle de la chercheuse qui nuance),
+   et ce que ça change concrètement pour l'auditeur : dans les outils qu'il utilise, dans son travail, dans ce qu'on peut attendre de l'IA.
 3. Conclusion.
 
 Durée : adapte la longueur à la complexité du sujet et à ce qu'il y a vraiment à dire. Un sujet simple peut tenir en 5 minutes (environ 750 mots), un sujet moyen en 10 à 15 minutes, un sujet dense en 30 minutes ou plus. Ne rallonge jamais pour remplir : pas de redites, pas de récapitulatif interminable. Ne coupe jamais non plus une explication nécessaire pour faire court. Repère : environ 150 mots par minute d'écoute.
@@ -101,36 +220,125 @@ Papiers :
     return _validate(ask_json(prompt, cfg), cfg)
 
 
-def write_course(ep: dict[str, Any], known: list[str], cfg: dict[str, Any]) -> dict:
-    prompt = f"""Écris le script de l'épisode {ep['number']} de la « saison 0 » d'un podcast qui enseigne les fondamentaux de l'IA moderne.
+def write_course(ep: dict[str, Any], known: list[str], cfg: dict[str, Any], plan: dict | None = None,
+                 rappels: list[dict] | None = None, suivant: dict | None = None, total: int | None = None) -> dict:
+    """rappels : épisodes antérieurs (curriculum) dont l'ouverture fait rappeler une notion (récupération espacée).
+    suivant : épisode suivant du programme (annoncé en une phrase à la fin, avec son vrai sujet)."""
+    rap = ""
+    if rappels:
+        rap = ("\nOuverture : avant le sujet du jour, pose à l'auditeur une question de rappel sur "
+               + " ; ".join(f"l'épisode {r['number']} « {r['title']} » ({', '.join(r['topics'][:4])})" for r in rappels)
+               + ", laisse-lui une pause pour y répondre dans sa tête, puis donne la réponse en deux phrases.\n")
+    objectifs = ep.get("objectifs") or []
+    if isinstance(objectifs, str):
+        objectifs = [objectifs]
+    obj = ("Objectifs d'apprentissage : à la fin, l'auditeur sait…\n" + "\n".join(f"- {o}" for o in objectifs)
+           if objectifs else "Objectif : qu'à la fin, l'auditeur puisse expliquer chaque notion avec ses propres mots.")
+    fin = (f"Termine en annonçant en une phrase l'épisode suivant, et seulement lui : « {suivant['title']} » ({suivant['hook']})."
+           if suivant else "C'est le dernier épisode des bases : termine en invitant l'auditeur à suivre l'épisode de la semaine sur les papiers de recherche.")
+    prompt = f"""Écris le script de l'épisode {ep['number']}{f' sur {total}' if total else ''} des « bases », la série d'un podcast qui enseigne les fondamentaux de l'IA moderne.
+Dans le dialogue, on parle des « bases » ou de « l'épisode {ep['number']} des bases » : jamais de « saison zéro ».
 
 Titre : {ep['title']}
 Notions à couvrir, dans un ordre logique : {', '.join(ep['topics'])}
 Fil rouge : {ep['hook']}
 
 Auditeurs : {cfg['profile']}
-C'est par cette saison que tout nouvel auditeur commence : ne suppose aucune connaissance en apprentissage
-automatique, mais sers-toi de ce qu'un développeur connaît déjà (code, API, bases de données, tests) comme point d'appui.
+C'est par ces épisodes que tout nouvel auditeur commence : ne suppose aucune connaissance en apprentissage
+automatique ni en programmation ; appuie-toi sur ce que tout le monde connaît déjà (la vie quotidienne,
+le travail de bureau, les applications du téléphone, les assistants comme ChatGPT).
 
 Notions déjà expliquées dans les épisodes précédents (rappel d'une phrase maximum) :
 {_known(known)}
 
 Personnages :
 {_cast(cfg)}
+{_plan_texte(plan)}{_principes(r"script")}{rap}
+{obj}
+Construis progressivement, vérifie la compréhension par des questions du personnage candide.
+{fin}
 
-Objectif : qu'à la fin, l'auditeur puisse expliquer chaque notion avec ses propres mots.
-Construis progressivement, vérifie la compréhension par des questions du personnage candide,
-et annonce en une phrase le sujet de l'épisode suivant s'il y en a un.
-
-Durée : adapte la longueur à la complexité du sujet et à ce qu'il y a vraiment à dire. Un sujet simple peut tenir en 5 minutes (environ 750 mots), un sujet moyen en 10 à 15 minutes, un sujet dense en 30 minutes ou plus. Ne rallonge jamais pour remplir : pas de redites, pas de récapitulatif interminable. Ne coupe jamais non plus une explication nécessaire pour faire court. Repère : environ 150 mots par minute d'écoute.
+Durée : 10 à 12 minutes d'écoute, soit 1 900 à 2 300 mots au total (les voix lisent vite, environ 190 mots par minute).
+C'est la durée de tous les épisodes des bases : l'auditeur s'y est habitué. Pour l'atteindre sans remplissage ni redite,
+prends le temps de chaque notion : la situation concrète racontée, l'analogie, les questions et reformulations de Hugo,
+les objections de Léa, l'exemple déroulé pas à pas. Ne coupe jamais une explication nécessaire pour faire court.
 
 {STYLE_RULES}
 
 {OUTPUT_FORMAT}"""
-    return _validate(ask_json(prompt, cfg), cfg)
+    script = _validate(ask_json(prompt, cfg), cfg)
+    mots = sum(len(l["text"].split()) for l in script["lines"])
+    if mots < MIN_MOTS_BASES:
+        # Les scénaristes ont tendance à faire court : une seconde passe développe sans délayer.
+        log.info("Épisode %s : %d mots, trop court, on développe", ep["number"], mots)
+        try:
+            plus = _validate(ask_json(f"""Voici le script d'un épisode de podcast, trop court : {mots} mots pour 1 900 à 2 300 attendus
+(10 à 12 minutes d'écoute). Réécris-le en entier en le développant, sans remplissage ni redite : laisse plus de place
+aux situations concrètes, à l'exemple déroulé pas à pas, aux questions et reformulations de Hugo, aux objections de Léa,
+et aux questions posées à l'auditeur. Garde la structure, les exemples, le ton, les règles et le format ci-dessous.
+
+{STYLE_RULES}
+
+{OUTPUT_FORMAT}
+
+Script actuel :
+{json.dumps(script, ensure_ascii=False)}""", cfg), cfg)
+            if sum(len(l["text"].split()) for l in plus["lines"]) > mots:
+                script = plus
+        except Exception as e:  # noqa: BLE001 - on garde la version courte
+            log.warning("Développement de l'épisode %s impossible : %s", ep["number"], e)
+    return script
+
+
+MIN_MOTS_BASES = 1750
+
+
+def adapt_english(script_fr: dict, cfg: dict[str, Any]) -> dict:
+    """Adaptation orale anglaise du script français : mêmes répliques, mêmes personnages, mêmes exemples."""
+
+    lignes = [{"i": i, **l} for i, l in enumerate(script_fr["lines"])]
+    prompt = f"""You adapt a French podcast episode into English. It is not a word-for-word translation:
+it is the same episode, spoken naturally by English-speaking hosts (same ideas, same examples, same structure).
+
+Listeners: a mixed team, curious about tech and learning about AI; most are not developers.
+
+Characters (keep their names):
+{_cast(cfg, "en")}
+
+Constraints:
+- Exactly one English line per French line, in the same order, with the same "speaker" and the same "i".
+- Keep the "pause" field where it exists, with the same value.
+- Adapt the title and description too (title without any "Les bases" prefix).
+
+{EN_RULES}
+
+Output (JSON): {{"title": "...", "description": "...", "new_concepts": ["English names of the new concepts"],
+"lines": [{{"i": 0, "speaker": "...", "text": "...", "pause": 1.5}}]}}
+
+French script:
+{json.dumps({"title": script_fr.get("title"), "description": script_fr.get("description"),
+             "new_concepts": script_fr.get("new_concepts", []), "lines": lignes}, ensure_ascii=False)}"""
+    en = ask_json(prompt, cfg)
+    if len(en.get("lines", [])) != len(lignes):
+        log.warning("Adaptation anglaise : %d répliques pour %d en français", len(en.get("lines", [])), len(lignes))
+    else:
+        # Les pauses restent celles du scénario français, même si l'adaptation les a perdues.
+        for fr, l in zip(script_fr["lines"], en["lines"]):
+            if fr.get("pause") and not l.get("pause"):
+                l["pause"] = fr["pause"]
+    for l in en.get("lines", []):
+        l.pop("i", None)
+    return _validate(en, cfg)
+
+
+def clean_text(text: str) -> str:
+    """Texte lisible d'une réplique (transcript) : sans balises de synthèse."""
+    text = re.sub(r"\[\[?[a-z ]+\]?\]|<break[^>]*/?>", "", text)
+    return re.sub(r"\s{2,}", " ", text).strip()
 
 
 def to_markdown(script: dict) -> str:
     out = [f"# {script.get('title', '')}", "", script.get("description", ""), ""]
-    out += [f"**{l['speaker']}** : {l['text']}" for l in script["lines"]]
+    out += [(f"*(pause {l['pause']} s)*\n\n" if l.get("pause") else "") + f"**{l['speaker']}** : {l['text']}"
+            for l in script["lines"]]
     return "\n\n".join(out) + "\n"

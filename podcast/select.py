@@ -19,13 +19,13 @@ def select_papers(candidates: list[Paper], cfg: dict[str, Any]) -> list[tuple[Pa
         f"ID: {p.id}\nTitre: {p.title}\nVotes Hugging Face: {p.upvotes}\nRésumé: {p.abstract[:1200]}"
         for p in candidates
     )
-    prompt = f"""Tu es l'éditeur exigeant d'un podcast quotidien sur la recherche en IA, partagé à toute une équipe.
+    prompt = f"""Tu es l'éditeur exigeant d'un podcast sur la recherche en IA, partagé à toute une équipe.
 Chaque épisode prend du temps à des gens occupés : ne retiens que ce qui le vaut vraiment.
 
 Public :
 {cfg['profile']}
 
-Voici les papiers candidats du jour (déjà pré-triés par les votes de la communauté Hugging Face) :
+Voici les papiers candidats (déjà pré-triés par les votes de la communauté Hugging Face) :
 
 {listing}
 
@@ -40,7 +40,7 @@ Note de 0 à 10 :
 - 7-8 : clairement utile et solide pour la plupart des membres de l'équipe
 - 4-6 : intéressant mais niche, incrémental, ou trop peu solide pour être recommandé
 - 0-3 : hors sujet pour ce public
-Sois sévère : un jour sans papier à 7 ou plus est normal. Pénalise les gains de quelques points sur un benchmark,
+Sois sévère : une période sans papier à 7 ou plus est normale. Pénalise les gains de quelques points sur un benchmark,
 les papiers de pure théorie, les évaluations faibles et ce qui n'intéresse qu'un sous-domaine.
 
 Format : une liste JSON d'objets {{"id": "...", "score": 0-10, "raison": "une phrase sur ce que l'équipe en retire"}} pour TOUS les papiers."""
@@ -59,7 +59,7 @@ Format : une liste JSON d'objets {{"id": "...", "score": 0-10, "raison": "une ph
 
 def review_paper(paper: Paper, text: str, first: dict, cfg: dict[str, Any]) -> dict:
     """Deuxième étape : l'agent éditorial lit le texte intégral et décide."""
-    prompt = f"""Tu es l'éditeur en chef d'un podcast quotidien sur la recherche en IA, partagé à toute une équipe.
+    prompt = f"""Tu es l'éditeur en chef d'un podcast sur la recherche en IA, partagé à toute une équipe.
 Un premier tri sur le résumé a donné {first.get("score")}/10 à ce papier ({first.get("raison", "")}).
 Lis maintenant le papier en entier et décide s'il mérite un épisode.
 
@@ -101,4 +101,11 @@ def decide(candidates: list[Paper], cfg: dict[str, Any], fetch_text) -> tuple[li
         if ok:
             chosen.append((p, {"score": r.get("score"), "raison": r.get("apport", "")}, text))
     chosen.sort(key=lambda x: float(x[1]["score"]), reverse=True)
-    return chosen[: sel["max_papers"]], journal
+    chosen = chosen[: sel["max_papers"]]
+    # Le journal reflète les papiers vraiment racontés (weekly --audio-only et la page en relisent les "retenu") :
+    # un papier jugé bon mais hors quota est marqué comme tel.
+    gardes = {p.id for p, *_ in chosen}
+    for j in journal:
+        if j["retenu"] and j["id"] not in gardes:
+            j["retenu"], j["hors_quota"] = False, True
+    return chosen, journal

@@ -1,53 +1,89 @@
-"""Point d'entrée.
+"""Point d'entrée. Chaque épisode existe en français et en anglais (--lang fr|en|all, défaut all) :
+le script français est écrit d'abord, puis adapté en anglais ; l'audio est généré dans chaque langue.
 
-  python -m podcast daily              # épisode quotidien (papiers du jour)
-  python -m podcast weekly             # épisode de la semaine (le meilleur des papiers de la semaine)
-  python -m podcast course --episode 1 # un épisode de la saison 0
-  python -m podcast course --all       # toute la saison 0
-  python -m podcast feed               # régénère le flux RSS
-Option --script-only : écrit le script sans générer l'audio (pour juger le ton).
+  python -m podcast weekly                     # épisode de la semaine (le meilleur des papiers de la semaine)
+  python -m podcast course --episode 1         # un épisode des bases
+  python -m podcast course --all --jobs 4      # toutes les bases (scripts en parallèle, audio un par un)
+  python -m podcast revision --all --jobs 4    # fiches de révision des bases (web/revision/)
+  python -m podcast feed                       # régénère flux RSS, catalogue, programme, transcripts
+  python -m podcast daily                      # épisode quotidien (plus planifié)
+Options : --script-only (scripts sans audio, pour juger le ton), --audio-only (audio des scripts déjà écrits).
 """
 from __future__ import annotations
 
 import argparse
 import logging
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
+from typing import Any, Callable
 
 from . import config as C
-from .feed import add_episode, build_feed
+from .feed import add_episode, build_feed, paper_ref, write_transcript
 from .fetch import fetch_candidates, fetch_fulltext
-from .script import to_markdown, write_course, write_daily
+from .script import adapt_english, plan_examples, to_markdown, write_course, write_daily
 from .select import decide
 from .tts import duration_seconds, synthesize
 
 log = logging.getLogger("podcast")
 
 
-def _publish(script: dict, slug: str, cfg: dict, script_only: bool, extra: dict | None = None) -> bool:
-    """extra : champs de l'entrée du flux à imposer (date, titre, numéro d'épisode)."""
-    C.SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
-    C.write_json(C.SCRIPTS_DIR / f"{slug}.json", script)
-    (C.SCRIPTS_DIR / f"{slug}.md").write_text(to_markdown(script), encoding="utf-8")
-    log.info("Script : %s", C.SCRIPTS_DIR / f"{slug}.md")
-    if script_only:
-        return False
-    mp3 = C.EPISODES_DIR / f"{slug}.mp3"
-    synthesize(script, cfg, mp3)
-    add_episode({
-        "file": mp3.name,
-        "title": script.get("title", slug),
-        "description": script.get("description", ""),
-        "date": datetime.now().replace(microsecond=0).isoformat(),
-        "bytes": mp3.stat().st_size,
-        "duration": duration_seconds(mp3),
-        **(extra or {}),
-    })
-    build_feed(cfg)
-    return True
+def _langs(arg: str) -> list[str]:
+    return list(C.LANGS) if arg == "all" else [arg]
+
+
+def _script_file(eid: str, lang: str):
+    return C.SCRIPTS_DIR / f"{eid}{C.suffixe(lang)}.json"
+
+
+def _sauver(script: dict, eid: str, lang: str) -> None:
+    f = _script_file(eid, lang)
+    C.write_json(f, script)
+    f.with_suffix(".md").write_text(to_markdown(script), encoding="utf-8")
+    log.info("Script %s : %s", lang, f.with_suffix(".md"))
+
+
+def _scripts(eid: str, langs: list[str], audio_only: bool, ecrire_fr: Callable[[], dict], cfg: dict) -> dict[str, dict]:
+    """Scripts de l'épisode dans les langues voulues. Le français est écrit par ecrire_fr() (ou relu s'il existe
+    et que seul l'anglais est demandé) ; l'anglais est adapté du français. --audio-only : scripts relus seulement."""
+    if audio_only:
+        out = {l: C.read_json(_script_file(eid, l), None) for l in langs}
+        if manquants := [l for l, s in out.items() if not s]:
+            raise FileNotFoundError(f"pas de script {'/'.join(manquants)} pour {eid} : lance d'abord sans --audio-only")
+        return out
+    fr = C.read_json(_script_file(eid, "fr"), None) if "fr" not in langs else None
+    if fr is None:
+        fr = ecrire_fr()
+        _sauver(fr, eid, "fr")
+    out = {"fr": fr} if "fr" in langs else {}
+    if "en" in langs:
+        out["en"] = adapt_english(fr, cfg)
+        _sauver(out["en"], eid, "en")
+    return out
+
+
+def _plan(eid: str, sujet: str, notions: list[str], cfg: dict, contexte: str = "") -> dict | None:
+    """Concertation sur les exemples avant l'écriture ; plan gardé dans output/scripts/<id>.plan.json."""
+    try:
+        plan = plan_examples(sujet, notions, cfg, contexte)
+    except Exception as e:  # noqa: BLE001 - sans plan, le scénariste choisit seul ses exemples
+        log.warning("Concertation sur les exemples impossible (%s) : on écrit sans plan", e)
+        return None
+    C.write_json(C.SCRIPTS_DIR / f"{eid}.plan.json", plan)
+    return plan
+
+
+def _audio(eid: str, lang: str, script: dict, cfg: dict, titre: str, **champs: Any) -> None:
+    """Synthèse d'une langue, transcript avec les débuts de répliques, entrée dans state/episodes.json."""
+    mp3 = C.EPISODES_DIR / f"{eid}{C.suffixe(lang)}.mp3"
+    starts = synthesize(script, cfg, mp3, lang)
+    write_transcript(eid, lang, titre, script, starts)
+    add_episode(eid, lang, {"file": mp3.name, "title": titre, "description": script.get("description", ""),
+                            "bytes": mp3.stat().st_size, "duration": duration_seconds(mp3)}, **champs)
 
 
 def cmd_daily(args, cfg) -> int:
+    """Épisode quotidien : n'est plus planifié (un épisode par semaine suffit), gardé pour un besoin ponctuel."""
     today = date.fromisoformat(args.date) if args.date else date.today()
     if today.weekday() >= 5 and not args.force:
         log.info("Week-end : pas d'épisode.")
@@ -64,25 +100,53 @@ def cmd_daily(args, cfg) -> int:
         log.info("Rien d'assez utile et solide aujourd'hui : pas d'épisode.")
         return 0
     papers = [(p, text, s) for p, s, text in chosen]
-    script = write_daily(papers, C.known_concepts(), cfg)
-    _publish(script, f"{today.isoformat()}-quotidien", cfg, args.script_only)
+    slug, langs = f"{today.isoformat()}-quotidien", _langs(args.lang)
+    def fr() -> dict:
+        plan = _plan(slug, "les papiers du jour : " + " ; ".join(p.title for p, *_ in papers), [], cfg, _resumes(papers))
+        return write_daily(papers, C.known_concepts(), cfg, plan=plan)
+    scripts = _scripts(slug, langs, False, fr, cfg)
+    if args.script_only:
+        return 0
+    refs = [paper_ref(p.id, p.title) for p, *_ in papers]
+    stamp = datetime.now().replace(microsecond=0).isoformat()
+    for lang, script in scripts.items():
+        _audio(slug, lang, script, cfg, script.get("title", slug), kind="semaine", date=stamp, papers=refs)
+    build_feed(cfg)
     # L'état n'est mis à jour qu'après réussite, pour pouvoir relancer en cas d'erreur.
-    if not args.script_only:
-        C.mark_covered([p.id for p, *_ in chosen])
-        publies = C.STATE_DIR / "publies.json"  # papiers déjà racontés : l'épisode de la semaine ne les reprend pas
-        C.write_json(publies, sorted(set(C.read_json(publies, [])) | {p.id for p, *_ in chosen}))
-        C.add_concepts(script["new_concepts"])
+    C.mark_covered([p.id for p, *_ in chosen])
+    publies = C.STATE_DIR / "publies.json"  # papiers déjà racontés : l'épisode de la semaine ne les reprend pas
+    C.write_json(publies, sorted(set(C.read_json(publies, [])) | {p.id for p, *_ in chosen}))
+    C.add_concepts(_script_fr(slug).get("new_concepts", []))
     return 0
+
+
+def _resumes(papers) -> str:
+    """Contexte de la concertation sur les exemples : titres et résumés des papiers."""
+    return "\nPapiers :\n" + "\n".join(f"- {p.title} : {p.abstract[:1500]}" for p, *_ in papers) + "\n"
+
+
+def _script_fr(eid: str) -> dict:
+    return C.read_json(_script_file(eid, "fr"), {})
 
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+          "September", "October", "November", "December"]
+
+
 def _periode(debut: date, fin: date) -> str:
     if debut.month == fin.month:
         return f"du {debut.day} au {fin.day} {MOIS[fin.month - 1]}"
     return f"du {debut.day} {MOIS[debut.month - 1]} au {fin.day} {MOIS[fin.month - 1]}"
+
+
+def _period(debut: date, fin: date) -> str:
+    if debut.month == fin.month:
+        return f"{MONTHS[fin.month - 1]} {debut.day}–{fin.day}"
+    return f"{MONTHS[debut.month - 1]} {debut.day} – {MONTHS[fin.month - 1]} {fin.day}"
 
 
 def cmd_weekly(args, cfg) -> int:
@@ -100,37 +164,55 @@ def cmd_weekly(args, cfg) -> int:
     sel["max_papers"] = sel.get("weekly_max_papers", sel["max_papers"])
     wcfg = {**cfg, "selection": sel}
     exclus = set(C.read_json(C.STATE_DIR / "publies.json", []))
-    periode, slug = _periode(lundi, fin), f"{lundi.isoformat()}-semaine"
+    periode, slug, langs = _periode(lundi, fin), f"{lundi.isoformat()}-semaine", _langs(args.lang)
     journal_f = C.STATE_DIR / "decisions" / f"semaine-{lundi.isoformat()}.json"
+    noms = {"fr": periode, "en": _period(lundi, fin)}
     if args.audio_only:
-        # Script déjà écrit (par exemple quand Gradium était occupé) : seulement l'audio et la publication.
-        fichier = C.SCRIPTS_DIR / f"{slug}.json"
-        if not fichier.exists():
-            log.error("Pas de script pour la semaine %s : lance d'abord sans --audio-only", periode)
+        # Scripts déjà écrits (par exemple quand Gradium était occupé) : seulement l'audio et la publication.
+        try:
+            scripts = _scripts(slug, langs, True, dict, cfg)
+        except FileNotFoundError as e:
+            log.error("Semaine %s : %s", periode, e)
             return 1
-        script = C.read_json(fichier, {})
-        ids = [j["id"] for j in C.read_json(journal_f, []) if j.get("retenu")]
-        return _publier_semaine(script, slug, periode, fin, ids, exclus, cfg, False)
+        refs = [paper_ref(j["id"], j.get("titre", j["id"])) for j in C.read_json(journal_f, []) if j.get("retenu")]
+        return _publier_semaine(scripts, slug, noms, fin, refs, exclus, cfg)
     # Les papiers relus et écartés ces derniers jours restent candidats : la barre de la semaine est différente.
     candidates = fetch_candidates(fin, (fin - lundi).days + 2, exclus, sel.get("weekly_max_candidates", 60))
-    log.info("Semaine %s : %d papiers candidats", _periode(lundi, fin), len(candidates))
+    log.info("Semaine %s : %d papiers candidats", periode, len(candidates))
     chosen, journal = decide(candidates, wcfg, fetch_fulltext)
-    C.write_json(C.STATE_DIR / "decisions" / f"semaine-{lundi.isoformat()}.json", journal)
+    C.write_json(journal_f, journal)
     if not chosen:
         log.info("Rien d'assez solide cette semaine : pas d'épisode.")
         return 0
     papers = [(p, text, s) for p, s, text in chosen]
-    script = write_daily(papers, C.known_concepts(), cfg, semaine=periode)
-    return _publier_semaine(script, slug, periode, fin, [p.id for p, *_ in chosen], exclus, cfg, args.script_only)
+    def fr() -> dict:
+        plan = _plan(slug, f"les papiers de recherche IA de la semaine ({periode})", [], cfg, _resumes(papers))
+        return write_daily(papers, C.known_concepts(), cfg, semaine=periode, plan=plan)
+    scripts = _scripts(slug, langs, False, fr, cfg)
+    if args.script_only:
+        # Fiche « L'essentiel » aussi, pour relire l'ensemble avant l'audio (gardée et réutilisée ensuite).
+        from .revision import publish_essentiel
+        publish_essentiel(slug, [paper_ref(p.id, p.title) for p, *_ in papers], scripts.get("fr") or _script_fr(slug),
+                          cfg, list(scripts))
+        return 0
+    return _publier_semaine(scripts, slug, noms, fin, [paper_ref(p.id, p.title) for p, *_ in papers], exclus, cfg)
 
 
-def _publier_semaine(script, slug, periode, fin, ids, exclus, cfg, script_only) -> int:
-    titre = f"La semaine {periode} · {script.get('title', '')}".rstrip(" ·")
+def _publier_semaine(scripts: dict[str, dict], slug: str, noms: dict[str, str], fin: date, refs: list[dict],
+                     exclus: set[str], cfg: dict) -> int:
+    from .revision import publish_essentiel
+
     stamp = datetime.combine(fin, datetime.now().time()).replace(microsecond=0).isoformat()
-    if _publish(script, slug, cfg, script_only, {"title": titre, "date": stamp}):
-        C.mark_covered(ids)
-        C.write_json(C.STATE_DIR / "publies.json", sorted(exclus | set(ids)))
-        C.add_concepts(script.get("new_concepts", []))
+    for lang, script in scripts.items():
+        prefixe = f"La semaine {noms['fr']}" if lang == "fr" else f"The week of {noms['en']}"
+        titre = f"{prefixe} · {script.get('title', '')}".rstrip(" ·")
+        _audio(slug, lang, script, cfg, titre, kind="semaine", date=stamp, papers=refs)
+    # Fiche « L'essentiel » : par papier, l'idée, les points clés, ce que ça change, les limites, et le lien.
+    publish_essentiel(slug, refs, scripts.get("fr") or _script_fr(slug), cfg, list(scripts))
+    build_feed(cfg)
+    C.mark_covered([r["id"] for r in refs])
+    C.write_json(C.STATE_DIR / "publies.json", sorted(exclus | {r["id"] for r in refs}))
+    C.add_concepts(_script_fr(slug).get("new_concepts", []))
     return 0
 
 
@@ -140,30 +222,88 @@ def cmd_course(args, cfg) -> int:
     if not eps:
         log.error("Épisode introuvable. Utilise --episode N ou --all.")
         return 1
-    for ep in eps:
-        n = ep["number"]
-        slug = f"s00e{n:02d}"
+    langs, total = _langs(args.lang), len(curriculum)
+
+    def ecrire(ep: dict) -> dict[str, dict] | None:
+        n, slug = ep["number"], f"s00e{ep['number']:02d}"
         log.info("Les bases, épisode %d : %s", n, ep["title"])
-        if args.audio_only:
-            fichier = C.SCRIPTS_DIR / f"{slug}.json"
-            if not fichier.exists():
-                log.error("Pas de script pour l'épisode %d : lance d'abord --script-only", n)
-                return 1
-            script = C.read_json(fichier, {})
-        else:
-            # Notions déjà vues = celles des épisodes précédents du programme : les scripts
-            # peuvent s'écrire à l'avance, dans l'ordre d'écoute.
-            known = [t for e in curriculum if e["number"] < n for t in e["topics"]]
-            script = write_course(ep, known, cfg)
-        # Les bases forment un catalogue à écouter dans l'ordre : datées avant les épisodes
-        # quotidiens (l'épisode du jour reste le plus récent) et numérotées.
-        base = cfg["episode"].get("course_date", "2026-12-01")
-        extra = {"date": f"{base}T{6 + n // 60:02d}:{n % 60:02d}:00", "episode": n,
-                 "title": f"Les bases {n}/{len(curriculum)} · {script.get('title') or ep['title']}"}
-        _publish(script, slug, cfg, args.script_only, extra)
-        if not args.script_only:
-            C.add_concepts(ep["topics"] + script.get("new_concepts", []))
-    return 0
+        # Notions déjà vues = celles des épisodes précédents du programme : les scripts
+        # peuvent s'écrire à l'avance, dans l'ordre d'écoute, et en parallèle.
+        known = [t for e in curriculum if e["number"] < n for t in e["topics"]]
+
+        def fr() -> dict:
+            plan = _plan(slug, f"{ep['title']} — {ep['hook']}", ep["topics"], cfg)
+            rappels = [e for e in curriculum if e["number"] in (ep.get("rappels") or []) and e["number"] < n]
+            suivant = next((e for e in curriculum if e["number"] == n + 1), None)
+            return write_course(ep, known, cfg, plan, rappels, suivant, len(curriculum))
+        try:
+            return _scripts(slug, langs, args.audio_only, fr, cfg)
+        except Exception as e:  # noqa: BLE001 - un épisode en échec n'empêche pas les autres
+            log.error("Épisode %d : %s", n, e)
+            return None
+
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        resultats = list(pool.map(ecrire, eps))
+    echecs = sum(r is None for r in resultats)
+    if args.script_only:
+        return 1 if echecs else 0
+    # L'audio reste séquentiel : une seule session Gradium à la fois.
+    base = cfg["episode"].get("course_date", "2026-12-01")
+    for ep, scripts in zip(eps, resultats):
+        if not scripts:
+            continue
+        n = ep["number"]
+        # Les bases forment un catalogue à écouter dans l'ordre : datées avant les épisodes de la semaine
+        # (le dernier épisode d'actualité reste le plus récent) et numérotées.
+        champs = {"kind": "bases", "episode": n, "date": f"{base}T{6 + n // 60:02d}:{n % 60:02d}:00"}
+        for lang, script in scripts.items():
+            nom = script.get("title") or (ep["title"] if lang == "fr" else ep.get("title_en", ep["title"]))
+            titre = f"Les bases {n}/{total} · {nom}" if lang == "fr" else f"Basics {n}/{total} · {nom}"
+            try:
+                _audio(f"s00e{n:02d}", lang, script, cfg, titre, **champs)
+            except Exception as e:  # noqa: BLE001
+                log.error("Audio de l'épisode %d (%s) : %s", n, lang, e)
+                echecs += 1
+        build_feed(cfg)
+        C.add_concepts(ep["topics"] + _script_fr(f"s00e{n:02d}").get("new_concepts", []))
+    return 1 if echecs else 0
+
+
+def cmd_revision(args, cfg) -> int:
+    """Fiches de révision des bases : française d'après le script, puis anglaise par traduction de la fiche."""
+    from .revision import translate_fiche, write_fiche
+
+    curriculum = C.load_curriculum()
+    eps = curriculum if args.all else [e for e in curriculum if e["number"] == args.episode]
+    if not eps:
+        log.error("Épisode introuvable. Utilise --episode N ou --all.")
+        return 1
+    langs, dossier = _langs(args.lang), C.WEB_DIR / "revision"
+    dossier.mkdir(parents=True, exist_ok=True)
+
+    def une(ep: dict) -> bool:
+        slug = f"s00e{ep['number']:02d}"
+        fr_f, en_f = dossier / f"{slug}.fr.html", dossier / f"{slug}.en.html"
+        try:
+            if ("fr" in langs or not fr_f.exists()) and (args.force or not fr_f.exists()):
+                script = _script_fr(slug)
+                if not script.get("lines"):
+                    raise FileNotFoundError("pas de script français : lance d'abord course --script-only")
+                plan = C.read_json(C.SCRIPTS_DIR / f"{slug}.plan.json", None)
+                fr_f.write_text(write_fiche(ep, script, cfg, plan, curriculum), encoding="utf-8")
+                log.info("Fiche : %s", fr_f)
+            if "en" in langs and (args.force or not en_f.exists() or en_f.stat().st_mtime < fr_f.stat().st_mtime):
+                en_f.write_text(translate_fiche(fr_f.read_text(encoding="utf-8"), cfg), encoding="utf-8")
+                log.info("Fiche : %s", en_f)
+            return True
+        except Exception as e:  # noqa: BLE001
+            log.error("Fiche de l'épisode %d : %s", ep["number"], e)
+            return False
+
+    with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        ok = list(pool.map(une, eps))
+    build_feed(cfg)
+    return 0 if all(ok) else 1
 
 
 def cmd_idees(args, cfg) -> int:
@@ -191,16 +331,26 @@ def main() -> int:
     d.add_argument("--date", help="AAAA-MM-JJ (par défaut : aujourd'hui)")
     d.add_argument("--force", action="store_true", help="tourner même le week-end")
     d.add_argument("--script-only", action="store_true")
-    w = sub.add_parser("weekly", help="épisode de la semaine")
+    d.add_argument("--lang", choices=["fr", "en", "all"], default="all")
+    w = sub.add_parser("weekly", help="épisode de la semaine (planifié le vendredi)")
     w.add_argument("--date", help="un jour de la semaine voulue, AAAA-MM-JJ (par défaut : aujourd'hui)")
     w.add_argument("--script-only", action="store_true")
     w.add_argument("--audio-only", action="store_true", help="synthétise l'audio du script de la semaine déjà écrit")
-    c = sub.add_parser("course", help="saison 0")
+    w.add_argument("--lang", choices=["fr", "en", "all"], default="all")
+    c = sub.add_parser("course", help="les bases")
     c.add_argument("--episode", type=int)
     c.add_argument("--all", action="store_true")
     c.add_argument("--script-only", action="store_true")
     c.add_argument("--audio-only", action="store_true", help="synthétise l'audio à partir des scripts déjà écrits")
-    sub.add_parser("feed", help="régénère le flux RSS")
+    c.add_argument("--lang", choices=["fr", "en", "all"], default="all")
+    c.add_argument("--jobs", type=int, default=1, help="scripts écrits en parallèle (l'audio reste séquentiel)")
+    r = sub.add_parser("revision", help="fiches de révision des bases (web/revision/)")
+    r.add_argument("--episode", type=int)
+    r.add_argument("--all", action="store_true")
+    r.add_argument("--lang", choices=["fr", "en", "all"], default="all")
+    r.add_argument("--jobs", type=int, default=1)
+    r.add_argument("--force", action="store_true", help="réécrit les fiches existantes")
+    sub.add_parser("feed", help="régénère flux RSS, catalogue, programme et transcripts")
     i = sub.add_parser("idees", help="boîte à idées : liste, ou change un statut")
     i.add_argument("id", type=int, nargs="?")
     i.add_argument("statut", nargs="?", choices=["proposée", "retenue", "publiée", "écartée"], default="retenue")
@@ -212,6 +362,8 @@ def main() -> int:
         return cmd_weekly(args, cfg)
     if args.cmd == "course":
         return cmd_course(args, cfg)
+    if args.cmd == "revision":
+        return cmd_revision(args, cfg)
     if args.cmd == "idees":
         return cmd_idees(args, cfg)
     build_feed(cfg)
