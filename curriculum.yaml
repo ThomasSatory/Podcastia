@@ -1,54 +1,160 @@
-# Saison 0 — les fondamentaux, du classifieur d'images aux papiers de recherche.
-# L'auditeur a déjà entraîné un classifieur d'images et pratique RAG et MCP :
-# ces deux-là servent d'exemples, pas de sujets.
+# Les bases : de quoi comprendre l'IA moderne sans prérequis, puis suivre les papiers de recherche.
+# Les épisodes s'écoutent dans l'ordre ; chaque partie a un nom (affiché sur le site).
+# Pour ajouter un épisode (par exemple une idée de la boîte à idées) : l'ajouter ici, à sa place,
+# puis `python -m podcast course --episode N`.
 
 episodes:
+  # —— Partie 1 : d'où ça vient ——
   - number: 1
-    title: "Du classifieur de photos au réseau de neurones"
-    topics: [neurone artificiel, couches, fonction de perte, descente de gradient, rétropropagation, surapprentissage]
-    hook: "Partir du classifieur de photos que l'auditeur a déjà entraîné et expliquer ce qui s'est réellement passé pendant l'entraînement."
+    part: "D'où ça vient"
+    title: "Petite histoire de l'IA : des règles aux réseaux de neurones"
+    topics: [IA symbolique, systèmes experts, hivers de l'IA, apprentissage automatique, deep learning, ImageNet, ChatGPT]
+    hook: "Pourquoi l'IA a promis beaucoup pendant soixante ans, et ce qui a changé ces dix dernières années."
 
   - number: 2
+    part: "D'où ça vient"
+    title: "Du classifieur de photos au réseau de neurones"
+    topics: [neurone artificiel, couches, fonction de perte, descente de gradient, rétropropagation, surapprentissage]
+    hook: "Ce qui se passe réellement pendant l'entraînement d'un modèle qui reconnaît des chats et des chiens."
+
+  - number: 3
+    part: "D'où ça vient"
+    title: "Les modèles de langue avant les LLM"
+    topics: [modèle de langue, n-grammes, réseaux récurrents, LSTM, traduction automatique, limites de la mémoire]
+    hook: "Prédire le mot suivant, une idée bien plus vieille que ChatGPT."
+
+  # —— Partie 2 : comment marche un LLM ——
+  - number: 4
+    part: "Comment marche un LLM"
     title: "Les embeddings : transformer le sens en coordonnées"
     topics: [vecteur, espace d'embedding, similarité cosinus, word2vec, embeddings de phrases, recherche vectorielle]
     hook: "C'est exactement ce qui fait marcher la recherche dans un RAG."
 
-  - number: 3
-    title: "L'attention et les Transformers"
-    topics: [séquence, attention, requête-clé-valeur, multi-têtes, encodage de position, architecture Transformer]
-    hook: "Pourquoi le papier 'Attention Is All You Need' a tout changé en 2017."
-
-  - number: 4
-    title: "Comment un LLM écrit : tokens et mot suivant"
-    topics: [tokenisation, prédiction du token suivant, logits, softmax, température, fenêtre de contexte, hallucinations]
-    hook: "Ce qui se passe entre l'envoi d'un prompt et la réponse affichée."
-
   - number: 5
-    title: "Pré-entraînement, fine-tuning et RLHF"
-    topics: [pré-entraînement, lois d'échelle, fine-tuning supervisé, LoRA, RLHF, DPO, alignement]
-    hook: "Pourquoi un modèle brut n'est pas un assistant, et comment on le transforme."
+    part: "Comment marche un LLM"
+    title: "Les tokens : comment un modèle découpe le texte"
+    topics: [tokenisation, BPE, vocabulaire, tokens et langues, coût en tokens, pourquoi les LLM comptent mal les lettres]
+    hook: "Pourquoi un modèle facture au token, et pourquoi le français coûte plus cher que l'anglais."
 
   - number: 6
-    title: "Les modèles de raisonnement"
-    topics: [chain-of-thought, calcul au moment de l'inférence, apprentissage par renforcement sur vérificateur, tool use, agents]
-    hook: "Pourquoi les modèles récents 'réfléchissent' avant de répondre, et le lien avec les agents."
+    part: "Comment marche un LLM"
+    title: "L'attention et les Transformers"
+    topics: [séquence, attention, requête-clé-valeur, multi-têtes, encodage de position, architecture Transformer]
+    hook: "Pourquoi le papier « Attention Is All You Need » a tout changé en 2017."
 
   - number: 7
-    title: "Les modèles de diffusion"
-    topics: [bruit gaussien, débruitage, U-Net et DiT, espace latent, guidage par le texte, génération vidéo]
-    hook: "Comment on génère une image en partant de pure neige."
+    part: "Comment marche un LLM"
+    title: "Comment un LLM écrit : le mot suivant"
+    topics: [prédiction du token suivant, logits, softmax, température, échantillonnage, fenêtre de contexte, KV cache]
+    hook: "Ce qui se passe entre l'envoi d'un prompt et la réponse affichée."
 
   - number: 8
-    title: "Le multimodal : quand un modèle voit et entend"
-    topics: [Vision Transformer, patchs d'image, CLIP, modèles vision-langage, audio et voix]
-    hook: "Le retour du classifieur d'images, version 2026."
+    part: "Comment marche un LLM"
+    title: "Pré-entraînement et lois d'échelle"
+    topics: [données d'entraînement, pré-entraînement, lois d'échelle, calcul, GPU, coût d'un modèle, données synthétiques]
+    hook: "Pourquoi « plus gros » a si longtemps voulu dire « meilleur », et ce que ça coûte."
 
   - number: 9
-    title: "Benchmarks et évaluation : ne pas se faire avoir"
-    topics: [benchmark, contamination, MMLU et SWE-bench, LLM-as-a-judge, évaluer un assistant en production]
-    hook: "Comment lire un tableau de résultats sans se faire avoir par les chiffres."
+    part: "Comment marche un LLM"
+    title: "Du modèle brut à l'assistant : fine-tuning et RLHF"
+    topics: [modèle de base, fine-tuning supervisé, LoRA, RLHF, DPO, alignement, refus]
+    hook: "Pourquoi un modèle brut n'est pas un assistant, et comment on le transforme."
 
   - number: 10
+    part: "Comment marche un LLM"
+    title: "Les modèles de raisonnement"
+    topics: [chain-of-thought, calcul au moment de l'inférence, apprentissage par renforcement sur vérificateur, réflexion, limites]
+    hook: "Pourquoi les modèles récents « réfléchissent » avant de répondre."
+
+  - number: 11
+    part: "Comment marche un LLM"
+    title: "Les architectures récentes : experts, long contexte et au-delà"
+    topics: [mixture of experts, long contexte, attention efficace, modèles à espace d'états, distillation, petits modèles]
+    hook: "Comment on fait des modèles plus grands sans payer chaque paramètre à chaque mot."
+
+  # —— Partie 3 : construire avec les LLM ——
+  - number: 12
+    part: "Construire avec les LLM"
+    title: "Prompt et contexte : parler à un modèle"
+    topics: [prompt système, exemples, consignes, sorties structurées, context engineering, mise en cache du prompt]
+    hook: "Ce qui marche vraiment pour obtenir ce qu'on veut d'un modèle, et pourquoi."
+
+  - number: 13
+    part: "Construire avec les LLM"
+    title: "Le RAG de A à Z"
+    topics: [découpage des documents, indexation, recherche hybride, reranking, citations, échecs typiques du RAG]
+    hook: "Donner à un modèle des connaissances qu'il n'a pas, sans le réentraîner."
+
+  - number: 14
+    part: "Construire avec les LLM"
+    title: "Outils, agents et MCP"
+    topics: [tool use, boucle d'agent, planification, MCP, mémoire, multi-agents, quand ne pas faire d'agent]
+    hook: "Du modèle qui répond au modèle qui agit : déplacer un rendez-vous, ajouter un rappel."
+
+  - number: 15
+    part: "Construire avec les LLM"
+    title: "Prompter, faire du RAG ou fine-tuner ?"
+    topics: [arbre de décision, coût, données nécessaires, maintenance, cas concrets]
+    hook: "Le choix le plus fréquent quand on intègre un LLM dans un produit."
+
+  - number: 16
+    part: "Construire avec les LLM"
+    title: "Évaluer un système à base de LLM"
+    topics: [benchmarks, contamination, jeux d'évaluation maison, LLM juge, évaluation en production, régressions]
+    hook: "Comment savoir si un changement de prompt ou de modèle améliore vraiment les choses."
+
+  - number: 17
+    part: "Construire avec les LLM"
+    title: "Hallucinations et fiabilité"
+    topics: [hallucination, calibration, ancrage dans les sources, vérification, garde-fous, dire « je ne sais pas »]
+    hook: "Pourquoi un modèle invente avec aplomb, et comment limiter les dégâts."
+
+  - number: 18
+    part: "Construire avec les LLM"
+    title: "Coût, latence et inférence"
+    topics: [prix au token, latence, quantization, batching, cache, petits modèles, routage entre modèles]
+    hook: "Ce qui fait la facture et le temps de réponse d'une fonctionnalité IA."
+
+  - number: 19
+    part: "Construire avec les LLM"
+    title: "Sécurité : injection de prompt et compagnie"
+    topics: [injection de prompt, injection indirecte, jailbreak, fuite de données, permissions des agents, défense en profondeur]
+    hook: "Quand un document ou une page web prend le contrôle de votre assistant."
+
+  # —— Partie 4 : au-delà du texte ——
+  - number: 20
+    part: "Au-delà du texte"
+    title: "Les modèles de diffusion"
+    topics: [bruit gaussien, débruitage, espace latent, guidage par le texte, génération vidéo]
+    hook: "Comment on génère une image en partant de pure neige."
+
+  - number: 21
+    part: "Au-delà du texte"
+    title: "Le multimodal : quand un modèle voit et entend"
+    topics: [encodeur d'image, Vision Transformer, CLIP, modèles vision-langage, documents et captures d'écran]
+    hook: "Comment un modèle de texte apprend à lire une photo ou un PDF."
+
+  - number: 22
+    part: "Au-delà du texte"
+    title: "La voix : reconnaître et synthétiser la parole"
+    topics: [reconnaissance vocale, Whisper, synthèse vocale, clonage de voix, modèles de dialogue, voix temps réel]
+    hook: "Les voix de ce podcast sont synthétiques : comment ça marche."
+
+  # —— Partie 5 : le contexte ——
+  - number: 23
+    part: "Le contexte"
+    title: "Modèles ouverts et fermés"
+    topics: [poids ouverts, licences, hébergement soi-même, souveraineté, écosystème européen]
+    hook: "Utiliser une API ou faire tourner son propre modèle : ce que ça change vraiment."
+
+  - number: 24
+    part: "Le contexte"
+    title: "Alignement, biais et régulation"
+    topics: [biais, alignement, sécurité des modèles, AI Act, droit d'auteur, transparence]
+    hook: "Ce que la loi et la recherche demandent aux systèmes d'IA, et pourquoi."
+
+  - number: 25
+    part: "Le contexte"
     title: "Comment lire un papier de recherche IA"
-    topics: [structure d'un papier, abstract, méthode, ablations, limites, arXiv et Hugging Face Papers]
-    hook: "Préparer l'auditeur aux épisodes quotidiens."
+    topics: [structure d'un papier, abstract, méthode, ablations, benchmarks douteux, arXiv et relecture par les pairs]
+    hook: "Le dernier épisode des bases : de quoi suivre seul l'actualité des papiers."

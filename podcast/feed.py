@@ -48,6 +48,12 @@ def build_feed(cfg: dict[str, Any]) -> None:
 """
     PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
     (PUBLIC_DIR / "feed.xml").write_text(xml, encoding="utf-8")
+    # Programme des bases (parties, titres, épisodes déjà publiés), lu par la page et le widget.
+    from .config import load_curriculum
+    publies = {int(e["episode"]): e["file"] for e in eps if e.get("episode")}
+    programme = [{"n": c["number"], "partie": c.get("part", ""), "titre": c["title"], "fichier": publies.get(c["number"])}
+                 for c in load_curriculum()]
+    write_json(PUBLIC_DIR / "programme.json", programme)
     # Page d'écoute dans le navigateur (web/index.html), servie à la racine du site.
     page = PUBLIC_DIR.parent / "web" / "index.html"
     if page.exists():

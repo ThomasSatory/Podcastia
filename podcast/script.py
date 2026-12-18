@@ -20,6 +20,11 @@ STYLE_RULES = """Règles d'écriture (le texte sera lu par une synthèse vocale)
 - Les nombres et sigles s'écrivent comme ils se prononcent quand c'est ambigu (« GPT-4 » → « GPT quatre », « 3,5 % » → « trois virgule cinq pour cent »).
 - Les termes techniques anglais sont dits en anglais puis traduits ou expliqués la première fois.
 - Répliques de 1 à 5 phrases ; alterner souvent les personnages.
+- Vraie conversation : réactions courtes en répliques séparées (« Ah ouais ? », « Attends… », « C'est-à-dire ? »),
+  phrases qu'un personnage termine pour un autre, reprises (« c'est… enfin, c'est plutôt… »).
+  N'écris jamais « euh » : la voix place elle-même ses hésitations.
+- Quand quelque chose est vraiment drôle, tu peux commencer la réplique par la balise [laughter] (rarement, une ou deux fois par épisode).
+  C'est la seule balise autorisée.
 - Utilise des analogies concrètes et des exemples tirés du développement logiciel et des assistants IA dans un produit.
 - Termine par un récapitulatif rapide en trois idées à retenir."""
 

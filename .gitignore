@@ -4,3 +4,7 @@ logs/
 output/
 public/
 state/*.json
+.env
+state/decisions/
+state/idees.json
+archives/

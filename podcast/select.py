@@ -1,4 +1,5 @@
-"""Notation des papiers par Claude : utilité, portée et solidité pour le public du podcast."""
+"""Agent éditorial : présélection des papiers sur leur résumé, puis lecture complète et décision
+(utilité, portée et solidité pour le public du podcast)."""
 from __future__ import annotations
 
 import logging
@@ -47,10 +48,57 @@ Format : une liste JSON d'objets {{"id": "...", "score": 0-10, "raison": "une ph
     ranked = []
     for p in candidates:
         s = scores.get(p.id)
-        if s and float(s.get("score", 0)) >= sel["min_score"]:
+        if s and float(s.get("score", 0)) >= sel.get("shortlist_min_score", 6):
             ranked.append((p, s))
     ranked.sort(key=lambda ps: float(ps[1]["score"]), reverse=True)
-    chosen = ranked[: sel["max_papers"]]
-    for p, s in chosen:
-        log.info("Retenu %s (%s/10) : %s — %s", p.id, s["score"], p.title, s.get("raison", ""))
-    return chosen
+    shortlist = ranked[: sel.get("shortlist_size", 6)]
+    for p, s in shortlist:
+        log.info("Présélection %s (%s/10) : %s — %s", p.id, s["score"], p.title, s.get("raison", ""))
+    return shortlist
+
+
+def review_paper(paper: Paper, text: str, first: dict, cfg: dict[str, Any]) -> dict:
+    """Deuxième étape : l'agent éditorial lit le texte intégral et décide."""
+    prompt = f"""Tu es l'éditeur en chef d'un podcast quotidien sur la recherche en IA, partagé à toute une équipe.
+Un premier tri sur le résumé a donné {first.get("score")}/10 à ce papier ({first.get("raison", "")}).
+Lis maintenant le papier en entier et décide s'il mérite un épisode.
+
+Public :
+{cfg['profile']}
+
+Critères, à juger sur le texte et pas sur les promesses du résumé :
+- utilité : qu'est-ce que l'équipe en retire concrètement (technique applicable, piège à éviter, meilleure évaluation, coût) ?
+- portée : est-ce important au-delà d'un sous-domaine ? en reparlera-t-on ?
+- solidité : la méthode et l'évaluation tiennent-elles ? comparaisons honnêtes, ablations, résultats nets, code ou données disponibles ?
+Méfie-toi des gains marginaux sur un benchmark, des évaluations faites maison, des comparaisons à des bases faibles.
+
+Titre : {paper.title}
+Votes Hugging Face : {paper.upvotes}
+Code : {paper.github or "non indiqué"}
+
+Texte :
+{text}
+
+Réponds en JSON : {{"retenir": true/false, "score": 0-10, "apport": "ce que l'équipe en retire, en une phrase",
+"points_faibles": "les limites ou doutes principaux, en une phrase", "raison": "pourquoi tu le retiens ou l'écartes"}}"""
+    return ask_json(prompt, cfg)
+
+
+def decide(candidates: list[Paper], cfg: dict[str, Any], fetch_text) -> tuple[list[tuple[Paper, dict, str]], list[dict]]:
+    """Présélection sur les résumés, puis lecture complète et décision. Renvoie (retenus, journal des décisions)."""
+    sel = cfg["selection"]
+    chosen, journal = [], []
+    for p, first in select_papers(candidates, cfg):
+        text = fetch_text(p, sel["fulltext_chars"])
+        try:
+            r = review_paper(p, text, first, cfg)
+        except Exception as e:  # noqa: BLE001 - un papier illisible n'arrête pas la journée
+            log.warning("Relecture impossible pour %s : %s", p.id, e)
+            continue
+        ok = bool(r.get("retenir")) and float(r.get("score", 0)) >= sel["min_score"]
+        journal.append({"id": p.id, "titre": p.title, "tri": first.get("score"), **r, "retenu": ok})
+        log.info("%s %s (%s/10) : %s", "Retenu" if ok else "Écarté", p.id, r.get("score"), r.get("raison", ""))
+        if ok:
+            chosen.append((p, {"score": r.get("score"), "raison": r.get("apport", "")}, text))
+    chosen.sort(key=lambda x: float(x[1]["score"]), reverse=True)
+    return chosen[: sel["max_papers"]], journal

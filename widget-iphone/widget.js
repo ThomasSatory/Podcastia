@@ -1,8 +1,6 @@
 // Podcast IA : l'épisode du jour, à écouter d'un tap, et la suite de la saison 0.
 const FEED = "https://podcast.toam.tech/feed.xml";
-const SEASON = ["Du classifieur de photos au réseau de neurones", "Les embeddings : transformer le sens en coordonnées", "L'attention et les Transformers",
-  "Comment un LLM écrit : tokens et mot suivant", "Pré-entraînement, fine-tuning et RLHF", "Les modèles de raisonnement", "Les modèles de diffusion",
-  "Le multimodal : quand un modèle voit et entend", "Benchmarks et évaluation : ne pas se faire avoir", "Comment lire un papier de recherche IA"];
+const PROG = "https://podcast.toam.tech/programme.json";
 
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
@@ -45,9 +43,10 @@ const listen = (e, height, o = {}) => Link(e ? e.url : FEED, HStack({ spacing: 6
 // 1 point par minute d'écoute : la longueur de l'épisode, d'un coup d'œil
 const minutes = (e, w, cols = 30) => { const n = Math.max(30, Math.ceil((e ? e.min : 0) / 10) * 10), rows = Math.ceil(n / cols); return Dots({ data: Array.from({ length: n }, (_, i) => (e && i < e.min ? 1 : 0)), columns: cols, gap: 0.35, color: S.accent, empty: { color: "#FFFFFF", opacity: 0.2 }, width: w, height: w / cols * rows, label: e ? e.min + " minutes d'écoute" : "Aucun épisode" }); };
 // Un épisode des bases se reconnaît à son titre « Les bases N/10 · … »
-const has = (eps, n) => eps.some(e => e.base === n || e.title === SEASON[n - 1]);
-const season = (eps, w) => Dots({ data: SEASON.map((s, i) => (has(eps, i + 1) ? 1 : 0)), columns: 10, gap: 0.4, shape: "rounded", color: S.accent, empty: { color: "#FFFFFF", opacity: 0.2 }, width: w, height: w / 10, label: "Saison zéro" });
-const rest = eps => SEASON.map((s, i) => ({ s, n: i + 1 })).filter(x => !has(eps, x.n));
+const has = (eps, n) => eps.some(e => e.base === n);
+const titres = ctx => (ctx.state.prog || []).map(p => p.titre);
+const season = (eps, w, T) => { if (!T.length) return null; const cols = Math.max(1, Math.min(T.length, 13)), rows = Math.ceil(T.length / cols) || 1; return Dots({ data: T.map((s, i) => (has(eps, i + 1) ? 1 : 0)), columns: cols, gap: 0.4, shape: "rounded", color: S.accent, empty: { color: "#FFFFFF", opacity: 0.2 }, width: w, height: w / cols * rows, label: "Les bases" }); };
+const rest = (eps, T) => T.map((s, i) => ({ s, n: i + 1 })).filter(x => !has(eps, x.n));
 const row = (ctx, it, h) => it.e
   ? Link(it.e.url, HStack({ spacing: 10, height: h, ...LEFT }, Icon("play", { font: 17, style: "fill", color: S.accent, width: 20, label: "Écouter" }),
       t(it.e.title, 13, "semibold", { lineLimit: 2, ...LEFT }), second(it.e.min + " min", 13, { fixedSize: true })))
@@ -57,12 +56,14 @@ const titleOf = e => (e ? e.title : "Premier épisode en préparation");
 
 widget = {
   layout: 2,
-  initialState: { eps: [] },
+  initialState: { eps: [], prog: [] },
   refreshMinutes: 60,
   async load(ctx) {
     const r = await fetch(FEED);
     if (!r.ok) throw new Error("HTTP " + r.status + " for feed: " + (await r.text()).slice(0, 200));
     ctx.state.eps = parse(await r.text());
+    const q = await fetch(PROG);
+    if (q.ok) ctx.state.prog = (await q.json()).map(x => ({ n: x.n, titre: x.titre }));
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   leftOut: { small: ["refresh"] },
@@ -89,25 +90,17 @@ widget = {
       VStack({ align: "leading", spacing: 0, ...FULL }, t(titleOf(e), 13, "bold", { lineLimit: 4, ...LEFT, height: 74, frameAlign: "topLeading", padding: { trailing: 32 }, accentable: true }), Spacer({ minLength: 6 }),
         VStack({ margin: { bottom: -4 } }, bottom(W, 15))),
       VStack({ margin: { top: -4, trailing: -4 } }, refresh));
-    const items = rest(eps), xl = f === "extraLarge", wide = f === "extraWide", colW = wide ? (W - 32) / 2 : W;
+    const T = titres(ctx), items = rest(eps, T), done = T.length - items.length, wide = f === "extraWide", colW = wide ? (W - 32) / 2 : W;
     const hero = VStack({ align: "leading", spacing: 0, ...LEFT },
       t(titleOf(e), 15, "bold", { lineLimit: 4, ...LEFT, height: 84, frameAlign: "topLeading", padding: { trailing: wide ? 0 : 32 }, accentable: true }), VStack({ padding: { top: 10 } }, bottom(colW, 15)));
-    const done = SEASON.filter((s, i) => has(eps, i + 1)).length;
-    const plan = VStack({ align: "leading", spacing: 8, ...LEFT }, second("Saison 0 · " + done + " sur " + SEASON.length + " publiés", 15), season(eps, colW));
-    const H = ctx.height - 40, avail = wide ? H - 32 : H - 134 - 8 - 24 - (xl ? 76 : 0), n = Math.max(1, Math.floor(avail / 48)), rowH = Math.floor(avail / n);
-    const rows = items.map(it => row(ctx, it, rowH));
-    if (f === "large") return ZStack({ ...root, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, hero,
-      VStack({ padding: { top: 20 } }, plan),
-      items.length ? VStack({ align: "leading", spacing: 6, padding: { top: 16 }, ...LEFT }, second("Prochain de la saison", 13), t(items[0].s, 15, "semibold", { lineLimit: 2, ...LEFT })) : null,
-      Spacer({ minLength: 0 })),
-      VStack({ margin: { top: -4, trailing: -4 } }, refresh));
-    if (wide) return HStack({ ...root, spacing: 32, align: "top" },
-      VStack({ align: "leading", spacing: 0, width: colW, maxHeight: "infinity" }, hero, Spacer({ minLength: 16 }), plan),
-      ZStack({ align: "topTrailing", width: colW, maxHeight: "infinity" },
-        List({ id: "eps", spacing: 0 }, Header({ height: 32, align: "center", padding: { trailing: 32 } }, t("Saison 0", 17, "semibold", { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })), rows),
-        VStack({ height: 32, margin: { trailing: -4 } }, refresh)));
+    // Les bases : progression et prochain épisode (le programme complet est sur le site)
+    const plan = T.length ? VStack({ align: "leading", spacing: 8, ...LEFT }, second("Les bases · " + done + " sur " + T.length + " publiés", 15), season(eps, colW, T),
+      items.length ? VStack({ align: "leading", spacing: 4, padding: { top: 8 }, ...LEFT }, second("Prochain épisode des bases", 13), t(items[0].s, 15, "semibold", { lineLimit: 2, ...LEFT })) : null) : null;
+    const corner = VStack({ margin: { top: -4, trailing: -4 } }, refresh);
+    if (wide) return ZStack({ ...root, align: "topTrailing" }, HStack({ spacing: 32, align: "top", ...FULL },
+      VStack({ align: "leading", spacing: 0, width: colW, maxHeight: "infinity" }, hero, Spacer({ minLength: 0 })),
+      VStack({ align: "leading", spacing: 0, width: colW, maxHeight: "infinity", padding: { top: 40 } }, plan, Spacer({ minLength: 0 }))), corner);
     return ZStack({ ...root, align: "topTrailing" }, VStack({ align: "leading", spacing: 0, ...FULL }, hero,
-      xl ? VStack({ padding: { top: 20 } }, plan) : null, VStack({ padding: { top: 8 }, maxHeight: "infinity" }, List({ id: "eps", spacing: 0 }, rows))),
-      VStack({ margin: { top: -4, trailing: -4 } }, refresh));
+      plan ? VStack({ padding: { top: f === "extraLarge" ? 32 : 20 } }, plan) : null, Spacer({ minLength: 0 })), corner);
   },
 };

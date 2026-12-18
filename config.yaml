@@ -23,6 +23,8 @@ selection:
   min_score: 7           # note minimale (sur 10) pour être retenu : un jour sans papier assez bon, pas d'épisode
   lookback_days: 3       # fenêtre de recherche (les papiers déjà traités sont ignorés)
   max_candidates: 40     # papiers les plus votés envoyés à Claude pour notation
+  shortlist_size: 6      # papiers relus en entier par l'agent éditorial
+  shortlist_min_score: 6 # note minimale au premier tri pour être relu
   fulltext_chars: 40000  # texte du papier transmis au scénariste (tronqué)
 
 # Les voix du podcast : autant de personnages que tu veux (2 à 4 conseillé).
@@ -33,14 +35,17 @@ speakers:
     role: "animatrice et pédagogue : explique les idées avec des analogies concrètes"
     voice: "fr-FR-DeniseNeural"
     piper_model: "fr_FR-siwis-medium"
+    gradium_voice: "0fvH6XAKvA748v2v"   # Tiphaine (française)
   - name: "Hugo"
     role: "développeur curieux qui connaît le RAG et MCP en pratique mais pas les fondamentaux ; pose les questions que l'auditeur se pose"
     voice: "fr-FR-HenriNeural"
     piper_model: "fr_FR-gilles-low"
+    gradium_voice: "F7Iib4MAyHIRed0x"   # Armand (français)
   - name: "Léa"
     role: "chercheuse un peu sceptique : nuance les résultats, pointe les limites et les benchmarks douteux"
     voice: "fr-FR-VivienneMultilingualNeural"
     piper_model: "fr_FR-upmc-medium"
+    gradium_voice: "7Qu2QSs0IjinH2yU"   # Elsie (anglaise, parle français) ; à remplacer par une voix française créée dans le Studio
 
 episode:
   daily_minutes: 15      # durée visée d'un épisode quotidien
@@ -50,7 +55,13 @@ episode:
   pause_ms: 350          # silence entre deux répliques
 
 tts:
-  engine: "edge"         # "edge" (gratuit, en ligne) ou "piper" (gratuit, local)
+  # "gradium" : Gradium Full-Duplex, conversation générée d'un seul tenant (clé GRADIUM_API_KEY dans .env)
+  # "edge" (gratuit, en ligne) ou "piper" (gratuit, local) : une réplique à la fois
+  engine: "gradium"
+  gradium:
+    max_words_per_session: 300     # une session dure 3 min au plus sur l'offre gratuite
+    padding_bonus: -0.75           # rythme : négatif = plus vif
+    pause_between_blocks_ms: 250
   rate: "+5%"            # vitesse de lecture edge-tts
   bitrate: "96k"
 

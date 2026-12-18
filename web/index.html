@@ -93,6 +93,34 @@
   li.playing .row .n { color: var(--signal); }
   .daily .row .n { font: 500 13px/1.2 var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
   .empty { padding: 22px 6px; color: var(--ink-3); border-bottom: 1px solid var(--rule); }
+  li.part { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--signal-ink);
+    padding: 26px 6px 10px; border-bottom: 1px solid var(--rule); }
+  ol.eps li.part:first-child { padding-top: 16px; }
+
+  .ideas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+  form.idea { display: grid; gap: 12px; padding: 22px; background: #fffdf8b3; border: 1px solid var(--rule); border-radius: 14px; }
+  form.idea label { display: grid; gap: 6px; font: 500 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  form.idea input, form.idea textarea { font: 16px/1.4 var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 10px 12px; text-transform: none; letter-spacing: 0; }
+  form.idea textarea { min-height: 84px; resize: vertical; }
+  form.idea input:focus, form.idea textarea:focus { outline: 2px solid var(--signal); outline-offset: 1px; border-color: transparent; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .send { justify-self: start; height: 42px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; }
+  .send:hover { background: var(--signal-ink); }
+  .send[disabled] { opacity: .5; cursor: default; }
+  .msg { font: 13px var(--mono); color: var(--ink-2); min-height: 1.4em; }
+  ul.wish { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  ul.wish li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: center; padding: 14px 6px; border-bottom: 1px solid var(--rule); }
+  .vote { display: grid; justify-items: center; gap: 2px; width: 48px; padding: 6px 0; border: 1px solid var(--rule); border-radius: 10px; font: 500 15px/1 var(--mono); }
+  .vote:hover { border-color: var(--ink); }
+  .vote.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .vote svg { width: 12px; height: 12px; }
+  .wish .t { font-weight: 600; }
+  .wish .d { display: block; color: var(--ink-3); font-size: 14px; margin-top: 2px; }
+  .tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; margin-left: 8px; vertical-align: 2px;
+    border: 1px solid var(--rule); color: var(--ink-3); }
+  .tag.retenue { border-color: var(--signal); color: var(--signal-ink); }
+  .tag.publiée { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
   footer.notes { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 10px 28px; font: 13px/1.5 var(--mono); color: var(--ink-3); }
   footer.notes kbd { font: inherit; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--ink-2); background: #fffdf8; }
@@ -143,6 +171,7 @@
     .tools { grid-column: 1 / -1; justify-content: space-between; }
     .time { display: none; }
     .vol input { width: 120px; }
+    .ideas { grid-template-columns: 1fr; gap: 24px; }
   }
 </style>
 </head>
@@ -164,7 +193,7 @@
   <section id="bases" class="rise" style="animation-delay:.3s">
     <div class="sh">
       <span class="no">01</span>
-      <div><h2>Les bases</h2><p>Dix épisodes, dans l’ordre, pour tout comprendre sans prérequis.</p></div>
+      <div><h2>Les bases</h2><p>De l’histoire de l’IA à la lecture d’un papier : à écouter dans l’ordre, sans prérequis.</p></div>
       <span class="progress" id="basesProgress"></span>
     </div>
     <ol class="eps" id="basesList"></ol>
@@ -177,6 +206,25 @@
       <span class="progress" id="dailyCount"></span>
     </div>
     <ol class="eps" id="dailyList"></ol>
+  </section>
+
+  <section id="idees" class="rise" style="animation-delay:.5s">
+    <div class="sh">
+      <span class="no">03</span>
+      <div><h2>La boîte à idées</h2><p>Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.</p></div>
+      <span class="progress" id="ideasCount"></span>
+    </div>
+    <div class="ideas">
+      <form class="idea" id="ideaForm" novalidate>
+        <label>Le sujet<input name="sujet" maxlength="120" required placeholder="Ex. : comment marchent les agents de code"></label>
+        <label>Ce qui t’intéresse dedans (facultatif)<textarea name="details" maxlength="500" placeholder="Une question précise, un angle, un exemple…"></textarea></label>
+        <label>Ton prénom (facultatif)<input name="prenom" maxlength="40" autocomplete="given-name"></label>
+        <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+        <button class="send" type="submit">Proposer</button>
+        <div class="msg" id="ideaMsg" role="status"></div>
+      </form>
+      <ul class="wish" id="ideaList"><li class="empty">Chargement…</li></ul>
+    </div>
   </section>
 
   <footer class="notes">
@@ -208,10 +256,7 @@
 <audio id="audio" preload="metadata"></audio>
 
 <script>
-// Programme de la saison 0 (les épisodes pas encore publiés apparaissent « à venir »).
-const SEASON = ["Du classifieur de photos au réseau de neurones", "Les embeddings : transformer le sens en coordonnées", "L'attention et les Transformers",
-  "Comment un LLM écrit : tokens et mot suivant", "Pré-entraînement, fine-tuning et RLHF", "Les modèles de raisonnement", "Les modèles de diffusion",
-  "Le multimodal : quand un modèle voit et entend", "Benchmarks et évaluation : ne pas se faire avoir", "Comment lire un papier de recherche IA"];
+let PROGRAMME = []; // [{n, partie, titre, fichier}] publié avec le flux (programme.json)
 
 const $ = id => document.getElementById(id);
 const audio = $("audio");
@@ -252,7 +297,7 @@ function state(e) {
 }
 
 function rowHTML(e, n, cls) {
-  if (!e) return `<button class="row" disabled><span class="n">${n}</span><span class="t">${esc(SEASON[n - 1] || "")}<span class="d">à venir</span></span><span class="s">—</span></button>`;
+  if (!e) return `<button class="row" disabled><span class="n">${n}</span><span class="t">${esc((PROGRAMME.find(p => p.n === n) || {}).titre || "")}<span class="d">à venir</span></span><span class="s">—</span></button>`;
   const st = state(e);
   const bar = st.pct && st.pct < 100 ? `<span class="bar"><b style="width:${st.pct}%"></b></span>` : "";
   return `<button class="row ${done(e) ? "done" : ""}" data-guid="${esc(e.guid)}"><span class="n">${cls === "daily" ? esc(shortDay(e.date)) : n}</span>`
@@ -262,8 +307,14 @@ function rowHTML(e, n, cls) {
 
 function render() {
   const byNo = new Map(bases.map(e => [e.ep, e]));
-  const total = Math.max(SEASON.length, ...bases.map(e => e.ep));
-  $("basesList").innerHTML = Array.from({ length: total }, (_, i) => `<li>${rowHTML(byNo.get(i + 1), i + 1, "base")}</li>`).join("");
+  const prog = PROGRAMME.length ? PROGRAMME : bases.map(e => ({ n: e.ep, partie: "", titre: e.title }));
+  const total = Math.max(prog.length, ...bases.map(e => e.ep));
+  let partie = null;
+  $("basesList").innerHTML = prog.map(p => {
+    const head = p.partie && p.partie !== partie ? `<li class="part">${esc(p.partie)}</li>` : "";
+    partie = p.partie;
+    return head + `<li>${rowHTML(byNo.get(p.n), p.n, "base")}</li>`;
+  }).join("");
   const heard = bases.filter(done).length;
   $("basesProgress").textContent = `${heard}/${total} écoutés · ${bases.length} publiés`;
   $("dailyList").innerHTML = daily.length ? daily.map(e => `<li>${rowHTML(e, 0, "daily")}</li>`).join("")
@@ -352,12 +403,51 @@ document.addEventListener("keydown", e => {
   else if (e.code === "KeyM") $("mute").click();
 });
 
-fetch("feed.xml", { cache: "no-cache" }).then(r => r.text()).then(xml => {
+Promise.all([
+  fetch("feed.xml", { cache: "no-cache" }).then(r => r.text()),
+  fetch("programme.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []),
+]).then(([xml, prog]) => {
+  PROGRAMME = prog;
   const all = parse(xml);
   bases = all.filter(e => e.base).sort((a, b) => a.ep - b.ep);
   daily = all.filter(e => !e.base).sort((a, b) => b.date - a.date);
   render();
 }).catch(() => { $("basesList").innerHTML = '<li class="empty">Impossible de charger le flux. Réessaie dans un instant.</li>'; });
+
+// —— Boîte à idées (API /api/idees) ——
+const UP = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2l5 7H1z"/></svg>';
+const voted = new Set(JSON.parse(localStorage.getItem("votes") || "[]"));
+async function loadIdeas() {
+  try {
+    const list = await (await fetch("api/idees", { cache: "no-store" })).json();
+    $("ideaList").innerHTML = list.length ? list.map(i => `<li><button class="vote ${voted.has(i.id) ? "on" : ""}" data-id="${i.id}" aria-label="Voter pour ${esc(i.sujet)}">${UP}${i.votes}</button>`
+      + `<div><span class="t">${esc(i.sujet)}</span>${i.statut !== "proposée" ? `<span class="tag ${esc(i.statut)}">${esc(i.statut)}</span>` : ""}`
+      + `${i.details || i.prenom ? `<span class="d">${esc(i.details || "")}${i.details && i.prenom ? " · " : ""}${i.prenom ? "proposé par " + esc(i.prenom) : ""}</span>` : ""}</div></li>`).join("")
+      : '<li class="empty">Aucune idée pour l’instant : à toi de jouer.</li>';
+    $("ideasCount").textContent = list.length ? `${list.length} idée${list.length > 1 ? "s" : ""}` : "";
+    document.querySelectorAll(".vote").forEach(b => b.onclick = async () => {
+      const id = +b.dataset.id; if (voted.has(id)) return;
+      const r = await fetch(`api/idees/${id}/vote`, { method: "POST" });
+      if (r.ok) { voted.add(id); localStorage.setItem("votes", JSON.stringify([...voted])); loadIdeas(); }
+    });
+  } catch { $("ideaList").innerHTML = '<li class="empty">La boîte à idées est momentanément indisponible.</li>'; }
+}
+$("ideaForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, data = Object.fromEntries(new FormData(f));
+  if ((data.sujet || "").trim().length < 3) { $("ideaMsg").textContent = "Écris au moins quelques mots pour le sujet."; return; }
+  f.querySelector(".send").disabled = true;
+  try {
+    const r = await fetch("api/idees", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    const out = await r.json();
+    if (!r.ok) throw new Error(out.erreur || "Envoi impossible");
+    if (out.id) { voted.add(out.id); localStorage.setItem("votes", JSON.stringify([...voted])); }
+    f.reset(); $("ideaMsg").textContent = "Merci ! Ton idée est dans la liste.";
+    loadIdeas();
+  } catch (err) { $("ideaMsg").textContent = err.message; }
+  f.querySelector(".send").disabled = false;
+};
+loadIdeas();
 </script>
 </body>
 </html>

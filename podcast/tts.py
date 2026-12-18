@@ -59,6 +59,9 @@ async def _render_segments(lines: list[dict], cfg: dict[str, Any], workdir: Path
 
 
 def synthesize(script: dict, cfg: dict[str, Any], out_mp3: Path) -> None:
+    if cfg["tts"]["engine"] == "gradium":
+        from . import tts_gradium
+        return tts_gradium.synthesize(script, cfg, out_mp3)
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)

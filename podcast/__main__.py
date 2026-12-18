@@ -17,7 +17,7 @@ from . import config as C
 from .feed import add_episode, build_feed
 from .fetch import fetch_candidates, fetch_fulltext
 from .script import to_markdown, write_course, write_daily
-from .select import select_papers
+from .select import decide
 from .tts import duration_seconds, synthesize
 
 log = logging.getLogger("podcast")
@@ -54,16 +54,20 @@ def cmd_daily(args, cfg) -> int:
     sel = cfg["selection"]
     candidates = fetch_candidates(today, sel["lookback_days"], C.covered_ids(), sel["max_candidates"])
     log.info("%d papiers candidats", len(candidates))
-    chosen = select_papers(candidates, cfg)
+    chosen, journal = decide(candidates, cfg, fetch_fulltext)
+    C.write_json(C.STATE_DIR / "decisions" / f"{today.isoformat()}.json", journal)
+    if not args.script_only:
+        # Un papier relu et écarté ne sera pas relu les jours suivants.
+        C.mark_covered([j["id"] for j in journal if not j.get("retenu")])
     if not chosen:
-        log.info("Rien d'assez pertinent aujourd'hui : pas d'épisode.")
+        log.info("Rien d'assez utile et solide aujourd'hui : pas d'épisode.")
         return 0
-    papers = [(p, fetch_fulltext(p, sel["fulltext_chars"]), s) for p, s in chosen]
+    papers = [(p, text, s) for p, s, text in chosen]
     script = write_daily(papers, C.known_concepts(), cfg)
     _publish(script, f"{today.isoformat()}-quotidien", cfg, args.script_only)
     # L'état n'est mis à jour qu'après réussite, pour pouvoir relancer en cas d'erreur.
     if not args.script_only:
-        C.mark_covered([p.id for p, _ in chosen])
+        C.mark_covered([p.id for p, *_ in chosen])
         C.add_concepts(script["new_concepts"])
     return 0
 
@@ -75,17 +79,45 @@ def cmd_course(args, cfg) -> int:
         log.error("Épisode introuvable. Utilise --episode N ou --all.")
         return 1
     for ep in eps:
-        log.info("Saison 0, épisode %d : %s", ep["number"], ep["title"])
-        script = write_course(ep, C.known_concepts(), cfg)
         n = ep["number"]
+        slug = f"s00e{n:02d}"
+        log.info("Les bases, épisode %d : %s", n, ep["title"])
+        if args.audio_only:
+            fichier = C.SCRIPTS_DIR / f"{slug}.json"
+            if not fichier.exists():
+                log.error("Pas de script pour l'épisode %d : lance d'abord --script-only", n)
+                return 1
+            script = C.read_json(fichier, {})
+        else:
+            # Notions déjà vues = celles des épisodes précédents du programme : les scripts
+            # peuvent s'écrire à l'avance, dans l'ordre d'écoute.
+            known = [t for e in curriculum if e["number"] < n for t in e["topics"]]
+            script = write_course(ep, known, cfg)
         # Les bases forment un catalogue à écouter dans l'ordre : datées avant les épisodes
         # quotidiens (l'épisode du jour reste le plus récent) et numérotées.
         base = cfg["episode"].get("course_date", "2026-12-01")
-        extra = {"date": f"{base}T06:{n:02d}:00", "episode": n,
+        extra = {"date": f"{base}T{6 + n // 60:02d}:{n % 60:02d}:00", "episode": n,
                  "title": f"Les bases {n}/{len(curriculum)} · {script.get('title') or ep['title']}"}
-        _publish(script, f"s00e{n:02d}", cfg, args.script_only, extra)
+        _publish(script, slug, cfg, args.script_only, extra)
         if not args.script_only:
-            C.add_concepts(ep["topics"] + script["new_concepts"])
+            C.add_concepts(ep["topics"] + script.get("new_concepts", []))
+    return 0
+
+
+def cmd_idees(args, cfg) -> int:
+    """Boîte à idées : liste les propositions, ou change le statut de l'une d'elles."""
+    fichier = C.STATE_DIR / "idees.json"
+    idees = C.read_json(fichier, [])
+    if args.id is not None:
+        idee = next((i for i in idees if i["id"] == args.id), None)
+        if not idee:
+            log.error("Idée %s introuvable", args.id)
+            return 1
+        idee["statut"] = args.statut
+        C.write_json(fichier, idees)
+    for i in sorted(idees, key=lambda i: -i.get("votes", 0)):
+        print(f"#{i['id']:<3} {i.get('votes', 0):>3} votes  [{i.get('statut')}]  {i['sujet']}"
+              + (f"  — {i['details']}" if i.get("details") else "") + (f"  ({i['prenom']})" if i.get("prenom") else ""))
     return 0
 
 
@@ -101,13 +133,19 @@ def main() -> int:
     c.add_argument("--episode", type=int)
     c.add_argument("--all", action="store_true")
     c.add_argument("--script-only", action="store_true")
+    c.add_argument("--audio-only", action="store_true", help="synthétise l'audio à partir des scripts déjà écrits")
     sub.add_parser("feed", help="régénère le flux RSS")
+    i = sub.add_parser("idees", help="boîte à idées : liste, ou change un statut")
+    i.add_argument("id", type=int, nargs="?")
+    i.add_argument("statut", nargs="?", choices=["proposée", "retenue", "publiée", "écartée"], default="retenue")
     args = ap.parse_args()
     cfg = C.load_config()
     if args.cmd == "daily":
         return cmd_daily(args, cfg)
     if args.cmd == "course":
         return cmd_course(args, cfg)
+    if args.cmd == "idees":
+        return cmd_idees(args, cfg)
     build_feed(cfg)
     return 0
 

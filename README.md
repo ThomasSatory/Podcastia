@@ -3,12 +3,12 @@
 Chaque matin du lundi au vendredi, cette pipeline :
 
 1. récupère les papiers de recherche IA les plus votés sur **Hugging Face Daily Papers** (3 derniers jours, sans les papiers déjà traités) ;
-2. demande à **Claude** de les noter selon ton profil (`config.yaml` → `profile`) et garde les 1 à 3 plus pertinents ; un jour sans papier pertinent, aucun épisode n'est produit ;
+2. confie le choix à un **agent éditorial** en deux étapes : présélection sur les résumés, puis lecture complète et décision (utilité, portée, solidité pour le public décrit dans `config.yaml` → `profile`, note minimale 7/10). Un jour sans papier assez solide, aucun épisode n'est produit ; chaque décision est notée dans `state/decisions/` ;
 3. télécharge leur texte intégral sur arXiv ;
 4. fait écrire par Claude un **dialogue à plusieurs voix** en français, qui explique d'abord les notions de base que tu n'as pas encore vues (`state/concepts.json`) ;
-5. génère l'audio avec **edge-tts** (gratuit) et le publie dans un **flux RSS** pour ton appli de podcast.
+5. génère l'audio avec **Gradium Full-Duplex** (la conversation à trois voix est générée d'un seul tenant) et le publie dans un **flux RSS**.
 
-Il y a aussi une **saison 0** de 10 épisodes sur les fondamentaux (`curriculum.yaml`), à générer une fois.
+Il y a aussi **Les bases** : 25 épisodes en 5 parties sur les fondamentaux (`curriculum.yaml`), à générer une fois, puis à compléter avec les idées des auditeurs.
 
 Les épisodes n'ont pas de durée imposée : Claude prend le temps qu'il faut, même au-delà de trente minutes.
 
@@ -43,6 +43,10 @@ which claude         # mets ce chemin dans config.yaml → llm.command
 
 # Saison 0 complète, audio compris (≈ 10 appels Claude, ça prend un moment)
 .venv/bin/python -m podcast course --all
+
+# Écrire tous les scripts d'abord, puis l'audio
+.venv/bin/python -m podcast course --all --script-only
+.venv/bin/python -m podcast course --all --audio-only
 
 # Épisode du jour
 .venv/bin/python -m podcast daily
@@ -98,7 +102,29 @@ Puis, au choix :
 
 Le flux est public : toute personne qui a le lien peut écouter. Pour le garder privé, mets-le derrière un chemin difficile à deviner ou une authentification basique.
 
+## Boîte à idées
+
+Sur le site, les auditeurs proposent des sujets et votent (`podcast/idees_server.py`, servi sur `/api` par un petit conteneur) :
+
+```bash
+docker run -d --name podcastia-idees --restart unless-stopped --network dokploy-network --user $(id -u):$(id -g) \
+  -v $HOME/podcastia/podcast/idees_server.py:/app/idees_server.py:ro -v $HOME/podcastia/state:/data \
+  -e IDEES_FICHIER=/data/idees.json \
+  -l traefik.enable=true -l 'traefik.http.routers.podcastia-idees.rule=Host(`podcast.toam.tech`) && PathPrefix(`/api`)' \
+  -l traefik.http.routers.podcastia-idees.priority=100 -l traefik.http.routers.podcastia-idees.entrypoints=websecure \
+  -l traefik.http.routers.podcastia-idees.tls.certresolver=letsencrypt \
+  -l traefik.http.services.podcastia-idees.loadbalancer.server.port=8080 \
+  python:3.13-alpine python -u /app/idees_server.py
+
+.venv/bin/python -m podcast idees            # liste, triée par votes
+.venv/bin/python -m podcast idees 4 retenue  # statut : proposée, retenue, publiée, écartée
+```
+
+Une idée retenue s'ajoute à `curriculum.yaml`, puis `python -m podcast course --episode N`.
+
 ## Voix
+
+- `tts.engine: gradium` (par défaut) : Gradium Full-Duplex. Clé `GRADIUM_API_KEY` dans `.env` (jamais commitée). Le script est découpé en blocs d'environ 1 min 30 (une session dure 3 min au plus sur l'offre gratuite). Voix dans `speakers[].gradium_voice`. Attention : sur l'offre gratuite, l'audio est réservé à un usage interne et non commercial ; Full-Duplex est gratuit jusqu'au 31/12/2026, ensuite il est facturé par caractère et par voix.
 
 - `tts.engine: edge` : voix neuronales Microsoft, gratuites, sans clé. Ce n'est pas une API officielle : si elle casse un jour, bascule sur Piper.
 - `tts.engine: piper` : 100 % local sur CPU, un peu plus robotique. `pip install piper-tts`, puis `python -m piper.download_voices fr_FR-siwis-medium` (et les autres modèles cités dans `config.yaml`).
