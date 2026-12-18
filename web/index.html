@@ -153,6 +153,7 @@
   .chip:hover, .chip[aria-expanded="true"] { color: var(--ink); background: var(--bg-3); }
   .chip svg { width: 18px; height: 18px; }
   .chip.lang { letter-spacing: .05em; border: 1px solid var(--line); height: 30px; }
+  .chip.lang:disabled { opacity: .55; cursor: default; background: none; color: var(--ink-2); }
   .track { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .tools { display: flex; align-items: center; gap: 6px; }
   .vol { display: flex; align-items: center; gap: 4px; }
@@ -723,6 +724,13 @@ const I18N = {
 const T = (k, ...a) => { const v = I18N[P.lang][k] ?? I18N.fr[k]; return typeof v === "function" ? v(...a) : v; };
 const colon = () => P.lang === "fr" ? " : " : ": ";
 const otherLang = () => P.lang === "fr" ? "en" : "fr";
+// La pastille du lecteur montre la langue de l'audio en cours (un épisode peut n'exister qu'en français).
+function paintLangChip() {
+  const c = $("langChip"), e = P.current, l = e ? P.curLang : P.lang;
+  const solo = !!e && P.LANGS.filter(x => e.langs[x]).length < 2;
+  c.textContent = l.toUpperCase(); c.disabled = solo;
+  c.setAttribute("aria-label", T("langTo", l === "fr" ? "en" : "fr"));
+}
 
 function applyStatic() {
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T(el.dataset.i18n));
@@ -738,8 +746,7 @@ function applyStatic() {
   $("speed").setAttribute("aria-label", `${T("speed")}${colon()}${P.speedLabel()}`);
   $("speedMenu").setAttribute("aria-label", T("speed"));
   $("now").setAttribute("aria-label", T("openCurrent"));
-  $("langChip").textContent = P.lang.toUpperCase();
-  $("langChip").setAttribute("aria-label", T("langTo", otherLang()));
+  paintLangChip();
   $("shCloseL").textContent = T("close");
   $("shTabs").setAttribute("aria-label", T("tabsLabel"));
   $("speed").textContent = P.speedLabel();
@@ -849,7 +856,7 @@ function item(e, meta) {
   const st = P.state(e), cur = P.current === e, on = playing(e);
   const cls = ["item", st.done && "done", cur && "playing", sheetEp === e && "open"].filter(Boolean).join(" ");
   const label = st.done ? T("heard") : st.pct ? T("listened", P.fmt(st.pos)) : P.mins(e);
-  return `<li class="cell"><button class="${cls}" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="${esc(`${T("open")}${colon()}${e.title}, ${meta}, ${label}${e.lang !== P.lang ? ", " + T("onlyIn", e.lang) : ""}`)}">${sleeve(coverFor(e), e)}`
+  return `<li class="cell"><button class="${cls}" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="${esc(`${T("open")}${colon()}${e.title}, ${meta}${meta.includes(label) ? "" : ", " + label}${e.lang !== P.lang ? ", " + T("onlyIn", e.lang) : ""}`)}">${sleeve(coverFor(e), e)}`
     + `<span class="t" lang="${e.lang}">${esc(e.title)}</span>`
     + `<span class="m">${st.done ? `<span class="done-mark" aria-hidden="true">${CHECK}</span>${esc(T("heard"))}` : esc(meta + (st.pct ? " · " + T("listened", P.fmt(st.pos)) : ""))}${langBadge(e)}</span>`
     + (st.pct && !st.done ? `<span class="gauge"><b style="width:${st.pct}%"></b></span>` : "")
@@ -1092,7 +1099,7 @@ P.on("track", e => {
   $("pcv").innerHTML = coverFor(e);
   $("nk").textContent = kickOf(e);
   $("nt").textContent = e.title; $("nt").lang = e.lang;
-  render(); paintSheetPlay();
+  paintLangChip(); render(); paintSheetPlay();
   txIdx = -1; highlight(true);
 });
 let lastRender = 0;
@@ -1111,7 +1118,7 @@ P.on("lang", () => {
   loadIdeas();
 });
 document.querySelectorAll(".langsw [data-lang]").forEach(b => b.onclick = () => P.setLang(b.dataset.lang));
-$("langChip").onclick = () => P.setLang(otherLang());
+$("langChip").onclick = () => P.setLang(P.current ? (P.curLang === "fr" ? "en" : "fr") : otherLang());
 $("pp").onclick = () => P.toggle();
 $("back").onclick = () => P.jump(-15);
 $("fwd").onclick = () => P.jump(30);
