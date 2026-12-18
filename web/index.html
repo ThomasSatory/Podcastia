@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23201d">
 <title>Papiers IA de la semaine</title>
 <meta name="description" content="Un podcast sur la recherche en IA, en français et en anglais : les papiers qui comptent, expliqués simplement. Et les bases pour qui débute, avec transcript et fiche de révision.">
 <link rel="alternate" type="application/rss+xml" title="Papiers IA de la semaine (FR)" href="feed.xml">
@@ -18,54 +19,60 @@
     --hot: #f2b33d;
     --display: "Unbounded", "Arial Black", sans-serif;
     --text: "Figtree", "Helvetica Neue", Arial, sans-serif;
+    /* courbes : entrées et réactions (out), tiroirs façon iOS (drawer) */
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+    --ease-drawer: cubic-bezier(.32, .72, 0, 1);
     --ph: 0px; /* hauteur du lecteur, tenue à jour par le script */
+    --tx: 17px; /* taille du texte de lecture (transcript, fiche), réglable */
+    --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; padding-bottom: 120px; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; padding-bottom: calc(var(--ph) + 32px); }
   a { color: inherit; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  /* les contrôles réagissent tout de suite au doigt, et leur libellé ne se sélectionne pas à l'appui long */
+  button, a, input, [role=tab] { touch-action: manipulation; }
+  button { -webkit-user-select: none; user-select: none; }
   :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; border-radius: 6px; }
-  main { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 0 max(32px, var(--sar)) 0 max(32px, var(--sal)); }
 
   /* —— en-tête —— */
-  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 12px; font: 600 15px/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(22px + var(--sat)) 0 22px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; font: 600 15px/1.1 var(--display); letter-spacing: -.01em; text-decoration: none; min-width: 0; }
   .brand svg { width: 30px; height: 30px; flex: none; }
-  .top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; color: var(--ink-2); }
-  .top nav a { text-decoration: none; }
-  .top nav a:hover { color: var(--ink); }
-  .rss { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
-  .rss:hover { border-color: var(--ink-2); }
+  .top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; color: var(--ink-2); flex: none; }
+  .top nav a { text-decoration: none; transition: color .15s ease; }
+  .rss { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; transition: border-color .15s ease; }
   /* sélecteur de langue : deux pastilles, la langue choisie pleine */
   .langsw { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; }
-  .langsw button { height: 28px; min-width: 40px; padding: 0 10px; border-radius: 999px; font: 700 13px/1 var(--text); letter-spacing: .04em; color: var(--ink-2); }
-  .langsw button:hover { color: var(--ink); }
+  .langsw button { height: 30px; min-width: 42px; padding: 0 10px; border-radius: 999px; font: 700 13px/1 var(--text); letter-spacing: .04em; color: var(--ink-2); transition: background-color .2s var(--ease-out), color .2s var(--ease-out); }
   .langsw button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
   /* —— pochette + disque —— */
-  .sleeve { position: relative; display: block; aspect-ratio: 1; }
+  .sleeve { position: relative; display: block; aspect-ratio: 1; transition: transform .16s var(--ease-out); }
   .sleeve .disc { position: absolute; top: 3%; left: 3%; width: 94%; height: 94%; border-radius: 50%;
     background: radial-gradient(circle, var(--lab, #f2b33d) 0 15%, #111 15.5% 17%, #191715 17.5% 100%);
-    box-shadow: 0 6px 18px -8px #000; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+    box-shadow: 0 6px 18px -8px #000; transition: transform .45s var(--ease-out); }
   .sleeve .disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
     background: repeating-radial-gradient(circle, transparent 0 3px, #ffffff0a 3px 4px); }
-  .sleeve .cv { position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; box-shadow: 0 14px 30px -16px #000c; }
+  .sleeve .cv { position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; box-shadow: 0 14px 30px -16px #000c, 0 0 0 1px #ffffff0d; }
   .cv svg { display: block; width: 100%; height: 100%; }
-  .cell:hover .disc, .item.playing .disc, .item.open .disc { transform: translateX(26%) rotate(40deg); }
+  .item.playing .disc, .item.open .disc { transform: translateX(26%) rotate(40deg); }
   .item.playing .disc { animation: spin 3.2s linear infinite; }
   @keyframes spin { from { transform: translateX(26%) rotate(0); } to { transform: translateX(26%) rotate(360deg); } }
+  .item:active .sleeve { transform: scale(.97); }
 
   /* —— sections —— */
-  section { padding: 56px 0 8px; border-top: 1px solid var(--line); }
+  section { padding: 56px 0 8px; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
   header.top + section { border-top: 0; padding-top: 44px; }
   .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
-  h1, h2 { font: 800 clamp(30px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; margin: 0; }
-  .sh p { margin: 10px 0 0; color: var(--ink-2); max-width: 56ch; }
+  h1, h2 { font: 800 clamp(28px, 3.4vw, 44px)/1.05 var(--display); letter-spacing: -.03em; margin: 0; text-wrap: balance; }
+  .sh p { margin: 10px 0 0; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
   .fold { display: inline-flex; align-items: center; gap: 14px; font: inherit; letter-spacing: inherit; text-align: left; }
-  .fold svg { width: .62em; height: .62em; flex: none; color: var(--ink-3); transition: transform .2s; }
-  .fold:hover svg { color: var(--hot); }
+  .fold svg { width: .62em; height: .62em; flex: none; color: var(--ink-3); transition: transform .25s var(--ease-out), color .15s ease; }
   .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
   #bases:has(#basesList[hidden]) { padding-bottom: 48px; }
   .count { color: var(--ink-3); font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -74,13 +81,13 @@
   .meter i { display: block; width: 140px; height: 4px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
   .meter i b { display: block; height: 100%; background: var(--hot); }
 
-  h3.part { display: flex; align-items: baseline; gap: 14px; font: 600 17px/1.2 var(--display); letter-spacing: -.01em; margin: 44px 0 20px; }
+  h3.part { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; font: 600 17px/1.2 var(--display); letter-spacing: -.01em; margin: 44px 0 20px; }
   h3.part em { font: 500 14px var(--text); color: var(--ink-3); font-style: normal; }
   .crate { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 36px 40px; }
   .cell { position: relative; }
   .item { display: block; width: 100%; text-align: left; }
   .item .sleeve { width: 82%; }
-  .item .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; font-size: 15.5px; line-height: 1.3; margin-top: 14px; }
+  .item .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; font-size: 15.5px; line-height: 1.3; margin-top: 14px; text-wrap: pretty; }
   .item .m { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--ink-3); font-size: 13.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .item .gauge { display: block; height: 3px; width: 82%; margin-top: 10px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
   .item .gauge b { display: block; height: 100%; background: var(--hot); }
@@ -88,21 +95,19 @@
   .done-mark svg { width: 10px; height: 10px; }
   .item.done .t { color: var(--ink-2); }
   .item.playing .t, .item.open .t { color: var(--hot); }
-  .item:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .item.soon { cursor: default; }
-  .item.soon:hover .t { text-decoration: none; }
+  .item.soon:active .sleeve { transform: none; }
   .item.soon .t { color: var(--ink-3); font-weight: 500; }
   .item.soon .disc { display: none; }
   .item.soon .cv { box-shadow: none; }
   .empty { color: var(--ink-3); padding: 20px 0; }
   /* lecture rapide, posée sur la pochette (l'élément entier ouvre le détail) */
-  .qplay { position: absolute; top: 0; left: calc(82% - 50px); margin-top: calc(62% - 50px); width: 42px; height: 42px; border-radius: 50%;
+  .qplay { position: absolute; top: 0; left: calc(82% - 50px); margin-top: calc(62% - 50px); width: 44px; height: 44px; border-radius: 50%;
     display: grid; place-items: center; background: var(--ink); color: var(--bg); box-shadow: 0 6px 16px -6px #000;
-    opacity: 0; transform: scale(.85); transition: opacity .18s, transform .18s, background .18s; }
+    opacity: 0; transform: scale(.9); transition: opacity .18s var(--ease-out), transform .18s var(--ease-out), background-color .15s ease; }
   .qplay svg { width: 16px; height: 16px; }
-  .qplay:hover { background: var(--hot); }
-  .cell:hover .qplay, .qplay:focus-visible, .qplay.on { opacity: 1; transform: none; }
-  @media (hover: none) { .qplay { opacity: 1; transform: none; } }
+  .qplay:focus-visible, .qplay.on { opacity: 1; transform: none; }
+  .qplay:active { transform: scale(.92); }
   /* badge « pas dans ta langue » */
   .lb { display: inline-block; font: 700 11px/1 var(--text); letter-spacing: .05em; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-2); }
 
@@ -111,23 +116,24 @@
   form.idea { display: grid; gap: 16px; padding: 26px; background: var(--bg-2); border-radius: 14px; }
   form.idea label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
   form.idea label .opt { font-weight: 400; color: var(--ink-3); }
-  form.idea input, form.idea textarea { font: 16px/1.4 var(--text); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; }
+  form.idea input, form.idea textarea { font: 16px/1.4 var(--text); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
   form.idea textarea { min-height: 92px; resize: vertical; }
   form.idea input:focus, form.idea textarea:focus { outline: 2px solid var(--hot); outline-offset: 0; border-color: transparent; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .send { justify-self: start; height: 46px; padding: 0 24px; border-radius: 999px; background: var(--hot); color: #23201d; font-weight: 700; }
-  .send:hover { background: #f7c766; }
+  .send { justify-self: start; height: 46px; padding: 0 24px; border-radius: 999px; background: var(--hot); color: #23201d; font-weight: 700; transition: transform .12s var(--ease-out), background-color .15s ease; }
+  .send:active { transform: scale(.97); }
   .send[disabled] { opacity: .5; cursor: default; }
   .msg { font-size: 14px; color: var(--ink-2); min-height: 1.4em; margin: 0; }
   ul.wish { list-style: none; margin: 0; padding: 0; }
-  ul.wish li { display: grid; grid-template-columns: 58px 1fr; gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  ul.wish li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
   ul.wish li:first-child { padding-top: 0; }
-  .vote { display: grid; justify-items: center; gap: 1px; width: 52px; padding: 7px 0; border: 1px solid var(--line); border-radius: 10px; font: 600 15px/1.1 var(--text); font-variant-numeric: tabular-nums; }
-  .vote:hover { border-color: var(--ink-2); }
+  ul.wish li.empty { display: block; border: 0; }
+  .vote { display: grid; justify-items: center; gap: 1px; width: 52px; padding: 8px 0; border: 1px solid var(--line); border-radius: 10px; font: 600 15px/1.1 var(--text); font-variant-numeric: tabular-nums; transition: transform .12s var(--ease-out), border-color .15s ease, background-color .2s var(--ease-out); }
+  .vote:active { transform: scale(.95); }
   .vote.on { background: var(--ink); color: var(--bg); border-color: var(--ink); cursor: default; }
   .vote svg { width: 12px; height: 12px; }
-  .wish .t { font-weight: 600; }
-  .wish .d { display: block; color: var(--ink-3); font-size: 14px; margin-top: 2px; }
+  .wish .t { font-weight: 600; overflow-wrap: anywhere; }
+  .wish .d { display: block; color: var(--ink-3); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
   .tag { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-left: 8px; vertical-align: 1px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
   .tag.retenue { border-color: var(--hot); color: var(--hot); }
   .tag.publiée { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -135,145 +141,243 @@
   footer.notes { margin-top: 64px; padding: 22px 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14px; color: var(--ink-3); }
   kbd { font: 600 12px/1 var(--text); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 6px; color: var(--ink-2); }
 
+  /* —— boutons communs —— */
+  .chip { height: 36px; min-width: 40px; padding: 0 10px; border-radius: 999px; font: 600 13px/1 var(--text); color: var(--ink-2); display: inline-grid; place-items: center; grid-auto-flow: column; gap: 6px; font-variant-numeric: tabular-nums;
+    transition: transform .12s var(--ease-out), background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .chip:active { transform: scale(.95); }
+  .chip[aria-expanded="true"] { color: var(--ink); background: var(--bg-3); }
+  .chip svg { width: 18px; height: 18px; }
+  .chip.line { border: 1px solid var(--line); }
+  .pp { width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; flex: none; transition: transform .12s var(--ease-out), background-color .15s ease; }
+  .pp:active { transform: scale(.94); }
+  .pp svg { width: 18px; height: 18px; }
+
   /* —— lecteur —— */
-  .player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #191715; border-top: 1px solid var(--line);
-    transform: translateY(110%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: #191715; border-top: 1px solid var(--line);
+    transform: translateY(110%); transition: transform .5s var(--ease-drawer); }
   .player.on { transform: none; }
-  .pin { max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto minmax(0, 1.4fr) auto; gap: 20px; align-items: center; }
+  .pin { max-width: 1240px; margin: 0 auto; padding: 14px max(32px, var(--sar)) max(14px, var(--sab)) max(32px, var(--sal));
+    display: grid; grid-template-columns: 60px minmax(0, 1fr) auto minmax(0, 1.4fr) auto; gap: 20px; align-items: center; }
   .player .cv { width: 60px; height: 60px; border-radius: 3px; overflow: hidden; display: block; }
   .now { min-width: 0; text-align: left; }
-  .now small { display: block; color: var(--ink-3); font-size: 13px; }
-  .now b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  button.now:hover b { color: var(--hot); }
+  .now small { display: block; color: var(--ink-3); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s ease; }
   .ctl { display: flex; align-items: center; gap: 8px; }
-  .pp { width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; }
-  .pp:hover { background: var(--hot); }
-  .pp svg { width: 18px; height: 18px; }
-  .chip { height: 34px; min-width: 40px; padding: 0 10px; border-radius: 999px; font: 600 13px/1 var(--text); color: var(--ink-2); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
-  .chip:hover, .chip[aria-expanded="true"] { color: var(--ink); background: var(--bg-3); }
-  .chip svg { width: 18px; height: 18px; }
   .chip.lang { letter-spacing: .05em; border: 1px solid var(--line); height: 30px; }
-  .chip.lang:disabled { opacity: .55; cursor: default; background: none; color: var(--ink-2); }
+  .chip.lang:disabled { opacity: .55; cursor: default; background: none; color: var(--ink-2); transform: none; }
   .track { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .tools { display: flex; align-items: center; gap: 6px; }
   .vol { display: flex; align-items: center; gap: 4px; }
   .vol input { width: 90px; }
-  /* menu des vitesses */
+  /* menu des vitesses : s'ouvre depuis son bouton */
   .speedwrap { position: relative; }
-  .menu { position: absolute; bottom: calc(100% + 10px); right: 50%; transform: translateX(50%); z-index: 9; min-width: 112px; padding: 6px; margin: 0; list-style: none;
-    background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px -18px #000; }
+  .menu { position: absolute; bottom: calc(100% + 10px); right: 50%; z-index: 9; min-width: 112px; padding: 6px; margin: 0; list-style: none;
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px -18px #000;
+    transform-origin: 50% 100%; transform: translateX(50%); animation: pop .16s var(--ease-out); }
+  @keyframes pop { from { opacity: 0; transform: translateX(50%) translateY(4px) scale(.96); } }
   .menu[hidden] { display: none; }
-  .menu button { display: flex; width: 100%; justify-content: space-between; gap: 14px; align-items: center; padding: 8px 12px; border-radius: 8px; font: 600 14px/1 var(--text); font-variant-numeric: tabular-nums; color: var(--ink-2); }
-  .menu button:hover, .menu button:focus-visible { background: var(--bg-3); color: var(--ink); outline: none; }
+  .menu button { display: flex; width: 100%; justify-content: space-between; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 8px; font: 600 14px/1 var(--text); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .menu button:focus-visible { background: var(--bg-3); color: var(--ink); outline: none; }
   .menu button[aria-checked="true"] { color: var(--hot); }
   .menu button[aria-checked="true"]::after { content: "●"; font-size: 8px; }
 
-  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 20px; cursor: pointer; width: 100%; margin: 0; }
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 24px; cursor: pointer; width: 100%; margin: 0; touch-action: none; }
   input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--fill, var(--hot)) var(--p, 0%), var(--bg-3) var(--p, 0%)); }
   input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--bg-3); }
   input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--fill, var(--hot)); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); margin-top: -5px; border: 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); margin-top: -5px; border: 0; transition: transform .12s var(--ease-out); }
   input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 0; }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.3); }
   .vol input { --fill: var(--ink-2); }
 
-  /* —— panneau de détail : transcript, fiche, papiers —— */
-  .scrim { position: fixed; left: 0; right: 0; top: 0; bottom: var(--ph); z-index: 6; background: #0d0c0bb3; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
-  .scrim.on { opacity: 1; visibility: visible; }
-  .sheet { position: fixed; top: 0; right: 0; bottom: var(--ph); z-index: 7; width: min(760px, 100%); display: flex; flex-direction: column;
+  /* —— panneau de détail : transcript, fiche, papiers ——
+   * Un seul défilement (l'en-tête de l'épisode part avec, les onglets restent collés en haut).
+   * Plein écran (.focus) : le panneau prend toute la fenêtre, le texte est centré, le lecteur reste en bas. */
+  .scrim { position: fixed; left: 0; right: 0; top: 0; bottom: var(--ph); z-index: 6; background: #0d0c0bb3; opacity: 0; visibility: hidden;
+    transition: opacity .25s ease, visibility 0s .25s; }
+  .scrim.on { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+  .sheet { --gut: 28px; position: fixed; top: 0; right: 0; bottom: var(--ph); z-index: 7; width: min(780px, 100%); display: flex; flex-direction: column;
     background: var(--bg); border-left: 1px solid var(--line); box-shadow: -30px 0 60px -30px #000;
-    transform: translateX(104%); visibility: hidden; transition: transform .36s cubic-bezier(.2,.8,.2,1), visibility .36s, width .3s; }
-  .sheet.on { transform: none; visibility: visible; }
-  .sheet.wide { width: 100%; }
-  .sheet.wide .sh-desc { display: none; }
-  .sh-head { flex: none; padding: 22px 28px 0; border-bottom: 1px solid var(--line); }
-  .sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    transform: translateX(100%); visibility: hidden; transition: transform .3s var(--ease-out), visibility 0s .3s; }
+  .sheet.on { transform: none; visibility: visible; transition: transform .5s var(--ease-drawer), visibility 0s; }
+  .sheet.focus { --gut: max(28px, calc((100% - 820px) / 2)); width: 100%; border-left: 0; box-shadow: none; }
+  .sh-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--sat)) max(16px, var(--sar)) 10px max(var(--gut), var(--sal)); min-height: 60px; }
+  .sh-mini { flex: 1; min-width: 0; opacity: 0; transform: translateY(6px); transition: opacity .2s var(--ease-out), transform .2s var(--ease-out); pointer-events: none; }
+  .sheet.scrolled .sh-mini, .sheet.focus .sh-mini { opacity: 1; transform: none; }
+  .sh-mini small, .sh-mini b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sh-mini small { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .sh-mini b { font-weight: 600; font-size: 15px; }
+  .sh-acts { display: flex; align-items: center; gap: 6px; flex: none; }
+  .sh-acts .chip { height: 40px; min-width: 40px; border: 1px solid var(--line); padding: 0 12px; font-size: 14px; }
+  .sh-acts .chip.solo { padding: 0; }
+  .sh-acts .minipp { width: 40px; height: 40px; opacity: 0; visibility: hidden; transform: scale(.9); transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility 0s .2s, background-color .15s ease; }
+  .sh-acts .minipp svg { width: 15px; height: 15px; }
+  .sheet.scrolled .minipp, .sheet.focus .minipp { opacity: 1; visibility: visible; transform: none; transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility 0s, background-color .15s ease; }
+  .sheet:not(.on) .sh-mini, .sheet:not(.on) .minipp { transition: none; }
+  .textsz { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; }
+  .textsz button { height: 38px; width: 38px; display: grid; place-items: center; color: var(--ink-2); font: 700 13px/1 var(--text); border-radius: 999px; transition: transform .12s var(--ease-out), color .15s ease, background-color .15s ease; }
+  .textsz button:last-child { font-size: 17px; }
+  .textsz button:active { transform: scale(.92); }
+  .textsz button:disabled { opacity: .35; cursor: default; transform: none; }
+  .sh-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+  .sh-head { flex: none; padding: 0 var(--gut) 4px; }
+  .sheet.focus .sh-head { display: none; }
   .kick { font-size: 13.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .sh-acts { display: flex; gap: 6px; }
-  .sh-acts .chip { border: 1px solid var(--line); height: 36px; min-width: 36px; padding: 0 12px; gap: 6px; grid-auto-flow: column; }
-  .sh-acts .chip svg { width: 16px; height: 16px; }
-  .sheet h2 { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.12; margin: 10px 0 0; outline: none; }
-  .sh-desc { margin: 10px 0 0; color: var(--ink-2); font-size: 15px; max-width: 64ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .sh-play { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 18px; }
-  .bigplay { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .bigplay:hover { background: var(--hot); }
+  .sheet h2 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; margin: 8px 0 0; outline: none; }
+  .sh-desc { margin: 12px 0 0; color: var(--ink-2); font-size: 15.5px; max-width: 64ch; text-wrap: pretty; }
+  .sh-play { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 20px 0 14px; }
+  .bigplay { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-variant-numeric: tabular-nums; transition: transform .12s var(--ease-out), background-color .15s ease; }
+  .bigplay:active { transform: scale(.97); }
   .bigplay svg { width: 16px; height: 16px; }
   .sh-meta { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
-  [role=tablist] { display: flex; gap: 4px; margin: 0 -4px; overflow-x: auto; scrollbar-width: none; }
-  [role=tab] { position: relative; padding: 12px 12px 14px; font-weight: 600; font-size: 15px; color: var(--ink-3); white-space: nowrap; border-radius: 6px 6px 0 0; }
-  [role=tab]:hover { color: var(--ink); }
+  .sh-tabs { position: sticky; top: 0; z-index: 3; flex: none; background: var(--bg); border-bottom: 1px solid var(--line); padding: 0 var(--gut); }
+  [role=tablist] { display: flex; gap: 4px; margin: 0 -12px; overflow-x: auto; scrollbar-width: none; }
+  [role=tablist]::-webkit-scrollbar { display: none; }
+  [role=tab] { position: relative; padding: 14px 12px 15px; font-weight: 600; font-size: 15px; color: var(--ink-3); white-space: nowrap; border-radius: 6px 6px 0 0; transition: color .15s ease; }
   [role=tab][aria-selected="true"] { color: var(--ink); }
   [role=tab][aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--hot); }
   [role=tab] .n { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
-  .sh-body { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
-  [role=tabpanel] { flex: 1 0 auto; padding: 22px 28px 28px; }
+  [role=tabpanel] { flex: 1 0 auto; padding: 20px var(--gut) 40px; }
   [role=tabpanel][hidden] { display: none; }
   [role=tabpanel]:focus-visible { outline-offset: -4px; }
   .sh-body .empty { padding: 8px 0; }
-  /* transcript */
-  ol.tx { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .ln { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 14px; width: 100%; text-align: left; padding: 10px 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: 10px; line-height: 1.55; transition: background .2s; }
-  .ln .who { font-weight: 700; font-size: 13.5px; color: var(--c, var(--ink-2)); padding-top: 2px; overflow-wrap: anywhere; }
-  .ln .txt { color: var(--ink-2); font-size: 16px; }
-  .ln .ts { font-size: 12.5px; color: var(--ink-3); padding-top: 3px; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s; }
-  button.ln:hover { background: var(--bg-2); }
-  button.ln:hover .ts, button.ln:focus-visible .ts { opacity: 1; }
-  .ln.now { background: var(--bg-2); }
+
+  /* transcript : réplique cliquable, réplique en cours marquée à la couleur de la voix */
+  .tx-tools { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+  .search { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+  .search svg { position: absolute; left: 13px; width: 16px; height: 16px; color: var(--ink-3); pointer-events: none; }
+  .search input { width: 100%; height: 42px; padding: 0 14px 0 38px; font: 16px/1 var(--text); color: var(--ink); background: var(--bg-2); border: 1px solid transparent; border-radius: 999px; -webkit-appearance: none; appearance: none; }
+  .search input::placeholder { color: var(--ink-3); }
+  .search input:focus { outline: 2px solid var(--hot); outline-offset: 0; }
+  .search input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); cursor: pointer; }
+  .hits { font-size: 13.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tx-tools .chip { border: 1px solid var(--line); width: 42px; height: 42px; padding: 0; }
+  .tx-tools .chip:disabled { opacity: .4; cursor: default; transform: none; }
+  .tx-note { color: var(--ink-3); font-size: 13.5px; margin: 0 0 10px; }
+  ol.tx { container-type: inline-size; list-style: none; margin: 0 -12px; padding: 0; display: grid; gap: 2px; font-size: var(--tx); }
+  .ln { --c: var(--ink-2); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; width: 100%; text-align: left; padding: 12px; border-radius: 12px; line-height: 1.6;
+    -webkit-user-select: text; user-select: text; transition: background-color .2s ease, box-shadow .2s ease; }
+  .ln .who { font: 700 .78em/1.5 var(--text); color: var(--c); letter-spacing: .01em; overflow-wrap: anywhere; }
+  .ln .txt { grid-column: 1 / -1; color: var(--ink-2); text-wrap: pretty; transition: color .2s ease; }
+  .ln .ts { grid-column: 2; grid-row: 1; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  @container (min-width: 600px) {
+    .ln { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 16px; }
+    .ln .who { padding-top: .2em; }
+    .ln .txt { grid-column: 2; grid-row: 1; }
+    .ln .ts { grid-column: 3; padding-top: .15em; }
+  }
+  .ln.now { background: var(--bg-2); box-shadow: inset 3px 0 0 var(--c); }
   .ln.now .txt { color: var(--ink); }
-  .ln.now .ts { opacity: 1; color: var(--hot); }
-  .follow { position: sticky; bottom: 0; display: flex; justify-content: center; padding-top: 14px; pointer-events: none; }
+  .ln.now .ts { color: var(--hot); }
+  .ln mark { background: #f2b33d38; color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px #f2b33d38; }
+  .ln mark.cur { background: var(--hot); color: var(--bg); box-shadow: 0 0 0 2px var(--hot); }
+  .follow { position: sticky; bottom: 14px; display: flex; justify-content: center; padding-top: 14px; pointer-events: none; }
   .follow[hidden] { display: none; }
-  .follow button { pointer-events: auto; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -10px #000; }
-  .follow button:hover { background: var(--hot); }
-  .tx-note { color: var(--ink-3); font-size: 13.5px; margin: 0 0 14px; }
-  /* fiche (document autonome, isolé dans une iframe) */
-  #tp-revision { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 16px; }
-  #tp-revision iframe { flex: 1; width: 100%; min-height: 62vh; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  .follow button { pointer-events: auto; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -10px #000;
+    transition: transform .12s var(--ease-out), background-color .15s ease; animation: rise .25s var(--ease-out); }
+  .follow button:active { transform: scale(.96); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  /* fiche : document autonome dans un cadre isolé, à la hauteur de son contenu (un seul défilement) */
+  #tp-revision { padding-top: 16px; }
+  .fiche { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); }
+  .fiche iframe { display: block; width: 100%; height: 75vh; border: 0; }
+  .fiche-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
+  .fiche-foot a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink-2); }
+  .fiche-foot a svg { width: 12px; height: 12px; }
+
   /* papiers */
   ol.papers { list-style: none; margin: 0; padding: 0; counter-reset: p; }
-  ol.papers li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  ol.papers li { counter-increment: p; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
   ol.papers li:first-child { padding-top: 4px; }
   ol.papers li::before { content: counter(p, decimal-leading-zero); font: 600 14px/1.4 var(--display); color: var(--ink-3); }
-  ol.papers .pt { font-weight: 600; line-height: 1.35; }
+  ol.papers .pt { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
   ol.papers .pl { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
-  ol.papers a { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600; text-decoration: none; color: var(--ink-2); }
-  ol.papers a:hover { border-color: var(--hot); color: var(--ink); }
+  ol.papers a { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600; text-decoration: none; color: var(--ink-2); transition: border-color .15s ease, color .15s ease; }
   ol.papers a svg { width: 12px; height: 12px; }
   html.locked, html.locked body { overflow: hidden; }
 
+  /* —— survol : seulement avec une vraie souris (sinon l'état reste collé après un tap) —— */
+  @media (hover: hover) and (pointer: fine) {
+    .top nav a:hover { color: var(--ink); }
+    .rss:hover { border-color: var(--ink-2); }
+    .langsw button:hover { color: var(--ink); }
+    .langsw button[aria-pressed="true"]:hover { color: var(--bg); }
+    .fold:hover svg { color: var(--hot); }
+    .cell:hover .disc { transform: translateX(26%) rotate(40deg); }
+    .cell:hover .qplay { opacity: 1; transform: none; }
+    .item:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .item.soon:hover .t { text-decoration: none; }
+    .qplay:hover { background: var(--hot); }
+    .send:hover { background: #f7c766; }
+    .vote:hover { border-color: var(--ink-2); }
+    .chip:hover { color: var(--ink); background: var(--bg-3); }
+    .chip.lang:disabled:hover { background: none; color: var(--ink-2); }
+    .pp:hover, .bigplay:hover, .follow button:hover { background: var(--hot); }
+    button.now:hover b { color: var(--hot); }
+    .menu button:hover { background: var(--bg-3); color: var(--ink); }
+    [role=tab]:hover { color: var(--ink); }
+    .textsz button:not(:disabled):hover { color: var(--ink); background: var(--bg-3); }
+    button.ln:hover { background: var(--bg-2); }
+    ol.papers a:hover { border-color: var(--hot); color: var(--ink); }
+    .fiche-foot a:hover { color: var(--ink); }
+  }
+  /* au toucher, la lecture rapide est toujours visible ; le volume se règle avec les boutons du téléphone */
+  @media (hover: none) { .qplay { opacity: 1; transform: none; } }
+  @media (pointer: coarse) { .vol { display: none; } }
+
   @media (prefers-reduced-motion: reduce) {
-    .sleeve .disc, .player, .fold svg, .sheet, .scrim, .qplay { transition: none; }
+    .sleeve, .sleeve .disc, .player, .fold svg, .sheet, .sh-mini, .minipp, .qplay { transition: opacity .2s ease, visibility 0s; }
+    .sheet:not(.on) { transition: opacity .2s ease, visibility 0s .2s; opacity: 0; }
+    .sheet, .sheet.on { transform: none; }
     .cell:hover .disc { transform: none; }
     .item.playing .disc { transform: translateX(18%); animation: none; }
+    .menu, .follow button { animation: none; }
   }
 
   @media (max-width: 900px) {
-    main { padding: 0 20px; }
+    main { padding: 0 max(20px, var(--sar)) 0 max(20px, var(--sal)); }
+    header.top { padding: calc(16px + var(--sat)) 0 16px; }
     .top nav { gap: 12px; }
     .top nav .hide-s { display: none; }
-    .crate { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 22px; }
+    section { padding-top: 40px; }
+    header.top + section { padding-top: 32px; }
+    .crate { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
     .ideas { grid-template-columns: 1fr; gap: 32px; }
     form.idea { padding: 20px; }
-    .pin { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px 14px; padding: 12px 16px 14px; }
-    .player .cv { width: 52px; height: 52px; }
-    .track { grid-column: 1 / -1; grid-row: 2; }
-    .tools { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; }
-    .vol input { width: 96px; }
-    body { padding-bottom: 180px; }
-    .sheet { width: 100%; border-left: 0; }
-    .sh-desc { -webkit-line-clamp: 2; }
-    .sheet.wide .sh-play { display: none; }
-    .sh-head { padding: 16px 20px 0; }
-    [role=tabpanel] { padding: 18px 20px 24px; }
-    #tp-revision { padding: 10px; }
-    #tp-revision iframe { min-height: 0; border-radius: 10px; }
-    .ln { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
-    .ln .who { grid-column: 1; }
-    .ln .ts { grid-column: 2; grid-row: 1; }
-    .ln .txt { grid-column: 1 / -1; }
+    /* lecteur sur deux lignes : [pochette, titre, ⟲ ▶ ⟳] puis [barre, langue, vitesse] */
+    .pin { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px max(14px, var(--sar)) max(8px, var(--sab)) max(14px, var(--sal)); }
+    .player .cv { width: 44px; height: 44px; }
+    .now small { font-size: 12px; }
+    .now b { font-size: 15px; }
+    .ctl { gap: 0; }
+    .ctl .chip { min-width: 42px; height: 42px; padding: 0 4px; }
+    .pp { width: 46px; height: 46px; }
+    .track { grid-column: 1 / 3; grid-row: 2; gap: 10px; font-size: 12px; }
+    .tools { grid-column: 3; grid-row: 2; justify-content: flex-end; gap: 4px; }
+    .tools .chip { height: 32px; min-width: 44px; }
+    .tools .chip.lang { height: 28px; min-width: 38px; }
+    /* panneau : plein écran, monte du bas comme une feuille iOS */
+    .sheet { --gut: 20px; width: 100%; border-left: 0; box-shadow: none; transform: translateY(100%); }
+    .sheet.focus { --gut: 20px; }
+    .sh-bar { padding-left: max(20px, var(--sal)); padding-right: max(12px, var(--sar)); min-height: 58px; }
+    .sh-acts .chip .lbl { display: none; }
+    .sh-acts .chip { padding: 0; width: 40px; }
+    .textsz button { width: 36px; }
+    .sheet h2 { font-size: 25px; }
+    .sh-desc { font-size: 15px; }
+    [role=tabpanel] { padding-bottom: 32px; }
+    #tp-revision { padding-left: 0; padding-right: 0; padding-top: 0; }
+    .fiche { border-radius: 0; border-width: 0 0 1px; }
+    .fiche-foot { padding: 0 var(--gut); }
   }
   @media (max-width: 520px) {
     .brand { font-size: 13px; gap: 10px; }
+    .brand svg { width: 26px; height: 26px; }
     .rss { display: none; }
+    .crate { gap: 26px 16px; }
+    .item .t { font-size: 15px; }
+    .sh-mini small { display: none; }
   }
 </style>
 </head>
@@ -316,9 +420,9 @@
     </div>
     <div class="ideas">
       <form class="idea" id="ideaForm" novalidate>
-        <label><span><span data-i18n="fSubject">Le sujet</span></span><input name="sujet" maxlength="120" required data-i18n-ph="fSubjectPh" placeholder="Ex. : comment marchent les agents de code"></label>
+        <label><span><span data-i18n="fSubject">Le sujet</span></span><input name="sujet" maxlength="120" required enterkeyhint="next" data-i18n-ph="fSubjectPh" placeholder="Ex. : comment marchent les agents de code"></label>
         <label><span><span data-i18n="fDetails">Ce qui t’intéresse dedans</span> <span class="opt" data-i18n="fOptional">(facultatif)</span></span><textarea name="details" maxlength="500" data-i18n-ph="fDetailsPh" placeholder="Une question précise, un angle, un exemple…"></textarea></label>
-        <label><span><span data-i18n="fName">Ton prénom</span> <span class="opt" data-i18n="fOptional">(facultatif)</span></span><input name="prenom" maxlength="40" autocomplete="given-name"></label>
+        <label><span><span data-i18n="fName">Ton prénom</span> <span class="opt" data-i18n="fOptional">(facultatif)</span></span><input name="prenom" maxlength="40" autocomplete="given-name" enterkeyhint="send"></label>
         <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
         <button class="send" type="submit" data-i18n="fSend">Proposer</button>
         <p class="msg" id="ideaMsg" role="status"></p>
@@ -331,29 +435,33 @@
     <span><kbd data-i18n="kSpace">Espace</kbd> <span data-i18n="kPlay">lecture / pause</span></span>
     <span><kbd>←</kbd> <kbd>→</kbd> −15 s / +30 s</span>
     <span><kbd>↑</kbd> <kbd>↓</kbd> <span data-i18n="kVol">volume</span> · <kbd>M</kbd> <span data-i18n="kMute">muet</span></span>
+    <span><kbd>F</kbd> <span data-i18n="kFocus">plein écran du détail</span></span>
     <span><kbd data-i18n="kEsc">Échap</kbd> <span data-i18n="kClose">ferme le détail</span></span>
     <span data-i18n="kKept">Ta progression est gardée dans ce navigateur.</span>
   </footer>
 </main>
 
 <div class="scrim" id="scrim"></div>
-<aside class="sheet" id="sheet" role="dialog" aria-labelledby="shTitle" inert>
-  <div class="sh-head">
-    <div class="sh-bar">
-      <span class="kick" id="shKick"></span>
-      <div class="sh-acts">
-        <button class="chip sh-wide" id="shWide" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="shWideI"></svg><span id="shWideL"></span></button>
-        <button class="chip" id="shClose" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="shCloseL"></span></button>
-      </div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" inert>
+  <div class="sh-bar">
+    <div class="sh-mini" id="shMini" aria-hidden="true"><small id="shMiniK"></small><b id="shMiniT"></b></div>
+    <div class="sh-acts">
+      <button class="pp minipp" id="shMiniPlay" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="shMiniPlayI"></svg></button>
+      <div class="textsz" id="textSize" role="group"><button type="button" id="txDown">A</button><button type="button" id="txUp">A</button></div>
+      <button class="chip" id="shFocus" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="shFocusI"></svg><span class="lbl" id="shFocusL"></span></button>
+      <button class="chip solo" id="shClose" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <h2 id="shTitle" tabindex="-1"></h2>
-    <p class="sh-desc" id="shDesc"></p>
-    <div class="sh-play"><button class="bigplay" id="shPlay" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="shPlayI"></svg><span id="shPlayL"></span></button><span class="sh-meta" id="shMeta"></span></div>
-    <div role="tablist" id="shTabs"></div>
   </div>
   <div class="sh-body" id="shBody">
+    <header class="sh-head" id="shHead">
+      <span class="kick" id="shKick"></span>
+      <h2 id="shTitle" tabindex="-1"></h2>
+      <p class="sh-desc" id="shDesc"></p>
+      <div class="sh-play"><button class="bigplay" id="shPlay" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="shPlayI"></svg><span id="shPlayL"></span></button><span class="sh-meta" id="shMeta"></span></div>
+    </header>
+    <div class="sh-tabs"><div role="tablist" id="shTabs"></div></div>
     <div role="tabpanel" id="tp-papers" aria-labelledby="tab-papers" tabindex="0" hidden></div>
-    <div role="tabpanel" id="tp-transcript" aria-labelledby="tab-transcript" tabindex="0" hidden></div>
+    <div role="tabpanel" id="tp-transcript" aria-labelledby="tab-transcript" hidden></div>
     <div role="tabpanel" id="tp-revision" aria-labelledby="tab-revision" hidden></div>
   </div>
 </aside>
@@ -686,11 +794,14 @@ const I18N = {
     ideasEmpty: "Aucune idée pour l’instant : à toi de jouer.", ideasDown: "La boîte à idées est momentanément indisponible.",
     votedFor: "Tu as voté pour", voteFor: "Voter pour", votes: n => `${n} vote${n > 1 ? "s" : ""}`, proposedBy: p => `proposé par ${p}`, ideasN: n => `${n} idée${n > 1 ? "s" : ""}`,
     status: { "proposée": "proposée", "retenue": "retenue", "publiée": "publiée" },
-    close: "Fermer", wide: "Agrandir", narrow: "Réduire", tabsLabel: "Contenu de l’épisode",
+    close: "Fermer", focus: "Plein écran", unfocus: "Quitter le plein écran", tabsLabel: "Contenu de l’épisode",
+    textSize: "Taille du texte", textDown: "Texte plus petit", textUp: "Texte plus grand", kFocus: "plein écran du détail",
+    search: "Chercher dans le transcript", prevHit: "Résultat précédent", nextHit: "Résultat suivant", hits: (i, n) => `${i} sur ${n}`, noHits: "Aucun résultat",
+    openFiche: "Ouvrir la fiche seule", fichePrint: "pour l’imprimer ou la garder",
     tTranscript: "Transcript", tRevision: "Fiche de révision", tEssentials: "L’essentiel", tPapers: "Papiers",
     noTranscript: "Le transcript de cet épisode n’est pas encore disponible.", noRevision: "Pas de fiche de révision pour cet épisode.",
     noEssentials: "Pas encore de fiche « L’essentiel » pour cet épisode.", noPapers: "Les liens vers les papiers ne sont pas encore disponibles.",
-    txHint: "Clique sur une réplique pour l’écouter.", follow: "Revenir à la lecture", seekHere: "Écouter à partir de", revisionTitle: "Fiche de révision",
+    txHint: "Choisis une réplique pour l’écouter à partir de là.", follow: "Revenir à la lecture", seekHere: "Écouter à partir de", revisionTitle: "Fiche de révision",
     revisionNote: "Fiche de révision", essentialsNote: "L’essentiel de l’épisode, papier par papier.", pdf: "PDF", abs: "Page arXiv",
   },
   en: {
@@ -713,11 +824,14 @@ const I18N = {
     ideasEmpty: "No ideas yet: be the first.", ideasDown: "The idea box is temporarily unavailable.",
     votedFor: "You voted for", voteFor: "Vote for", votes: n => `${n} vote${n > 1 ? "s" : ""}`, proposedBy: p => `suggested by ${p}`, ideasN: n => `${n} idea${n > 1 ? "s" : ""}`,
     status: { "proposée": "suggested", "retenue": "picked", "publiée": "published" },
-    close: "Close", wide: "Expand", narrow: "Shrink", tabsLabel: "Episode content",
+    close: "Close", focus: "Full screen", unfocus: "Exit full screen", tabsLabel: "Episode content",
+    textSize: "Text size", textDown: "Smaller text", textUp: "Larger text", kFocus: "full-screen details",
+    search: "Search the transcript", prevHit: "Previous match", nextHit: "Next match", hits: (i, n) => `${i} of ${n}`, noHits: "No matches",
+    openFiche: "Open the sheet on its own", fichePrint: "to print or keep it",
     tTranscript: "Transcript", tRevision: "Study sheet", tEssentials: "Key points", tPapers: "Papers",
     noTranscript: "The transcript for this episode isn’t available yet.", noRevision: "No study sheet for this episode.",
     noEssentials: "No “Key points” sheet for this episode yet.", noPapers: "Links to the papers aren’t available yet.",
-    txHint: "Click a line to hear it.", follow: "Back to the current line", seekHere: "Play from", revisionTitle: "Study sheet",
+    txHint: "Pick a line to hear it from there.", follow: "Back to the current line", seekHere: "Play from", revisionTitle: "Study sheet",
     revisionNote: "Study sheet", essentialsNote: "The episode’s key points, paper by paper.", pdf: "PDF", abs: "arXiv page",
   },
 };
@@ -747,11 +861,14 @@ function applyStatic() {
   $("speedMenu").setAttribute("aria-label", T("speed"));
   $("now").setAttribute("aria-label", T("openCurrent"));
   paintLangChip();
-  $("shCloseL").textContent = T("close");
+  $("shClose").setAttribute("aria-label", T("close"));
   $("shTabs").setAttribute("aria-label", T("tabsLabel"));
+  $("textSize").setAttribute("aria-label", T("textSize"));
+  $("txDown").setAttribute("aria-label", T("textDown"));
+  $("txUp").setAttribute("aria-label", T("textUp"));
   $("speed").textContent = P.speedLabel();
   paintPlay(!P.audio.paused);
-  paintWide();
+  paintFocus();
   renderSpeedMenu();
   if (!P.current) document.title = T("brand");
 }
@@ -760,6 +877,9 @@ const ICON = { play: '<path d="M7 4.5v15l12.5-7.5z"/>', pause: '<path d="M6.5 4.
   vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
   wide: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>', narrow: '<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   ext: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-7 7"/></svg>' };
 const CHECK = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg>';
 const svgIcon = p => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`;
@@ -906,42 +1026,54 @@ setBases(!!localStorage.getItem("bases-ouvertes"));
 $("basesFold").onclick = () => setBases($("basesList").hidden);
 
 /* —— Panneau de détail ——
- * Onglets : Papiers (épisodes de la semaine), Transcript, Fiche (de révision, ou « L'essentiel » pour la semaine). */
-let sheetEp = null, sheetTab = null, opener = null, wide = false, txLines = [], txIdx = -1, follow = true;
+ * Onglets : Papiers (épisodes de la semaine), Transcript, Fiche (de révision, ou « L'essentiel » pour la semaine).
+ * Un seul défilement : l'en-tête part avec le texte, la barre du haut reprend alors le titre et un bouton lecture.
+ * Plein écran : le panneau couvre la fenêtre (et l'écran entier là où le navigateur le permet), le lecteur reste visible. */
+let sheetEp = null, sheetTab = null, opener = null, focusMode = false, fsOurs = false, pushed = false;
+let txLines = [], txIdx = -1, follow = true;
 const baseNext = P.next; P.next = () => sheetEp || baseNext(); // Espace sans rien en cours : l'épisode affiché
 const isNarrow = () => matchMedia("(max-width: 900px)").matches;
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tabsFor = e => e.week ? ["papers", "transcript", "revision"] : ["transcript", "revision"];
 const tabName = (k, e) => k === "papers" ? T("tPapers") : k === "transcript" ? T("tTranscript") : e.week ? T("tEssentials") : T("tRevision");
+const lockPage = () => document.documentElement.classList.toggle("locked", !!sheetEp && (isNarrow() || focusMode));
 
 function openSheet(e, from) {
   if (!e) return;
-  const fresh = sheetEp !== e;
-  sheetEp = e; opener = from || document.activeElement;
+  const fresh = sheetEp !== e, wasOpen = !!sheetEp;
+  sheetEp = e; opener = from || (wasOpen ? opener : document.activeElement);
   if (fresh) sheetTab = tabsFor(e)[0];
   const s = $("sheet");
   s.inert = false; s.classList.add("on"); $("scrim").classList.add("on");
-  document.documentElement.classList.toggle("locked", isNarrow());
+  lockPage();
   fillSheet(fresh);
-  history.replaceState(null, "", "#ep=" + encodeURIComponent(e.id));
+  // Une entrée d'historique : le geste ou le bouton « retour » du téléphone ferme le panneau.
+  const url = "#ep=" + encodeURIComponent(e.id);
+  if (location.hash !== url) { if (wasOpen || !from) history.replaceState(history.state, "", url); else { history.pushState({ sheet: 1 }, "", url); pushed = true; } }
   requestAnimationFrame(() => $("shTitle").focus({ preventScroll: true }));
   render();
 }
-function closeSheet() {
+function closeSheet(fromHistory) {
   if (!sheetEp) return;
+  if (focusMode) setFocus(false);
   sheetEp = null;
   const s = $("sheet");
-  s.classList.remove("on"); $("scrim").classList.remove("on"); s.inert = true;
-  document.documentElement.classList.remove("locked");
+  s.classList.remove("on", "scrolled"); $("scrim").classList.remove("on"); s.inert = true;
+  lockPage();
   $("tp-revision").innerHTML = ""; // coupe une éventuelle animation de la fiche
-  if (location.hash.startsWith("#ep=")) history.replaceState(null, "", location.pathname + location.search);
+  if (!fromHistory && location.hash.startsWith("#ep=")) {
+    if (pushed && history.state?.sheet) history.back(); else history.replaceState(null, "", location.pathname + location.search);
+  }
+  pushed = false;
   render();
   const back = opener && document.contains(opener) ? opener : document.querySelector(`[data-open="${CSS.escape(opener?.dataset?.open || "")}"]`);
   back?.focus?.({ preventScroll: false });
 }
 function fillSheet(fresh = true) {
   const e = sheetEp;
-  $("shKick").textContent = kickOf(e);
+  $("shKick").textContent = kickOf(e); $("shMiniK").textContent = kickOf(e);
   const t = $("shTitle"); t.textContent = e.title; t.lang = e.lang;
+  $("shMiniT").textContent = e.title; $("shMiniT").lang = e.lang;
   $("shDesc").textContent = e.description; $("shDesc").lang = e.lang; $("shDesc").hidden = !e.description;
   $("shMeta").innerHTML = esc(P.mins(e)) + (e.base ? "" : " · " + esc(P.shortDay(e.date))) + (e.lang !== P.lang ? ` · ${langBadge(e)} <span>${esc(T("onlyIn", e.lang))}</span>` : "");
   paintSheetPlay();
@@ -957,11 +1089,12 @@ function showTab(k, focus) {
   sheetTab = k;
   document.querySelectorAll("#shTabs [role=tab]").forEach(b => { const on = b.id === "tab-" + k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
   ["papers", "transcript", "revision"].forEach(x => { $("tp-" + x).hidden = x !== k; });
-  $("shBody").scrollTop = 0;
+  // On garde l'en-tête replié si on l'avait fait défiler : les onglets restent en haut.
+  const body = $("shBody"), head = $("shHead").offsetHeight;
+  if (body.scrollTop > head) body.scrollTop = head;
   if (k === "papers") fillPapers();
   else if (k === "transcript") fillTranscript();
   else fillRevision();
-  paintWide();
 }
 $("shTabs").addEventListener("click", ev => { const b = ev.target.closest("[role=tab]"); if (b) showTab(b.id.slice(4)); });
 $("shTabs").addEventListener("keydown", ev => {
@@ -971,6 +1104,9 @@ $("shTabs").addEventListener("keydown", ev => {
   else if (ev.key === "Home") j = 0; else if (ev.key === "End") j = tabs.length - 1;
   if (j !== null) { ev.preventDefault(); showTab(tabs[j].id.slice(4), true); }
 });
+// Titre sorti de l'écran : la barre du haut le reprend, avec un bouton lecture.
+new IntersectionObserver(([en]) => $("sheet").classList.toggle("scrolled", !!sheetEp && !en.isIntersecting && en.boundingClientRect.bottom <= (en.rootBounds?.top ?? 0) + 1),
+  { root: $("shBody"), threshold: 0 }).observe($("shPlay"));
 
 const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? u : null;
 function fillPapers() {
@@ -983,36 +1119,110 @@ function fillPapers() {
       + `</span></li>`; }).join("")}</ol>` : `<p class="empty">${esc(T("noPapers"))}</p>`;
 }
 
+/* —— taille du texte de lecture (transcript et fiche), gardée dans ce navigateur —— */
+const TX_SIZES = [15, 17, 19, 21];
+let txSize = TX_SIZES.includes(+localStorage.getItem("tx")) ? +localStorage.getItem("tx") : 17;
+const ficheFont = () => txSize - 1; // la fiche est composée en 16 px : même rapport que le transcript
+function setTx(n) {
+  txSize = n; localStorage.setItem("tx", n);
+  $("sheet").style.setProperty("--tx", n + "px");
+  $("txDown").disabled = n === TX_SIZES[0]; $("txUp").disabled = n === TX_SIZES.at(-1);
+  $("tp-revision").querySelector("iframe")?.contentWindow?.postMessage({ podcastiaFont: ficheFont() }, "*");
+}
+$("txDown").onclick = () => setTx(TX_SIZES[Math.max(0, TX_SIZES.indexOf(txSize) - 1)]);
+$("txUp").onclick = () => setTx(TX_SIZES[Math.min(TX_SIZES.length - 1, TX_SIZES.indexOf(txSize) + 1)]);
+setTx(txSize);
+
+/* —— transcript —— */
 const VOICE = { camille: "#f2b33d", hugo: "#8fbfe0", "léa": "#ee8f70", lea: "#ee8f70" };
 const VOICES_MORE = ["#9fd39b", "#d7a6e8", "#e8d48b"];
 const voiceColor = n => VOICE[String(n).toLowerCase()] || VOICES_MORE[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % VOICES_MORE.length];
 /** Le texte publié ne doit jamais montrer de balises de synthèse (pauses, réactions). */
 const clean = s => String(s || "").replace(/<break[^>]*>/gi, "").replace(/\[\[.*?\]\]/g, "").replace(/\s{2,}/g, " ").trim();
+let txTexts = [], hits = [], hitIdx = -1;
 
 async function fillTranscript() {
   const e = sheetEp, box = $("tp-transcript");
-  txLines = []; txIdx = -1; follow = true;
+  txLines = []; txIdx = -1; follow = true; txTexts = []; hits = []; hitIdx = -1;
   box.innerHTML = `<p class="empty">${esc(T("loading"))}</p>`;
   const tr = await P.transcript(e);
   if (sheetEp !== e || sheetTab !== "transcript") return;
   const lines = (tr?.lines || []).map(l => ({ ...l, text: clean(l.text) })).filter(l => l.text);
   if (!lines.length) { box.innerHTML = `<p class="empty">${esc(T("noTranscript"))}</p>`; return; }
+  txTexts = lines.map(l => l.text);
   const timed = lines.some(l => typeof l.start === "number");
-  box.innerHTML = (timed ? `<p class="tx-note">${esc(T("txHint"))}</p>` : "") + `<ol class="tx" lang="${e.lang}">` + lines.map((l, i) => {
-    const who = `<span class="who" style="--c:${voiceColor(l.speaker)}">${esc(l.speaker)}</span><span class="txt">${esc(l.text)}</span>`;
-    return timed && typeof l.start === "number"
-      ? `<li><button class="ln" data-i="${i}" data-t="${l.start}" aria-label="${esc(`${T("seekHere")} ${P.fmt(l.start)}${colon()}${l.speaker}`)}">${who}<span class="ts">${P.fmt(l.start)}</span></button></li>`
-      : `<li><div class="ln">${who}<span class="ts"></span></div></li>`;
-  }).join("") + `</ol><div class="follow" hidden><button type="button">${esc(T("follow"))}</button></div>`;
+  box.innerHTML = `<div class="tx-tools"><label class="search">${ICON.search}<input type="search" id="txFind" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="${esc(T("search"))}" aria-label="${esc(T("search"))}"></label>`
+    + `<span class="hits" id="txHits" aria-live="polite" hidden></span>`
+    + `<button class="chip" type="button" id="txPrev" aria-label="${esc(T("prevHit"))}" hidden>${ICON.up}</button><button class="chip" type="button" id="txNext" aria-label="${esc(T("nextHit"))}" hidden>${ICON.down}</button></div>`
+    + (timed ? `<p class="tx-note">${esc(T("txHint"))}</p>` : "")
+    + `<ol class="tx" lang="${e.lang}">` + lines.map((l, i) => {
+      const inner = `<span class="who">${esc(l.speaker)}</span><span class="txt">${esc(l.text)}</span>`;
+      const c = `style="--c:${voiceColor(l.speaker)}"`;
+      return timed && typeof l.start === "number"
+        ? `<li><button class="ln" ${c} data-i="${i}" data-t="${l.start}" aria-label="${esc(`${T("seekHere")} ${P.fmt(l.start)}${colon()}${l.speaker}`)}">${inner}<span class="ts">${P.fmt(l.start)}</span></button></li>`
+        : `<li><div class="ln" ${c} data-i="${i}">${inner}<span class="ts"></span></div></li>`;
+    }).join("") + `</ol><div class="follow" hidden><button type="button">${esc(T("follow"))}</button></div>`;
   if (timed) txLines = lines.map((l, i) => ({ t: typeof l.start === "number" ? l.start : null, i }));
   box.querySelector(".follow button").onclick = () => { follow = true; box.querySelector(".follow").hidden = true; txIdx = -1; highlight(true); };
+  const find = $("txFind");
+  let tm;
+  find.oninput = () => { clearTimeout(tm); tm = setTimeout(() => search(find.value, true), 120); };
+  find.onkeydown = ev => {
+    if (ev.key === "Enter") { ev.preventDefault(); stepHit(ev.shiftKey ? -1 : 1); }
+    else if (ev.key === "Escape" && find.value) { ev.preventDefault(); ev.stopPropagation(); find.value = ""; search("", false); }
+  };
+  $("txPrev").onclick = () => stepHit(-1);
+  $("txNext").onclick = () => stepHit(1);
   highlight(true);
 }
 $("tp-transcript").addEventListener("click", ev => {
   const b = ev.target.closest("button.ln"); if (!b || !sheetEp) return;
+  if (getSelection()?.toString()) return; // on sélectionnait du texte, pas une réplique à écouter
   follow = true; $("tp-transcript").querySelector(".follow").hidden = true;
   P.play(sheetEp, +b.dataset.t);
 });
+
+/* Recherche : sans tenir compte des accents ni de la casse ; Entrée passe au résultat suivant. */
+const fold = s => { let out = "", map = []; for (let i = 0; i < s.length; i++) { const f = s[i].normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); for (const ch of f) { out += ch; map.push(i); } } map.push(s.length); return [out, map]; };
+function search(q, jump) {
+  const box = $("tp-transcript"), needle = fold(q.trim())[0];
+  hits = []; hitIdx = -1;
+  box.querySelectorAll(".ln").forEach(ln => {
+    const i = +ln.dataset.i, txt = ln.querySelector(".txt"), raw = txTexts[i];
+    if (!needle) { txt.textContent = raw; return; }
+    const [h, map] = fold(raw);
+    let html = "", last = 0, k = 0, at = h.indexOf(needle);
+    while (at >= 0) {
+      const a = map[at], b = map[at + needle.length];
+      html += esc(raw.slice(last, a)) + `<mark data-h="${hits.length}">${esc(raw.slice(a, b))}</mark>`;
+      hits.push(i); last = b; k++; at = h.indexOf(needle, at + needle.length);
+    }
+    txt.innerHTML = k ? html + esc(raw.slice(last)) : esc(raw);
+  });
+  const n = hits.length, show = !!needle;
+  $("txHits").hidden = !show; $("txPrev").hidden = $("txNext").hidden = !show;
+  $("txPrev").disabled = $("txNext").disabled = n < 2;
+  $("txHits").textContent = n ? T("hits", 1, n) : T("noHits");
+  if (n && jump) { follow = false; showFollow(); stepHit(1); }
+}
+function stepHit(d) {
+  if (!hits.length) return;
+  hitIdx = (hitIdx + d + hits.length) % hits.length;
+  const box = $("tp-transcript");
+  box.querySelectorAll("mark.cur").forEach(m => m.classList.remove("cur"));
+  const m = box.querySelector(`mark[data-h="${hitIdx}"]`);
+  m?.classList.add("cur");
+  $("txHits").textContent = T("hits", hitIdx + 1, hits.length);
+  follow = false; showFollow();
+  if (m) scrollToEl(m, 0.4, false);
+}
+function showFollow() { const f = $("tp-transcript").querySelector(".follow"); if (f && txLines.length && P.current === sheetEp) f.hidden = false; }
+/** Fait défiler le panneau pour amener el à une fraction de la hauteur visible (sous les onglets collés). */
+function scrollToEl(el, frac, instant) {
+  const body = $("shBody"), tabs = document.querySelector(".sh-tabs").offsetHeight;
+  const top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+  body.scrollTo({ top: Math.max(0, top - tabs - (body.clientHeight - tabs) * frac), behavior: reduced() || instant ? "auto" : "smooth" });
+}
 /** Réplique en cours : surlignée, et suivie au défilement tant qu'on ne fait pas défiler soi-même. */
 function highlight(jump) {
   if (!sheetEp || sheetTab !== "transcript" || !txLines.length || P.current !== sheetEp || P.curLang !== sheetEp.lang) return;
@@ -1026,62 +1236,94 @@ function highlight(jump) {
   const el = idx >= 0 && box.querySelector(`.ln[data-i="${idx}"]`);
   if (!el) return;
   el.classList.add("now"); el.setAttribute("aria-current", "true");
-  if (follow) {
-    const body = $("shBody"), top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
-    body.scrollTo({ top: Math.max(0, top - body.clientHeight * 0.3), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || jump ? "auto" : "smooth" });
-  }
+  if (follow) scrollToEl(el, 0.25, jump);
 }
 // Défilement à la main : on arrête de suivre, avec un bouton pour revenir à la réplique en cours.
 ["wheel", "touchmove"].forEach(t => $("shBody").addEventListener(t, () => {
   if (sheetTab !== "transcript" || !txLines.length || P.current !== sheetEp) return;
-  follow = false; const f = $("tp-transcript").querySelector(".follow"); if (f) f.hidden = false;
+  follow = false; showFollow();
 }, { passive: true }));
 
+/* —— fiche ——
+ * Document autonome passé en srcdoc dans un cadre isolé (sandbox sans allow-same-origin). On y ajoute un petit script
+ * qui annonce la hauteur du contenu : le cadre prend cette hauteur et la page n'a qu'un seul défilement. */
+const ficheBoot = fs => `<style id="pz-fit">html{font-size:${fs}px!important}html,body{height:auto!important;min-height:0!important}</style>`
+  + `<script>(()=>{let last=0;const send=()=>{const b=document.body;if(!b)return;const cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom));`
+  + `if(Math.abs(h-last)>1){last=h;parent.postMessage({podcastiaH:h},"*")}};const go=()=>{send();new ResizeObserver(send).observe(document.body)};`
+  + `document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();addEventListener("load",send);`
+  + `addEventListener("message",e=>{const f=e.data&&e.data.podcastiaFont;if(e.source===parent&&f>0)document.getElementById("pz-fit").textContent="html{font-size:"+f+"px!important}html,body{height:auto!important;min-height:0!important}"})})()<\/script>`;
+const withBoot = html => { const b = ficheBoot(ficheFont()), i = html.search(/<\/head>/i); return i >= 0 ? html.slice(0, i) + b + html.slice(i) : b + html; };
 function fillRevision() {
   const e = sheetEp, box = $("tp-revision"), src = e.L.revision;
-  if (!src) { box.innerHTML = `<p class="empty" style="padding:6px 12px">${esc(T(e.week ? "noEssentials" : "noRevision"))}</p>`; return; }
+  if (!src) { box.innerHTML = `<p class="empty" style="padding:6px var(--gut)">${esc(T(e.week ? "noEssentials" : "noRevision"))}</p>`; return; }
   const f = document.createElement("iframe");
   f.setAttribute("sandbox", "allow-scripts"); // pas allow-same-origin : la fiche reste isolée de la page
   f.setAttribute("referrerpolicy", "no-referrer");
   f.title = `${tabName("revision", e)}${colon()}${e.title}`;
-  box.replaceChildren(f);
-  // La fiche est autonome (CSS, JS, SVG inline) : on la passe en srcdoc, sans requête depuis le cadre isolé
-  // (certains navigateurs et en-têtes de cadre bloquent le chargement d'une origine opaque). Repli : src.
+  const wrap = document.createElement("div"); wrap.className = "fiche"; wrap.append(f);
+  const foot = document.createElement("p"); foot.className = "fiche-foot";
+  foot.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener">${esc(T("openFiche"))} ${ICON.ext}</a><span>${esc(T("fichePrint"))}</span>`;
+  box.replaceChildren(wrap, foot);
+  // srcdoc plutôt qu'une requête depuis le cadre isolé (certains navigateurs bloquent une origine opaque). Repli : src.
   const lang = e.lang;
   (rcache.get(src) || rcache.set(src, fetch(src, { cache: "no-cache" }).then(r => r.ok ? r.text() : null).catch(() => null)).get(src)).then(html => {
     if (sheetEp !== e || sheetTab !== "revision" || e.lang !== lang || !f.isConnected) return;
-    if (html) f.srcdoc = html; else f.src = src;
+    if (html) f.srcdoc = withBoot(html); else f.src = src;
   });
 }
 const rcache = new Map();
-function paintWide() {
-  const show = !!sheetEp && sheetTab === "revision" && !!sheetEp.L.revision;
-  $("shWide").hidden = !show;
-  if (!show && wide) setWide(false);
-  $("shWideI").innerHTML = wide ? ICON.narrow : ICON.wide;
-  $("shWideL").textContent = wide ? T("narrow") : T("wide");
-  $("shWide").setAttribute("aria-pressed", wide);
+addEventListener("message", ev => {
+  const f = $("tp-revision").querySelector("iframe"), h = ev.data?.podcastiaH;
+  if (!f || ev.source !== f.contentWindow || typeof h !== "number" || h <= 0) return;
+  f.style.height = Math.min(Math.ceil(h), 60000) + "px";
+});
+
+/* —— plein écran —— */
+function paintFocus() {
+  $("shFocusI").innerHTML = focusMode ? ICON.narrow : ICON.wide;
+  $("shFocusL").textContent = focusMode ? T("unfocus") : T("focus");
+  $("shFocus").setAttribute("aria-label", focusMode ? T("unfocus") : T("focus"));
+  $("shFocus").setAttribute("aria-pressed", focusMode);
 }
-function setWide(on) { wide = on; $("sheet").classList.toggle("wide", on); paintWide(); }
-$("shWide").onclick = () => setWide(!wide);
-$("shClose").onclick = closeSheet;
-$("scrim").onclick = closeSheet;
+function setFocus(on) {
+  if (on === focusMode) return;
+  focusMode = on;
+  $("sheet").classList.toggle("focus", on);
+  paintFocus(); lockPage();
+  const de = document.documentElement;
+  if (on && !document.fullscreenElement && de.requestFullscreen && matchMedia("(pointer: fine)").matches)
+    de.requestFullscreen({ navigationUI: "hide" }).then(() => { fsOurs = true; }).catch(() => {});
+  else if (!on && fsOurs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (!on) fsOurs = false;
+  // Le texte suivi reste à sa place après le changement de largeur.
+  requestAnimationFrame(() => { if (sheetTab === "transcript" && follow) { txIdx = -1; highlight(true); } });
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && fsOurs) { fsOurs = false; setFocus(false); } });
+$("shFocus").onclick = () => setFocus(!focusMode);
+$("shClose").onclick = () => closeSheet();
+$("scrim").onclick = () => closeSheet();
 $("now").onclick = () => P.current && openSheet(P.current, $("now"));
 
 function paintSheetPlay() {
   if (!sheetEp) return;
   const e = sheetEp, on = playing(e), st = P.state(e);
   $("shPlayI").innerHTML = on ? ICON.pause : ICON.play;
+  $("shMiniPlayI").innerHTML = on ? ICON.pause : ICON.play;
+  $("shMiniPlay").setAttribute("aria-label", on ? T("pause") : T("play"));
   $("shPlayL").textContent = on ? T("pause") : P.current === e && P.audio.currentTime > 1 ? T("resume", P.fmt(P.audio.currentTime))
     : st.done ? T("again") : st.pct ? T("resume", P.fmt(st.pos)) : `${T("listen")} · ${P.mins(e)}`;
 }
-$("shPlay").onclick = () => { if (!sheetEp) return; if (P.current === sheetEp && P.curLang === sheetEp.lang) P.toggle(); else P.play(sheetEp); };
+$("shPlay").onclick = $("shMiniPlay").onclick = () => { if (!sheetEp) return; if (P.current === sheetEp && P.curLang === sheetEp.lang) P.toggle(); else P.play(sheetEp); };
 
-// Touches : Échap ferme le menu des vitesses, puis le panneau ; Tab reste dans le panneau sur mobile (plein écran).
+// Touches : Échap ferme le menu des vitesses, puis le plein écran, puis le panneau ; F bascule le plein écran.
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") {
     if (!$("speedMenu").hidden) { closeSpeed(true); ev.preventDefault(); }
+    else if (ev.target.id === "txFind" && ev.target.value) return; // la recherche se vide d'abord
+    else if (focusMode) { setFocus(false); ev.preventDefault(); }
     else if (sheetEp) { closeSheet(); ev.preventDefault(); }
+  } else if (ev.code === "KeyF" && sheetEp && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !/^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) {
+    ev.preventDefault(); setFocus(!focusMode);
   }
 }, true);
 
@@ -1154,9 +1396,10 @@ function openFromHash() {
   if (location.hash === "#bases") setBases(true);
   const m = location.hash.match(/^#ep=(.+)$/);
   if (m && P.loaded) { const e = P.byId(decodeURIComponent(m[1])); if (e && e !== sheetEp) { if (e.base) setBases(true); openSheet(e); } }
+  else if (!m && sheetEp) closeSheet(true); // « retour » du navigateur ou du téléphone
 }
-addEventListener("hashchange", openFromHash); openFromHash();
-addEventListener("resize", () => document.documentElement.classList.toggle("locked", !!sheetEp && isNarrow()));
+addEventListener("hashchange", openFromHash); addEventListener("popstate", openFromHash); openFromHash();
+addEventListener("resize", lockPage);
 
 // —— boîte à idées ——
 const UP = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2l5 7H1z"/></svg>';

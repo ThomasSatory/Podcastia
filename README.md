@@ -108,7 +108,7 @@ podcast.ton-domaine.fr {
 
 Puis, au choix :
 
-- **Navigateur** : `https://podcast.toam.tech/`, une page d'écoute (`web/index.html`, recopiée dans `public/` à chaque génération du flux) avec reprise, vitesse, raccourcis clavier et touches média.
+- **Navigateur** : `https://podcast.toam.tech/`, une page d'écoute (`web/index.html`, recopiée dans `public/` à chaque génération du flux) avec reprise, vitesse, raccourcis clavier et touches média ; pour chaque épisode, transcript (recherche, réplique suivie) et fiche de révision, en plein écran et à la taille de texte voulue, sur ordinateur comme sur téléphone.
 - **Appli de podcast** : ajoute `https://podcast.toam.tech/feed.xml` (ou `feed-en.xml` pour l'anglais) (Podcasts d'Apple via « Suivre un podcast par URL », Pocket Casts, AntennaPod, gPodder…). Le widget de l'app Podcasts d'Apple lance la lecture d'un tap.
 - **Widget Claude sur iPhone** : voir `widget-iphone/`.
 
