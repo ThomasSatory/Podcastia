@@ -23,7 +23,8 @@ from .tts import duration_seconds, synthesize
 log = logging.getLogger("podcast")
 
 
-def _publish(script: dict, slug: str, cfg: dict, script_only: bool) -> bool:
+def _publish(script: dict, slug: str, cfg: dict, script_only: bool, extra: dict | None = None) -> bool:
+    """extra : champs de l'entrée du flux à imposer (date, titre, numéro d'épisode)."""
     C.SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
     C.write_json(C.SCRIPTS_DIR / f"{slug}.json", script)
     (C.SCRIPTS_DIR / f"{slug}.md").write_text(to_markdown(script), encoding="utf-8")
@@ -39,6 +40,7 @@ def _publish(script: dict, slug: str, cfg: dict, script_only: bool) -> bool:
         "date": datetime.now().replace(microsecond=0).isoformat(),
         "bytes": mp3.stat().st_size,
         "duration": duration_seconds(mp3),
+        **(extra or {}),
     })
     build_feed(cfg)
     return True
@@ -75,7 +77,13 @@ def cmd_course(args, cfg) -> int:
     for ep in eps:
         log.info("Saison 0, épisode %d : %s", ep["number"], ep["title"])
         script = write_course(ep, C.known_concepts(), cfg)
-        _publish(script, f"s00e{ep['number']:02d}", cfg, args.script_only)
+        n = ep["number"]
+        # Les bases forment un catalogue à écouter dans l'ordre : datées avant les épisodes
+        # quotidiens (l'épisode du jour reste le plus récent) et numérotées.
+        base = cfg["episode"].get("course_date", "2026-12-01")
+        extra = {"date": f"{base}T06:{n:02d}:00", "episode": n,
+                 "title": f"Les bases {n}/{len(curriculum)} · {script.get('title') or ep['title']}"}
+        _publish(script, f"s00e{n:02d}", cfg, args.script_only, extra)
         if not args.script_only:
             C.add_concepts(ep["topics"] + script["new_concepts"])
     return 0

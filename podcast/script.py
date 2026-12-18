@@ -65,7 +65,7 @@ def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: di
         )
     prompt = f"""Écris le script de l'épisode quotidien d'un podcast qui explique la recherche en IA.
 
-Auditeur : {cfg['profile']}
+Auditeurs : {cfg['profile']}
 
 Notions déjà expliquées dans les épisodes précédents (ne les réexplique pas, un rappel d'une phrase suffit) :
 {_known(known)}
@@ -80,7 +80,7 @@ Déroulé :
    et ce que ça change concrètement pour quelqu'un qui intègre de l'IA dans un produit.
 3. Conclusion.
 
-Durée : aucune limite. Prends tout le temps nécessaire pour que chaque idée soit vraiment comprise, même si l'épisode dépasse trente minutes. Ne résume jamais et ne coupe jamais une explication pour tenir un format. Repère indicatif minimal : au moins {_words(cfg, 'daily_minutes')} mots, davantage dès que le sujet le demande.
+Durée : adapte la longueur à la complexité du sujet et à ce qu'il y a vraiment à dire. Un sujet simple peut tenir en 5 minutes (environ 750 mots), un sujet moyen en 10 à 15 minutes, un sujet dense en 30 minutes ou plus. Ne rallonge jamais pour remplir : pas de redites, pas de récapitulatif interminable. Ne coupe jamais non plus une explication nécessaire pour faire court. Repère : environ 150 mots par minute d'écoute.
 
 {STYLE_RULES}
 
@@ -99,9 +99,9 @@ Titre : {ep['title']}
 Notions à couvrir, dans un ordre logique : {', '.join(ep['topics'])}
 Fil rouge : {ep['hook']}
 
-Auditeur : {cfg['profile']}
-Il a déjà entraîné un classifieur d'images et utilise RAG et MCP en pratique, mais ne connaît pas
-le fonctionnement interne des modèles. Sers-toi de ce qu'il connaît comme point d'appui.
+Auditeurs : {cfg['profile']}
+C'est par cette saison que tout nouvel auditeur commence : ne suppose aucune connaissance en apprentissage
+automatique, mais sers-toi de ce qu'un développeur connaît déjà (code, API, bases de données, tests) comme point d'appui.
 
 Notions déjà expliquées dans les épisodes précédents (rappel d'une phrase maximum) :
 {_known(known)}
@@ -113,7 +113,7 @@ Objectif : qu'à la fin, l'auditeur puisse expliquer chaque notion avec ses prop
 Construis progressivement, vérifie la compréhension par des questions du personnage candide,
 et annonce en une phrase le sujet de l'épisode suivant s'il y en a un.
 
-Durée : aucune limite. Prends tout le temps nécessaire pour que chaque idée soit vraiment comprise, même si l'épisode dépasse trente minutes. Ne résume jamais et ne coupe jamais une explication pour tenir un format. Repère indicatif minimal : au moins {_words(cfg, 'course_minutes')} mots, davantage dès que le sujet le demande.
+Durée : adapte la longueur à la complexité du sujet et à ce qu'il y a vraiment à dire. Un sujet simple peut tenir en 5 minutes (environ 750 mots), un sujet moyen en 10 à 15 minutes, un sujet dense en 30 minutes ou plus. Ne rallonge jamais pour remplir : pas de redites, pas de récapitulatif interminable. Ne coupe jamais non plus une explication nécessaire pour faire court. Repère : environ 150 mots par minute d'écoute.
 
 {STYLE_RULES}
 

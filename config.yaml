@@ -10,16 +10,17 @@ podcast:
 
 # Ce qui rend un papier pertinent pour toi. Claude s'en sert pour noter les papiers.
 profile: >
-  Développeur Java (bac+5 ingénierie logicielle) qui se forme à l'AI engineering :
-  intégrer des assistants IA dans des produits (ex. déplacer un rendez-vous ou
-  ajouter un rappel en langage naturel), agents, tool use, MCP, RAG, évaluation,
-  fiabilité et coût des LLM en production. Intérêt modéré pour la génération
-  d'images/vidéo. Peu d'intérêt pour la théorie mathématique pure, la robotique
-  ou les benchmarks de niche.
+  Une équipe de développeurs et d'ingénieurs logiciels, à qui le lien du podcast est
+  partagé. À l'aise avec le code, ils utilisent déjà des LLM (API, assistants de code)
+  et certains intègrent de l'IA dans des produits (assistants, agents, tool use, MCP, RAG),
+  mais la plupart ne connaissent pas le fonctionnement interne des modèles.
+  Ce qui les intéresse : ce qui change concrètement la façon de construire, d'évaluer,
+  de fiabiliser ou de payer des systèmes à base d'IA, et les avancées majeures dont tout
+  le monde va parler. Peu d'intérêt pour la théorie pure, la robotique ou les benchmarks de niche.
 
 selection:
   max_papers: 3          # papiers maximum par épisode
-  min_score: 6           # note minimale (sur 10) pour être retenu
+  min_score: 7           # note minimale (sur 10) pour être retenu : un jour sans papier assez bon, pas d'épisode
   lookback_days: 3       # fenêtre de recherche (les papiers déjà traités sont ignorés)
   max_candidates: 40     # papiers les plus votés envoyés à Claude pour notation
   fulltext_chars: 40000  # texte du papier transmis au scénariste (tronqué)
@@ -44,6 +45,7 @@ speakers:
 episode:
   daily_minutes: 15      # durée visée d'un épisode quotidien
   course_minutes: 20     # durée visée d'un épisode de la saison 0
+  course_date: "2026-12-01"  # date affichée des épisodes des bases (avant les quotidiens)
   words_per_minute: 150
   pause_ms: 350          # silence entre deux répliques
 

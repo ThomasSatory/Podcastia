@@ -31,7 +31,7 @@ def build_feed(cfg: dict[str, Any]) -> None:
       <guid isPermaLink="false">{escape(e['file'])}</guid>
       <pubDate>{format_datetime(dt)}</pubDate>
       <enclosure url="{base}/episodes/{escape(e['file'])}" length="{e.get('bytes', 0)}" type="audio/mpeg"/>
-      <itunes:duration>{h:02d}:{m:02d}:{s:02d}</itunes:duration>
+      <itunes:duration>{h:02d}:{m:02d}:{s:02d}</itunes:duration>{f"{chr(10)}      <itunes:episode>{e['episode']}</itunes:episode>" if e.get('episode') else ""}
     </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
