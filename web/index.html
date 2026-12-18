@@ -55,6 +55,11 @@
   .sh { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
   h1, h2 { font: 800 clamp(30px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; margin: 0; }
   .sh p { margin: 10px 0 0; color: var(--ink-2); max-width: 56ch; }
+  .fold { display: inline-flex; align-items: center; gap: 14px; font: inherit; letter-spacing: inherit; text-align: left; }
+  .fold svg { width: .62em; height: .62em; flex: none; color: var(--ink-3); transition: transform .2s; }
+  .fold:hover svg { color: var(--hot); }
+  .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+  #bases:has(#basesList[hidden]) { padding-bottom: 48px; }
   .count { color: var(--ink-3); font-size: 15px; font-variant-numeric: tabular-nums; }
   .meter { display: flex; align-items: center; gap: 12px; }
   .meter[hidden] { display: none; }
@@ -138,7 +143,7 @@
   .vol input { --fill: var(--ink-2); }
 
   @media (prefers-reduced-motion: reduce) {
-    .sleeve .disc, .player { transition: none; }
+    .sleeve .disc, .player, .fold svg { transition: none; }
     .item:hover .disc { transform: none; }
     .item.playing .disc { transform: translateX(18%); animation: none; }
   }
@@ -180,10 +185,10 @@
 
   <section id="bases">
     <div class="sh">
-      <div><h2>Les bases</h2><p>Pour qui débute : de l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
+      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList">Les bases<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p>Pour qui débute : de l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
       <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
     </div>
-    <div id="basesList"></div>
+    <div id="basesList" hidden></div>
   </section>
 
   <section id="idees">
@@ -526,9 +531,20 @@ function render() {
   document.querySelectorAll("[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
 }
 
+// —— les bases : repliées par défaut, ouvertes tant qu'on ne les referme pas (choix gardé dans ce navigateur) ——
+function setBases(open) {
+  $("basesList").hidden = !open;
+  $("basesFold").setAttribute("aria-expanded", open);
+  localStorage.setItem("bases-ouvertes", open ? "1" : "");
+}
+setBases(!!localStorage.getItem("bases-ouvertes"));
+$("basesFold").onclick = () => setBases($("basesList").hidden);
+const openFromHash = () => { if (location.hash === "#bases") setBases(true); };
+addEventListener("hashchange", openFromHash); openFromHash();
+
 // —— lecteur ——
 const paint = el => el.style.setProperty("--p", (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + "%");
-P.on("data", render).on("progress", render).on("error", () => $("basesList").innerHTML = '<p class="empty">Impossible de charger le flux. Réessaie dans un instant.</p>');
+P.on("data", render).on("progress", render).on("error", () => $("dailyList").innerHTML = '<p class="empty">Impossible de charger le flux. Réessaie dans un instant.</p>');
 P.on("track", e => {
   $("player").classList.add("on");
   $("pcv").innerHTML = coverFor(e);
