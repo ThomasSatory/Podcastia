@@ -99,8 +99,19 @@ def cmd_weekly(args, cfg) -> int:
     sel["shortlist_size"] = sel.get("weekly_shortlist_size", sel["shortlist_size"])
     sel["max_papers"] = sel.get("weekly_max_papers", sel["max_papers"])
     wcfg = {**cfg, "selection": sel}
-    # Les papiers relus et écartés ces derniers jours restent candidats : la barre de la semaine est différente.
     exclus = set(C.read_json(C.STATE_DIR / "publies.json", []))
+    periode, slug = _periode(lundi, fin), f"{lundi.isoformat()}-semaine"
+    journal_f = C.STATE_DIR / "decisions" / f"semaine-{lundi.isoformat()}.json"
+    if args.audio_only:
+        # Script déjà écrit (par exemple quand Gradium était occupé) : seulement l'audio et la publication.
+        fichier = C.SCRIPTS_DIR / f"{slug}.json"
+        if not fichier.exists():
+            log.error("Pas de script pour la semaine %s : lance d'abord sans --audio-only", periode)
+            return 1
+        script = C.read_json(fichier, {})
+        ids = [j["id"] for j in C.read_json(journal_f, []) if j.get("retenu")]
+        return _publier_semaine(script, slug, periode, fin, ids, exclus, cfg, False)
+    # Les papiers relus et écartés ces derniers jours restent candidats : la barre de la semaine est différente.
     candidates = fetch_candidates(fin, (fin - lundi).days + 2, exclus, sel.get("weekly_max_candidates", 60))
     log.info("Semaine %s : %d papiers candidats", _periode(lundi, fin), len(candidates))
     chosen, journal = decide(candidates, wcfg, fetch_fulltext)
@@ -109,15 +120,17 @@ def cmd_weekly(args, cfg) -> int:
         log.info("Rien d'assez solide cette semaine : pas d'épisode.")
         return 0
     papers = [(p, text, s) for p, s, text in chosen]
-    periode = _periode(lundi, fin)
     script = write_daily(papers, C.known_concepts(), cfg, semaine=periode)
+    return _publier_semaine(script, slug, periode, fin, [p.id for p, *_ in chosen], exclus, cfg, args.script_only)
+
+
+def _publier_semaine(script, slug, periode, fin, ids, exclus, cfg, script_only) -> int:
     titre = f"La semaine {periode} · {script.get('title', '')}".rstrip(" ·")
     stamp = datetime.combine(fin, datetime.now().time()).replace(microsecond=0).isoformat()
-    if _publish(script, f"{lundi.isoformat()}-semaine", cfg, args.script_only, {"title": titre, "date": stamp}):
-        ids = [p.id for p, *_ in chosen]
+    if _publish(script, slug, cfg, script_only, {"title": titre, "date": stamp}):
         C.mark_covered(ids)
         C.write_json(C.STATE_DIR / "publies.json", sorted(exclus | set(ids)))
-        C.add_concepts(script["new_concepts"])
+        C.add_concepts(script.get("new_concepts", []))
     return 0
 
 
@@ -181,6 +194,7 @@ def main() -> int:
     w = sub.add_parser("weekly", help="épisode de la semaine")
     w.add_argument("--date", help="un jour de la semaine voulue, AAAA-MM-JJ (par défaut : aujourd'hui)")
     w.add_argument("--script-only", action="store_true")
+    w.add_argument("--audio-only", action="store_true", help="synthétise l'audio du script de la semaine déjà écrit")
     c = sub.add_parser("course", help="saison 0")
     c.add_argument("--episode", type=int)
     c.add_argument("--all", action="store_true")
