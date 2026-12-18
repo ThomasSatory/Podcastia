@@ -3,21 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Papiers IA du jour</title>
-<meta name="description" content="Un podcast en français sur la recherche en IA : les papiers qui comptent, expliqués à trois voix. Et les bases pour qui débute.">
-<link rel="alternate" type="application/rss+xml" title="Papiers IA du jour" href="feed.xml">
+<title>Papiers IA de la semaine</title>
+<meta name="description" content="Un podcast sur la recherche en IA, en français et en anglais : les papiers qui comptent, expliqués simplement. Et les bases pour qui débute, avec transcript et fiche de révision.">
+<link rel="alternate" type="application/rss+xml" title="Papiers IA de la semaine (FR)" href="feed.xml">
+<link rel="alternate" type="application/rss+xml" title="AI Papers of the Week (EN)" href="feed-en.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
+    color-scheme: dark;
     --bg: #23201d; --bg-2: #2c2824; --bg-3: #36312c; --line: #433d37;
     --ink: #f1ebe1; --ink-2: #c9c0b3; --ink-3: #9a9084;
     --hot: #f2b33d;
     --display: "Unbounded", "Arial Black", sans-serif;
     --text: "Figtree", "Helvetica Neue", Arial, sans-serif;
+    --ph: 0px; /* hauteur du lecteur, tenue à jour par le script */
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--text); -webkit-font-smoothing: antialiased; padding-bottom: 120px; }
   a { color: inherit; }
@@ -28,13 +32,17 @@
   /* —— en-tête —— */
   header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: 12px; font: 600 15px/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
-  .brand svg { width: 30px; height: 30px; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
   .top nav { display: flex; align-items: center; gap: 22px; font-size: 15px; color: var(--ink-2); }
   .top nav a { text-decoration: none; }
   .top nav a:hover { color: var(--ink); }
   .rss { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
   .rss:hover { border-color: var(--ink-2); }
-
+  /* sélecteur de langue : deux pastilles, la langue choisie pleine */
+  .langsw { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; }
+  .langsw button { height: 28px; min-width: 40px; padding: 0 10px; border-radius: 999px; font: 700 13px/1 var(--text); letter-spacing: .04em; color: var(--ink-2); }
+  .langsw button:hover { color: var(--ink); }
+  .langsw button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
   /* —— pochette + disque —— */
   .sleeve { position: relative; display: block; aspect-ratio: 1; }
@@ -45,7 +53,7 @@
     background: repeating-radial-gradient(circle, transparent 0 3px, #ffffff0a 3px 4px); }
   .sleeve .cv { position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; box-shadow: 0 14px 30px -16px #000c; }
   .cv svg { display: block; width: 100%; height: 100%; }
-  .item:hover .disc, .item.playing .disc { transform: translateX(26%) rotate(40deg); }
+  .cell:hover .disc, .item.playing .disc, .item.open .disc { transform: translateX(26%) rotate(40deg); }
   .item.playing .disc { animation: spin 3.2s linear infinite; }
   @keyframes spin { from { transform: translateX(26%) rotate(0); } to { transform: translateX(26%) rotate(360deg); } }
 
@@ -69,27 +77,40 @@
   h3.part { display: flex; align-items: baseline; gap: 14px; font: 600 17px/1.2 var(--display); letter-spacing: -.01em; margin: 44px 0 20px; }
   h3.part em { font: 500 14px var(--text); color: var(--ink-3); font-style: normal; }
   .crate { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 36px 40px; }
+  .cell { position: relative; }
   .item { display: block; width: 100%; text-align: left; }
   .item .sleeve { width: 82%; }
   .item .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; font-size: 15.5px; line-height: 1.3; margin-top: 14px; }
-  .item .m { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 13.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .item .m { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--ink-3); font-size: 13.5px; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .item .gauge { display: block; height: 3px; width: 82%; margin-top: 10px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
   .item .gauge b { display: block; height: 100%; background: var(--hot); }
   .done-mark { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ink-2); color: var(--bg); }
   .done-mark svg { width: 10px; height: 10px; }
   .item.done .t { color: var(--ink-2); }
-  .item.playing .t { color: var(--hot); }
+  .item.playing .t, .item.open .t { color: var(--hot); }
+  .item:hover .t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .item.soon { cursor: default; }
+  .item.soon:hover .t { text-decoration: none; }
   .item.soon .t { color: var(--ink-3); font-weight: 500; }
   .item.soon .disc { display: none; }
   .item.soon .cv { box-shadow: none; }
   .empty { color: var(--ink-3); padding: 20px 0; }
+  /* lecture rapide, posée sur la pochette (l'élément entier ouvre le détail) */
+  .qplay { position: absolute; top: 0; left: calc(82% - 50px); margin-top: calc(62% - 50px); width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--ink); color: var(--bg); box-shadow: 0 6px 16px -6px #000;
+    opacity: 0; transform: scale(.85); transition: opacity .18s, transform .18s, background .18s; }
+  .qplay svg { width: 16px; height: 16px; }
+  .qplay:hover { background: var(--hot); }
+  .cell:hover .qplay, .qplay:focus-visible, .qplay.on { opacity: 1; transform: none; }
+  @media (hover: none) { .qplay { opacity: 1; transform: none; } }
+  /* badge « pas dans ta langue » */
+  .lb { display: inline-block; font: 700 11px/1 var(--text); letter-spacing: .05em; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-2); }
 
   /* —— boîte à idées —— */
   .ideas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: start; margin-top: 32px; }
   form.idea { display: grid; gap: 16px; padding: 26px; background: var(--bg-2); border-radius: 14px; }
   form.idea label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
-  form.idea label span { font-weight: 400; color: var(--ink-3); }
+  form.idea label .opt { font-weight: 400; color: var(--ink-3); }
   form.idea input, form.idea textarea { font: 16px/1.4 var(--text); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; }
   form.idea textarea { min-height: 92px; resize: vertical; }
   form.idea input:focus, form.idea textarea:focus { outline: 2px solid var(--hot); outline-offset: 0; border-color: transparent; }
@@ -120,19 +141,31 @@
   .player.on { transform: none; }
   .pin { max-width: 1240px; margin: 0 auto; padding: 14px 32px; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto minmax(0, 1.4fr) auto; gap: 20px; align-items: center; }
   .player .cv { width: 60px; height: 60px; border-radius: 3px; overflow: hidden; display: block; }
+  .now { min-width: 0; text-align: left; }
   .now small { display: block; color: var(--ink-3); font-size: 13px; }
   .now b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button.now:hover b { color: var(--hot); }
   .ctl { display: flex; align-items: center; gap: 8px; }
   .pp { width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; }
   .pp:hover { background: var(--hot); }
   .pp svg { width: 18px; height: 18px; }
   .chip { height: 34px; min-width: 40px; padding: 0 10px; border-radius: 999px; font: 600 13px/1 var(--text); color: var(--ink-2); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
-  .chip:hover { color: var(--ink); background: var(--bg-3); }
+  .chip:hover, .chip[aria-expanded="true"] { color: var(--ink); background: var(--bg-3); }
   .chip svg { width: 18px; height: 18px; }
+  .chip.lang { letter-spacing: .05em; border: 1px solid var(--line); height: 30px; }
   .track { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .tools { display: flex; align-items: center; gap: 6px; }
   .vol { display: flex; align-items: center; gap: 4px; }
   .vol input { width: 90px; }
+  /* menu des vitesses */
+  .speedwrap { position: relative; }
+  .menu { position: absolute; bottom: calc(100% + 10px); right: 50%; transform: translateX(50%); z-index: 9; min-width: 112px; padding: 6px; margin: 0; list-style: none;
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px -18px #000; }
+  .menu[hidden] { display: none; }
+  .menu button { display: flex; width: 100%; justify-content: space-between; gap: 14px; align-items: center; padding: 8px 12px; border-radius: 8px; font: 600 14px/1 var(--text); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .menu button:hover, .menu button:focus-visible { background: var(--bg-3); color: var(--ink); outline: none; }
+  .menu button[aria-checked="true"] { color: var(--hot); }
+  .menu button[aria-checked="true"]::after { content: "●"; font-size: 8px; }
 
   input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 20px; cursor: pointer; width: 100%; margin: 0; }
   input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--fill, var(--hot)) var(--p, 0%), var(--bg-3) var(--p, 0%)); }
@@ -142,14 +175,79 @@
   input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 0; }
   .vol input { --fill: var(--ink-2); }
 
+  /* —— panneau de détail : transcript, fiche, papiers —— */
+  .scrim { position: fixed; left: 0; right: 0; top: 0; bottom: var(--ph); z-index: 6; background: #0d0c0bb3; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+  .scrim.on { opacity: 1; visibility: visible; }
+  .sheet { position: fixed; top: 0; right: 0; bottom: var(--ph); z-index: 7; width: min(760px, 100%); display: flex; flex-direction: column;
+    background: var(--bg); border-left: 1px solid var(--line); box-shadow: -30px 0 60px -30px #000;
+    transform: translateX(104%); visibility: hidden; transition: transform .36s cubic-bezier(.2,.8,.2,1), visibility .36s, width .3s; }
+  .sheet.on { transform: none; visibility: visible; }
+  .sheet.wide { width: 100%; }
+  .sheet.wide .sh-desc { display: none; }
+  .sh-head { flex: none; padding: 22px 28px 0; border-bottom: 1px solid var(--line); }
+  .sh-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .kick { font-size: 13.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .sh-acts { display: flex; gap: 6px; }
+  .sh-acts .chip { border: 1px solid var(--line); height: 36px; min-width: 36px; padding: 0 12px; gap: 6px; grid-auto-flow: column; }
+  .sh-acts .chip svg { width: 16px; height: 16px; }
+  .sheet h2 { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.12; margin: 10px 0 0; outline: none; }
+  .sh-desc { margin: 10px 0 0; color: var(--ink-2); font-size: 15px; max-width: 64ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sh-play { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 18px 0 18px; }
+  .bigplay { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bigplay:hover { background: var(--hot); }
+  .bigplay svg { width: 16px; height: 16px; }
+  .sh-meta { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+  [role=tablist] { display: flex; gap: 4px; margin: 0 -4px; overflow-x: auto; scrollbar-width: none; }
+  [role=tab] { position: relative; padding: 12px 12px 14px; font-weight: 600; font-size: 15px; color: var(--ink-3); white-space: nowrap; border-radius: 6px 6px 0 0; }
+  [role=tab]:hover { color: var(--ink); }
+  [role=tab][aria-selected="true"] { color: var(--ink); }
+  [role=tab][aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--hot); }
+  [role=tab] .n { color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+  .sh-body { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+  [role=tabpanel] { flex: 1 0 auto; padding: 22px 28px 28px; }
+  [role=tabpanel][hidden] { display: none; }
+  [role=tabpanel]:focus-visible { outline-offset: -4px; }
+  .sh-body .empty { padding: 8px 0; }
+  /* transcript */
+  ol.tx { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .ln { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 14px; width: 100%; text-align: left; padding: 10px 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: 10px; line-height: 1.55; transition: background .2s; }
+  .ln .who { font-weight: 700; font-size: 13.5px; color: var(--c, var(--ink-2)); padding-top: 2px; overflow-wrap: anywhere; }
+  .ln .txt { color: var(--ink-2); font-size: 16px; }
+  .ln .ts { font-size: 12.5px; color: var(--ink-3); padding-top: 3px; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s; }
+  button.ln:hover { background: var(--bg-2); }
+  button.ln:hover .ts, button.ln:focus-visible .ts { opacity: 1; }
+  .ln.now { background: var(--bg-2); }
+  .ln.now .txt { color: var(--ink); }
+  .ln.now .ts { opacity: 1; color: var(--hot); }
+  .follow { position: sticky; bottom: 0; display: flex; justify-content: center; padding-top: 14px; pointer-events: none; }
+  .follow[hidden] { display: none; }
+  .follow button { pointer-events: auto; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 14px; box-shadow: 0 10px 24px -10px #000; }
+  .follow button:hover { background: var(--hot); }
+  .tx-note { color: var(--ink-3); font-size: 13.5px; margin: 0 0 14px; }
+  /* fiche (document autonome, isolé dans une iframe) */
+  #tp-revision { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 16px; }
+  #tp-revision iframe { flex: 1; width: 100%; min-height: 62vh; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+  /* papiers */
+  ol.papers { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+  ol.papers li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; gap: 6px 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  ol.papers li:first-child { padding-top: 4px; }
+  ol.papers li::before { content: counter(p, decimal-leading-zero); font: 600 14px/1.4 var(--display); color: var(--ink-3); }
+  ol.papers .pt { font-weight: 600; line-height: 1.35; }
+  ol.papers .pl { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+  ol.papers a { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600; text-decoration: none; color: var(--ink-2); }
+  ol.papers a:hover { border-color: var(--hot); color: var(--ink); }
+  ol.papers a svg { width: 12px; height: 12px; }
+  html.locked, html.locked body { overflow: hidden; }
+
   @media (prefers-reduced-motion: reduce) {
-    .sleeve .disc, .player, .fold svg { transition: none; }
-    .item:hover .disc { transform: none; }
+    .sleeve .disc, .player, .fold svg, .sheet, .scrim, .qplay { transition: none; }
+    .cell:hover .disc { transform: none; }
     .item.playing .disc { transform: translateX(18%); animation: none; }
   }
 
   @media (max-width: 900px) {
     main { padding: 0 20px; }
+    .top nav { gap: 12px; }
     .top nav .hide-s { display: none; }
     .crate { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 22px; }
     .ideas { grid-template-columns: 1fr; gap: 32px; }
@@ -158,26 +256,45 @@
     .player .cv { width: 52px; height: 52px; }
     .track { grid-column: 1 / -1; grid-row: 2; }
     .tools { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; }
-    .vol input { width: 110px; }
+    .vol input { width: 96px; }
     body { padding-bottom: 180px; }
+    .sheet { width: 100%; border-left: 0; }
+    .sh-desc { -webkit-line-clamp: 2; }
+    .sheet.wide .sh-play { display: none; }
+    .sh-head { padding: 16px 20px 0; }
+    [role=tabpanel] { padding: 18px 20px 24px; }
+    #tp-revision { padding: 10px; }
+    #tp-revision iframe { min-height: 0; border-radius: 10px; }
+    .ln { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+    .ln .who { grid-column: 1; }
+    .ln .ts { grid-column: 2; grid-row: 1; }
+    .ln .txt { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .brand { font-size: 13px; gap: 10px; }
+    .rss { display: none; }
   }
 </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <a class="brand" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#f2b33d"/><circle cx="15" cy="15" r="4.5" fill="#23201d"/><path d="M15 0a15 15 0 0 1 15 15H15z" fill="#d9472b"/></svg>Papiers IA du jour</a>
-    <nav aria-label="Rubriques">
-      <a class="hide-s" href="#actu">L’actualité</a>
-      <a class="hide-s" href="#bases">Les bases</a>
-      <a class="hide-s" href="#idees">Idées</a>
-      <a class="rss" href="feed.xml">Flux RSS</a>
+    <a class="brand" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#f2b33d"/><circle cx="15" cy="15" r="4.5" fill="#23201d"/><path d="M15 0a15 15 0 0 1 15 15H15z" fill="#d9472b"/></svg><span data-i18n="brand">Papiers IA de la semaine</span></a>
+    <nav data-i18n-aria="navLabel" aria-label="Rubriques">
+      <a class="hide-s" href="#actu" data-i18n="navActu">L’actualité</a>
+      <a class="hide-s" href="#bases" data-i18n="navBases">Les bases</a>
+      <a class="hide-s" href="#idees" data-i18n="navIdeas">Idées</a>
+      <a class="rss" id="rss" href="feed.xml" data-i18n="rss">Flux RSS</a>
+      <div class="langsw" role="group" data-i18n-aria="langLabel" aria-label="Langue des épisodes">
+        <button type="button" data-lang="fr" aria-pressed="true" lang="fr" title="Français">FR</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en" title="English">EN</button>
+      </div>
     </nav>
   </header>
 
   <section id="actu">
     <div class="sh">
-      <div><h1>L’actualité des papiers</h1><p>Les recherches du moment, triées sur le volet. Un épisode par semaine en résumé, et un par jour quand un papier le mérite.</p></div>
+      <div><h1 data-i18n="actuTitle">L’actualité des papiers</h1><p data-i18n="actuLead">Chaque semaine, les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les papiers sont dans l’épisode.</p></div>
       <span class="count" id="dailyCount"></span>
     </div>
     <ul class="crate" id="dailyList" style="margin-top:32px"></ul>
@@ -185,7 +302,7 @@
 
   <section id="bases">
     <div class="sh">
-      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList">Les bases<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p>Pour qui débute : de l’histoire de l’IA à la lecture d’un papier. À écouter dans l’ordre, sans prérequis.</p></div>
+      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList"><span data-i18n="basesTitle">Les bases</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p data-i18n="basesLead">Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.</p></div>
       <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
     </div>
     <div id="basesList" hidden></div>
@@ -193,110 +310,181 @@
 
   <section id="idees">
     <div class="sh">
-      <div><h2>La boîte à idées</h2><p>Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.</p></div>
+      <div><h2 data-i18n="ideasTitle">La boîte à idées</h2><p data-i18n="ideasLead">Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.</p></div>
       <span class="count" id="ideasCount"></span>
     </div>
     <div class="ideas">
       <form class="idea" id="ideaForm" novalidate>
-        <label>Le sujet<input name="sujet" maxlength="120" required placeholder="Ex. : comment marchent les agents de code"></label>
-        <label>Ce qui t’intéresse dedans <span>(facultatif)</span><textarea name="details" maxlength="500" placeholder="Une question précise, un angle, un exemple…"></textarea></label>
-        <label>Ton prénom <span>(facultatif)</span><input name="prenom" maxlength="40" autocomplete="given-name"></label>
+        <label><span><span data-i18n="fSubject">Le sujet</span></span><input name="sujet" maxlength="120" required data-i18n-ph="fSubjectPh" placeholder="Ex. : comment marchent les agents de code"></label>
+        <label><span><span data-i18n="fDetails">Ce qui t’intéresse dedans</span> <span class="opt" data-i18n="fOptional">(facultatif)</span></span><textarea name="details" maxlength="500" data-i18n-ph="fDetailsPh" placeholder="Une question précise, un angle, un exemple…"></textarea></label>
+        <label><span><span data-i18n="fName">Ton prénom</span> <span class="opt" data-i18n="fOptional">(facultatif)</span></span><input name="prenom" maxlength="40" autocomplete="given-name"></label>
         <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
-        <button class="send" type="submit">Proposer</button>
+        <button class="send" type="submit" data-i18n="fSend">Proposer</button>
         <p class="msg" id="ideaMsg" role="status"></p>
       </form>
-      <ul class="wish" id="ideaList"><li class="empty">Chargement…</li></ul>
+      <ul class="wish" id="ideaList"><li class="empty" data-i18n="loading">Chargement…</li></ul>
     </div>
   </section>
 
   <footer class="notes">
-    <span><kbd>Espace</kbd> lecture / pause</span>
+    <span><kbd data-i18n="kSpace">Espace</kbd> <span data-i18n="kPlay">lecture / pause</span></span>
     <span><kbd>←</kbd> <kbd>→</kbd> −15 s / +30 s</span>
-    <span><kbd>↑</kbd> <kbd>↓</kbd> volume · <kbd>M</kbd> muet</span>
-    <span>Ta progression est gardée dans ce navigateur.</span>
+    <span><kbd>↑</kbd> <kbd>↓</kbd> <span data-i18n="kVol">volume</span> · <kbd>M</kbd> <span data-i18n="kMute">muet</span></span>
+    <span><kbd data-i18n="kEsc">Échap</kbd> <span data-i18n="kClose">ferme le détail</span></span>
+    <span data-i18n="kKept">Ta progression est gardée dans ce navigateur.</span>
   </footer>
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-labelledby="shTitle" inert>
+  <div class="sh-head">
+    <div class="sh-bar">
+      <span class="kick" id="shKick"></span>
+      <div class="sh-acts">
+        <button class="chip sh-wide" id="shWide" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="shWideI"></svg><span id="shWideL"></span></button>
+        <button class="chip" id="shClose" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="shCloseL"></span></button>
+      </div>
+    </div>
+    <h2 id="shTitle" tabindex="-1"></h2>
+    <p class="sh-desc" id="shDesc"></p>
+    <div class="sh-play"><button class="bigplay" id="shPlay" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" id="shPlayI"></svg><span id="shPlayL"></span></button><span class="sh-meta" id="shMeta"></span></div>
+    <div role="tablist" id="shTabs"></div>
+  </div>
+  <div class="sh-body" id="shBody">
+    <div role="tabpanel" id="tp-papers" aria-labelledby="tab-papers" tabindex="0" hidden></div>
+    <div role="tabpanel" id="tp-transcript" aria-labelledby="tab-transcript" tabindex="0" hidden></div>
+    <div role="tabpanel" id="tp-revision" aria-labelledby="tab-revision" hidden></div>
+  </div>
+</aside>
 
 <div class="player" id="player" role="region" aria-label="Lecteur">
   <div class="pin">
     <span class="cv" id="pcv"></span>
-    <div class="now"><small id="nk"></small><b id="nt"></b></div>
+    <button class="now" id="now" type="button"><small id="nk"></small><b id="nt"></b></button>
     <div class="ctl">
-      <button class="chip" id="back" aria-label="Reculer de 15 secondes">−15</button>
-      <button class="pp" id="pp" aria-label="Lecture"><svg viewBox="0 0 24 24" fill="currentColor" id="ppi"></svg></button>
-      <button class="chip" id="fwd" aria-label="Avancer de 30 secondes">+30</button>
+      <button class="chip" id="back">−15</button>
+      <button class="pp" id="pp"><svg viewBox="0 0 24 24" fill="currentColor" id="ppi"></svg></button>
+      <button class="chip" id="fwd">+30</button>
     </div>
-    <div class="track"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Position dans l’épisode"><span id="dur">0:00</span></div>
+    <div class="track"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="0" step="1" value="0"><span id="dur">0:00</span></div>
     <div class="tools">
-      <button class="chip" id="speed" aria-label="Vitesse de lecture">1×</button>
+      <button class="chip lang" id="langChip" type="button"></button>
+      <div class="speedwrap">
+        <button class="chip" id="speed" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="speedMenu">1×</button>
+        <div class="menu" id="speedMenu" role="menu" hidden></div>
+      </div>
       <div class="vol">
-        <button class="chip" id="mute" aria-label="Couper le son"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="mutei"></svg></button>
-        <input type="range" id="volume" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+        <button class="chip" id="mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="mutei"></svg></button>
+        <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
       </div>
     </div>
   </div>
 </div>
 
 <script>
-/* Socle : flux, lecture, progression, boîte à idées (window.Podcast). Source : web/variantes/core.js */
+/* Socle : catalogue (FR/EN), lecture, progression, langue, boîte à idées (window.Podcast).
+ *   Données : catalogue.json (voir README) ; à défaut feed.xml + programme.json (épisodes en français seulement).
+ *   <meta name="podcast-root" content="…/">  dossier des données ("" en production) ; ?demo dans l'URL = données de web/variantes/demo/
+ *   <meta name="podcast-demo" content="1">     boîte à idées simulée (pas d'API /api/idees)
+ */
 (() => {
   const meta = n => document.querySelector(`meta[name="${n}"]`)?.content;
-  const ROOT = meta("podcast-root") ?? "";
-  const DEMO = meta("podcast-demo") === "1";
+  const qs = new URLSearchParams(location.search);
+  const DEMO = meta("podcast-demo") === "1" || qs.has("demo");
+  const ROOT = meta("podcast-root") ?? (qs.has("demo") ? "variantes/demo/" : "");
+  const LANGS = ["fr", "en"];
   const audio = new Audio(); audio.preload = "metadata";
-  const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+  const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   const subs = {};
   const emit = (evt, ...a) => (subs[evt] || []).forEach(fn => fn(...a));
+  const abs = p => p ? new URL(ROOT + String(p).replace(/^\//, ""), location.href).href : null;
+  const toSec = d => typeof d === "number" ? d : String(d || "0").split(":").map(Number).reduce((a, b) => a * 60 + (b || 0), 0);
+  /** "2026-12-14" -> date locale (pas de décalage de fuseau) ; sinon Date classique. */
+  const day = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(s); };
+  const stripTitle = t => String(t || "").replace(/^Les bases \d+\/\d+ · /, "").replace(/^La semaine .+? · /, "").replace(/^(The )?week .+? · /i, "").replace(/^(The )?basics \d+\/\d+ · /i, "");
+  const savedLang = localStorage.getItem("lang");
 
   const P = {
-    bases: [], daily: [], programme: [], current: null, audio, loaded: false,
+    bases: [], daily: [], programme: [], current: null, curLang: null, audio, loaded: false, catalogue: false,
+    LANGS, SPEEDS,
+    lang: LANGS.includes(savedLang) ? savedLang : (/^fr\b/i.test(navigator.language || "fr") ? "fr" : "en"),
     on(evt, fn) { (subs[evt] ||= []).push(fn); if (evt === "data" && P.loaded) fn(P); return P; },
 
+    locale: () => P.lang === "fr" ? "fr-FR" : "en-GB",
     fmt(s) { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
       return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; },
     mins: e => Math.max(1, Math.round(e.dur / 60)) + " min",
-    longDay: d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
-    shortDay: d => d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, ""),
+    longDay: d => d.toLocaleDateString(P.locale(), { weekday: "long", day: "numeric", month: "long" }),
+    shortDay: d => d.toLocaleDateString(P.locale(), { weekday: "short", day: "numeric", month: "short" }).replace(/\./g, ""),
+    /** « du 14 au 18 décembre » / « 14–18 December » : la semaine (lundi → vendredi) d'un épisode hebdo. */
+    weekRange(e) {
+      const a = e.monday, b = new Date(a); b.setDate(a.getDate() + 4);
+      const loc = P.locale(), sameM = a.getMonth() === b.getMonth();
+      const dm = d => d.toLocaleDateString(loc, { day: "numeric", month: "long" });
+      if (P.lang === "fr") return sameM ? `du ${a.getDate()} au ${dm(b)}` : `du ${dm(a)} au ${dm(b)}`;
+      return sameM ? `${a.getDate()}–${dm(b)}` : `${dm(a)} – ${dm(b)}`;
+    },
     esc: s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
-    byGuid: g => [...P.bases, ...P.daily].find(e => e.guid === g),
+    all: () => [...P.daily, ...P.bases],
+    byId: id => P.all().find(e => e.id === id),
+    byGuid: g => P.all().find(e => e.guid === g),
 
-    pos: e => +localStorage.getItem("pos:" + e.guid) || 0,
+    /** Position gardée, ramenée à la langue jouée (les deux versions n'ont pas la même durée). */
+    pos(e) {
+      const v = +localStorage.getItem("pos:" + e.guid) || 0;
+      if (!v) return 0;
+      const from = localStorage.getItem("posl:" + e.guid) || "fr", to = e.lang;
+      const a = e.langs[from]?.dur, b = e.langs[to]?.dur;
+      return from !== to && a && b ? v * b / a : v;
+    },
     done: e => !!localStorage.getItem("done:" + e.guid),
     state(e) {
-      if (P.done(e)) return { done: true, pos: 0, pct: 100, label: "écouté" };
+      if (P.done(e)) return { done: true, pos: 0, pct: 100 };
       const p = P.pos(e);
-      if (p > 30 && e.dur) return { done: false, pos: p, pct: Math.min(99, Math.round(p / e.dur * 100)), label: `${P.fmt(p)} / ${P.mins(e)}` };
-      return { done: false, pos: 0, pct: 0, label: P.mins(e) };
+      if (p > 30 && e.dur) return { done: false, pos: p, pct: Math.min(99, Math.round(p / e.dur * 100)) };
+      return { done: false, pos: 0, pct: 0 };
     },
     /** Épisode lu par défaut : le dernier épisode de l'actualité, sinon la prochaine base non écoutée. */
     next: () => P.daily[0] || P.bases.find(e => !P.done(e)) || P.bases[0],
-    /** Programme des bases complet, publié ou non : [{n, partie, titre, ep|null}] */
+    /** Programme des bases complet, publié ou non : [{n, partie (clé FR), label, titre, ep|null}] */
     syllabus() {
       const byNo = new Map(P.bases.map(e => [e.ep, e]));
-      const prog = P.programme.length ? P.programme : P.bases.map(e => ({ n: e.ep, partie: "", titre: e.title }));
-      return prog.map(p => ({ n: p.n, partie: p.partie, titre: p.titre, ep: byNo.get(p.n) || null }));
+      const en = P.lang === "en";
+      const prog = P.programme.length ? P.programme : P.bases.map(e => ({ n: e.ep, partie: e.part, titre: e.title }));
+      return prog.map(p => ({ n: p.n, partie: p.partie || "", label: (en && p.partie_en) || p.partie || "", titre: (en && p.titre_en) || p.titre, ep: byNo.get(p.n) || null }));
     },
 
-    play(e) {
-      if (!e) return;
-      if (P.current !== e) {
-        P.current = e;
-        audio.src = e.url;
-        audio.playbackRate = +localStorage.getItem("speed") || 1;
-        const p = P.pos(e);
-        restored = false; // ne rien enregistrer avant d'avoir replacé la lecture à la position retenue
-        audio.addEventListener("loadedmetadata", () => { if (p > 5 && p < audio.duration - 10) audio.currentTime = p; restored = true; }, { once: true });
-        document.title = e.title + " · Papiers IA du jour";
-        if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: "Papiers IA du jour", album: e.base ? "Les bases" : "L’actualité des papiers" });
+    setLang(l) {
+      if (!LANGS.includes(l) || l === P.lang) return;
+      P.lang = l; localStorage.setItem("lang", l);
+      document.documentElement.lang = l;
+      // L'épisode en cours passe dans l'autre langue, au même endroit (en proportion) et sans s'arrêter.
+      const e = P.current;
+      if (e && e.lang !== P.curLang) {
+        const was = !audio.paused, d = audio.duration || e.langs[P.curLang]?.dur || 0, ratio = d ? audio.currentTime / d : 0;
+        load(e, nd => ratio * nd);
+        if (was) audio.play().catch(() => {});
         emit("track", e);
       }
+      emit("lang", l);
+    },
+
+    play(e, at) {
+      if (!e) return;
+      if (P.current !== e || P.curLang !== e.lang) {
+        const p = P.pos(e);
+        load(e, d => at != null ? at : (p > 5 && p < d - 10 ? p : 0));
+        emit("track", e);
+      } else if (at != null) audio.currentTime = at;
       audio.play().catch(() => {});
     },
-    toggle() { if (!P.current) return P.play(P.next()); audio.paused ? audio.play() : audio.pause(); },
+    toggle() { if (!P.current) return P.play(P.next()); audio.paused ? audio.play().catch(() => {}) : audio.pause(); },
     jump(s) { if (P.current) audio.currentTime = Math.min(Math.max(0, audio.currentTime + s), audio.duration || 0); },
     seek(s) { if (P.current) audio.currentTime = s; },
-    cycleSpeed() { const n = SPEEDS[(SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length]; audio.playbackRate = n; localStorage.setItem("speed", n); },
-    speedLabel: () => String(audio.playbackRate).replace(".", ",") + "×",
+    speed: () => +localStorage.getItem("speed") || 1,
+    setSpeed(n) { if (!SPEEDS.includes(n)) return; localStorage.setItem("speed", n); audio.defaultPlaybackRate = n; audio.playbackRate = n; emit("rate", P.speedLabel()); },
+    cycleSpeed() { P.setSpeed(SPEEDS[(SPEEDS.indexOf(P.speed()) + 1) % SPEEDS.length]); },
+    speedLabel: (n = P.speed()) => (P.lang === "fr" ? String(n).replace(".", ",") : String(n)) + "×",
     setVolume(v, keep = true) {
       audio.volume = Math.min(1, Math.max(0, v));
       if (audio.volume === 0) audio.muted = true;
@@ -304,15 +492,55 @@
       emit("volume", audio.muted ? 0 : audio.volume, audio.muted);
     },
     toggleMute() { audio.muted = !audio.muted; if (!audio.muted && audio.volume === 0) audio.volume = 0.5; P.setVolume(audio.volume, false); },
+
+    /** Transcript de l'épisode dans la langue affichée : {title, lines:[{speaker,text,start?}]} ou null. */
+    async transcript(e) {
+      const url = e.L.transcript;
+      if (!url) return null;
+      if (!tcache.has(url)) tcache.set(url, fetch(url, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null));
+      return tcache.get(url);
+    },
   };
+  const tcache = new Map();
+
+  /** Un épisode : champs fixes + champs de langue (title, url…) lus dans la langue choisie, ou l'autre à défaut. */
+  function episode(o) {
+    const e = Object.assign({ papers: [], part: "", ep: 0 }, o);
+    const g = f => ({ get() { return e.L[f]; }, enumerable: true });
+    return Object.defineProperties(e, {
+      lang: { get: () => e.langs[P.lang] ? P.lang : LANGS.find(l => e.langs[l]) },
+      L: { get: () => e.langs[e.lang] },
+      title: g("title"), description: g("description"), url: g("url"), dur: g("dur"),
+    });
+  }
+
+  let restored = true;
+  function load(e, startAt) {
+    P.current = e; P.curLang = e.lang;
+    restored = false; // ne rien enregistrer avant d'avoir replacé la lecture
+    audio.src = e.url;
+    const r = P.speed(); audio.defaultPlaybackRate = r; audio.playbackRate = r;
+    audio.onloadedmetadata = () => {
+      audio.onloadedmetadata = null;
+      const p = startAt(audio.duration || 0);
+      if (p > 0 && p < (audio.duration || Infinity)) audio.currentTime = p;
+      restored = true;
+    };
+    document.title = e.title + " · " + T("brand");
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: T("brand"), album: e.base ? "Les bases" : "L’actualité des papiers" });
+  }
 
   audio.onplay = audio.onpause = () => emit("play", !audio.paused);
   audio.onratechange = () => emit("rate", P.speedLabel());
   audio.ondurationchange = () => emit("time", audio.currentTime, audio.duration);
-  let lastSave = 0, restored = true;
+  let lastSave = 0;
   audio.ontimeupdate = () => {
     emit("time", audio.currentTime, audio.duration);
-    if (P.current && restored && Date.now() - lastSave > 5000) { localStorage.setItem("pos:" + P.current.guid, Math.floor(audio.currentTime)); lastSave = Date.now(); emit("progress"); }
+    if (P.current && restored && Date.now() - lastSave > 5000) {
+      localStorage.setItem("pos:" + P.current.guid, Math.floor(audio.currentTime));
+      localStorage.setItem("posl:" + P.current.guid, P.curLang);
+      lastSave = Date.now(); emit("progress");
+    }
   };
   audio.onended = () => { if (!P.current) return; localStorage.setItem("done:" + P.current.guid, 1); localStorage.removeItem("pos:" + P.current.guid); emit("progress"); };
 
@@ -323,10 +551,12 @@
     navigator.mediaSession.setActionHandler("seekforward", () => P.jump(30));
   }
   document.addEventListener("keydown", e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
     const t = e.target.tagName;
     if (t === "TEXTAREA" || (t === "INPUT" && e.target.type !== "range")) return;
     if (t === "INPUT" && e.code.startsWith("Arrow")) return;
+    if (e.target.closest?.('[role=tablist], [role=menu]')) return; // ces widgets gèrent leurs touches
+    if (e.code === "Space" && (t === "BUTTON" || t === "A")) return; // un bouton ciblé s'active lui-même
     if (e.code === "Space") { e.preventDefault(); P.toggle(); }
     else if (e.code === "ArrowLeft") P.jump(-15);
     else if (e.code === "ArrowRight") P.jump(30);
@@ -335,27 +565,54 @@
     else if (e.code === "KeyM") P.toggleMute();
   });
 
-  function parse(xml, feedUrl) {
+  // —— Données ——
+  function fromCatalogue(list) {
+    return list.map(c => {
+      const langs = {};
+      for (const l of LANGS) {
+        const d = c.langs?.[l];
+        if (!d?.audio) continue;
+        langs[l] = { title: stripTitle(d.title), description: d.description || "", url: abs(d.audio), dur: toSec(d.duration),
+          transcript: abs(d.transcript), revision: abs(d.revision) };
+      }
+      if (!Object.keys(langs).length) return null;
+      const week = c.kind === "semaine", base = c.kind === "bases";
+      const m = String(c.id).match(/^(\d{4}-\d{2}-\d{2})/), date = day(c.date || (m && m[1]));
+      const fr = c.langs?.fr?.audio;
+      return episode({ id: String(c.id), guid: fr ? String(fr).split("/").pop() : c.id + ".mp3", kind: c.kind, base, week,
+        ep: +c.n || 0, part: c.part || "", date, monday: monday(m ? day(m[1]) : date),
+        papers: Array.isArray(c.papers) ? c.papers : [], langs });
+    }).filter(Boolean);
+  }
+  function monday(d) { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); x.setHours(0, 0, 0, 0); return x; }
+
+  function fromFeed(xml, feedUrl) {
     const doc = new DOMParser().parseFromString(xml, "application/xml");
     return [...doc.querySelectorAll("item")].map(it => {
       const q = s => it.querySelector(s)?.textContent?.trim() || "";
       const tag = n => it.getElementsByTagName(n)[0]?.textContent?.trim() || "";
-      const dur = (tag("itunes:duration") || "0").split(":").map(Number).reduce((a, b) => a * 60 + b, 0);
       const title = q("title"), m = title.match(/^Les bases (\d+)\/\d+ · (.*)$/), w = title.match(/^La semaine (.+?) · (.*)$/);
-      const ep = +tag("itunes:episode") || (m ? +m[1] : 0);
+      const guid = q("guid"), id = guid.replace(/\.mp3$/, "");
       const enc = it.querySelector("enclosure")?.getAttribute("url");
-      return { title: m ? m[2] : w ? w[2] : title, full: title, semaine: w ? w[1] : null, description: q("description"), guid: q("guid"),
-        url: enc && new URL(enc, feedUrl).href, date: new Date(q("pubDate")), dur, ep, base: !!m || /^s00e/.test(q("guid")) };
-    }).filter(e => e.url);
+      if (!enc) return null;
+      const date = new Date(q("pubDate")), week = !!w || /semaine/.test(guid);
+      return episode({ id, guid, kind: m || /^s00e/.test(guid) ? "bases" : week ? "semaine" : "jour", base: !!m || /^s00e/.test(guid), week,
+        ep: +tag("itunes:episode") || (m ? +m[1] : 0), date, monday: monday(/^\d{4}-\d{2}-\d{2}/.test(id) ? day(id.slice(0, 10)) : date),
+        langs: { fr: { title: stripTitle(title), description: q("description"), url: new URL(enc, feedUrl).href, dur: toSec(tag("itunes:duration")),
+          transcript: abs(`transcripts/${id}.fr.json`), revision: null } } });
+    }).filter(Boolean);
   }
 
+  const getJSON = u => fetch(ROOT + u, { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(r.status));
   const feedUrl = new URL(ROOT + "feed.xml", location.href).href;
   Promise.all([
-    fetch(feedUrl, { cache: "no-cache" }).then(r => r.text()),
-    fetch(ROOT + "programme.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).catch(() => []),
-  ]).then(([xml, prog]) => {
-    P.programme = prog;
-    const all = parse(xml, feedUrl);
+    getJSON("catalogue.json").then(c => Array.isArray(c) ? c : c.episodes).catch(() => null),
+    getJSON("programme.json").catch(() => []),
+  ]).then(async ([cat, prog]) => {
+    P.programme = Array.isArray(prog) ? prog : [];
+    let all;
+    if (Array.isArray(cat)) { all = fromCatalogue(cat); P.catalogue = true; }
+    else all = fromFeed(await fetch(feedUrl, { cache: "no-cache" }).then(r => r.ok ? r.text() : Promise.reject()), feedUrl);
     P.bases = all.filter(e => e.base).sort((a, b) => a.ep - b.ep);
     P.daily = all.filter(e => !e.base).sort((a, b) => b.date - a.date);
     P.loaded = true;
@@ -380,9 +637,9 @@
       else if (!(await fetch(`api/idees/${id}/vote`, { method: "POST" })).ok) return false;
       voted.add(id); keepVotes(); return true;
     },
-    /** Rejette avec un message lisible en cas d'erreur. */
-    async propose(data) {
-      if ((data.sujet || "").trim().length < 3) throw new Error("Écris au moins quelques mots pour le sujet.");
+    /** Rejette avec un message lisible en cas d'erreur (msgShort : message si le sujet est trop court). */
+    async propose(data, msgShort = "Écris au moins quelques mots pour le sujet.") {
+      if ((data.sujet || "").trim().length < 3) throw new Error(msgShort);
       let id;
       if (DEMO) { const l = await demo(); id = Math.max(0, ...l.map(i => i.id)) + 1;
         l.push({ id, sujet: data.sujet.trim(), details: (data.details || "").trim(), prenom: (data.prenom || "").trim(), votes: 1, statut: "proposée" }); saveDemo(); }
@@ -399,29 +656,119 @@
 
   const v = localStorage.getItem("volume");
   P.setVolume(v !== null ? +v : 1, false);
+  document.documentElement.lang = P.lang;
   window.Podcast = P;
 })();
 </script>
 <script>
 const P = window.Podcast, $ = id => document.getElementById(id), esc = P.esc;
+
+/* —— Textes de l'interface —— */
+const I18N = {
+  fr: {
+    brand: "Papiers IA de la semaine", navLabel: "Rubriques", navActu: "L’actualité", navBases: "Les bases", navIdeas: "Idées", rss: "Flux RSS", langLabel: "Langue des épisodes",
+    actuTitle: "L’actualité des papiers",
+    actuLead: "Chaque semaine, les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les papiers sont dans l’épisode.",
+    basesTitle: "Les bases", basesLead: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.",
+    ideasTitle: "La boîte à idées", ideasLead: "Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.",
+    fSubject: "Le sujet", fSubjectPh: "Ex. : comment marchent les agents", fDetails: "Ce qui t’intéresse dedans", fOptional: "(facultatif)",
+    fDetailsPh: "Une question précise, un angle, un exemple…", fName: "Ton prénom", fSend: "Proposer", fThanks: "Merci ! Ton idée est dans la liste.", fShort: "Écris au moins quelques mots pour le sujet.",
+    loading: "Chargement…", kSpace: "Espace", kPlay: "lecture / pause", kVol: "volume", kMute: "muet", kEsc: "Échap", kClose: "ferme le détail", kKept: "Ta progression est gardée dans ce navigateur.",
+    player: "Lecteur", back: "Reculer de 15 secondes", fwd: "Avancer de 30 secondes", play: "Lecture", pause: "Pause", seek: "Position dans l’épisode", speed: "Vitesse de lecture",
+    mute: "Couper le son", unmute: "Remettre le son", volume: "Volume", openCurrent: "Afficher le transcript de l’épisode en cours",
+    langTo: l => l === "en" ? "Langue : français. Passer les épisodes en anglais" : "Langue : anglais. Passer les épisodes en français",
+    episodes: n => `${n} épisode${n > 1 ? "s" : ""}`, heard: "écouté", heardOf: (a, b) => `${a} sur ${b} écoutés`, published: (a, b) => `${a}/${b} publiés`, soon: "à venir",
+    listened: t => `${t} écoutées`, no: n => `n° ${n}`, basesKick: n => `Les bases · n° ${n}`, week: r => `La semaine ${r}`, weekShort: "la semaine", basesShort: "les bases",
+    open: "Ouvrir", listen: "Écouter", resume: t => `Reprendre à ${t}`, again: "Réécouter",
+    onlyIn: l => l === "fr" ? "en français seulement" : "en anglais seulement",
+    emptyActu: "Le premier épisode de la semaine arrive vendredi.", error: "Impossible de charger les épisodes. Réessaie dans un instant.",
+    ideasEmpty: "Aucune idée pour l’instant : à toi de jouer.", ideasDown: "La boîte à idées est momentanément indisponible.",
+    votedFor: "Tu as voté pour", voteFor: "Voter pour", votes: n => `${n} vote${n > 1 ? "s" : ""}`, proposedBy: p => `proposé par ${p}`, ideasN: n => `${n} idée${n > 1 ? "s" : ""}`,
+    status: { "proposée": "proposée", "retenue": "retenue", "publiée": "publiée" },
+    close: "Fermer", wide: "Agrandir", narrow: "Réduire", tabsLabel: "Contenu de l’épisode",
+    tTranscript: "Transcript", tRevision: "Fiche de révision", tEssentials: "L’essentiel", tPapers: "Papiers",
+    noTranscript: "Le transcript de cet épisode n’est pas encore disponible.", noRevision: "Pas de fiche de révision pour cet épisode.",
+    noEssentials: "Pas encore de fiche « L’essentiel » pour cet épisode.", noPapers: "Les liens vers les papiers ne sont pas encore disponibles.",
+    txHint: "Clique sur une réplique pour l’écouter.", follow: "Revenir à la lecture", seekHere: "Écouter à partir de", revisionTitle: "Fiche de révision",
+    revisionNote: "Fiche de révision", essentialsNote: "L’essentiel de l’épisode, papier par papier.", pdf: "PDF", abs: "Page arXiv",
+  },
+  en: {
+    brand: "AI Papers of the Week", navLabel: "Sections", navActu: "News", navBases: "The basics", navIdeas: "Ideas", rss: "RSS feed", langLabel: "Episode language",
+    actuTitle: "Research news",
+    actuLead: "Every week, the research papers that matter, hand-picked and explained in plain words. Links to the papers are in each episode.",
+    basesTitle: "The basics", basesLead: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and a study sheet for every episode.",
+    ideasTitle: "Idea box", ideasLead: "A topic you’d like explained? Suggest it, or vote for other people’s ideas.",
+    fSubject: "Topic", fSubjectPh: "E.g. how AI agents work", fDetails: "What interests you about it", fOptional: "(optional)",
+    fDetailsPh: "A specific question, an angle, an example…", fName: "Your first name", fSend: "Suggest", fThanks: "Thanks! Your idea is on the list.", fShort: "Write at least a few words for the topic.",
+    loading: "Loading…", kSpace: "Space", kPlay: "play / pause", kVol: "volume", kMute: "mute", kEsc: "Esc", kClose: "closes the details", kKept: "Your progress is saved in this browser.",
+    player: "Player", back: "Back 15 seconds", fwd: "Forward 30 seconds", play: "Play", pause: "Pause", seek: "Position in the episode", speed: "Playback speed",
+    mute: "Mute", unmute: "Unmute", volume: "Volume", openCurrent: "Show the transcript of the current episode",
+    langTo: l => l === "en" ? "Language: French. Switch episodes to English" : "Language: English. Switch episodes to French",
+    episodes: n => `${n} episode${n > 1 ? "s" : ""}`, heard: "heard", heardOf: (a, b) => `${a} of ${b} heard`, published: (a, b) => `${a} of ${b} released`, soon: "coming soon",
+    listened: t => `${t} in`, no: n => `no. ${n}`, basesKick: n => `The basics · no. ${n}`, week: r => `Week of ${r}`, weekShort: "weekly", basesShort: "the basics",
+    open: "Open", listen: "Play", resume: t => `Resume at ${t}`, again: "Play again",
+    onlyIn: l => l === "fr" ? "French only" : "English only",
+    emptyActu: "The first weekly episode comes out on Friday.", error: "Couldn’t load the episodes. Try again in a moment.",
+    ideasEmpty: "No ideas yet: be the first.", ideasDown: "The idea box is temporarily unavailable.",
+    votedFor: "You voted for", voteFor: "Vote for", votes: n => `${n} vote${n > 1 ? "s" : ""}`, proposedBy: p => `suggested by ${p}`, ideasN: n => `${n} idea${n > 1 ? "s" : ""}`,
+    status: { "proposée": "suggested", "retenue": "picked", "publiée": "published" },
+    close: "Close", wide: "Expand", narrow: "Shrink", tabsLabel: "Episode content",
+    tTranscript: "Transcript", tRevision: "Study sheet", tEssentials: "Key points", tPapers: "Papers",
+    noTranscript: "The transcript for this episode isn’t available yet.", noRevision: "No study sheet for this episode.",
+    noEssentials: "No “Key points” sheet for this episode yet.", noPapers: "Links to the papers aren’t available yet.",
+    txHint: "Click a line to hear it.", follow: "Back to the current line", seekHere: "Play from", revisionTitle: "Study sheet",
+    revisionNote: "Study sheet", essentialsNote: "The episode’s key points, paper by paper.", pdf: "PDF", abs: "arXiv page",
+  },
+};
+const T = (k, ...a) => { const v = I18N[P.lang][k] ?? I18N.fr[k]; return typeof v === "function" ? v(...a) : v; };
+const colon = () => P.lang === "fr" ? " : " : ": ";
+const otherLang = () => P.lang === "fr" ? "en" : "fr";
+
+function applyStatic() {
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T(el.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", T(el.dataset.i18nAria)));
+  document.querySelectorAll(".langsw [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === P.lang));
+  $("rss").href = P.lang === "en" && P.catalogue && P.all().some(e => e.langs.en) ? "feed-en.xml" : "feed.xml";
+  $("player").setAttribute("aria-label", T("player"));
+  $("back").setAttribute("aria-label", T("back"));
+  $("fwd").setAttribute("aria-label", T("fwd"));
+  $("seek").setAttribute("aria-label", T("seek"));
+  $("volume").setAttribute("aria-label", T("volume"));
+  $("speed").setAttribute("aria-label", `${T("speed")}${colon()}${P.speedLabel()}`);
+  $("speedMenu").setAttribute("aria-label", T("speed"));
+  $("now").setAttribute("aria-label", T("openCurrent"));
+  $("langChip").textContent = P.lang.toUpperCase();
+  $("langChip").setAttribute("aria-label", T("langTo", otherLang()));
+  $("shCloseL").textContent = T("close");
+  $("shTabs").setAttribute("aria-label", T("tabsLabel"));
+  $("speed").textContent = P.speedLabel();
+  paintPlay(!P.audio.paused);
+  paintWide();
+  renderSpeedMenu();
+  if (!P.current) document.title = T("brand");
+}
+
 const ICON = { play: '<path d="M7 4.5v15l12.5-7.5z"/>', pause: '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>',
   vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
-  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>' };
+  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  wide: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>', narrow: '<path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/>',
+  ext: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-7 7"/></svg>' };
 const CHECK = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg>';
-const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+const svgIcon = p => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`;
 
 /* —— Pochettes générées ——
- * Une palette par partie des bases (fond, trois couleurs, encre du numéro) ; les quotidiens ont la leur, façon journal. */
+ * Une palette par partie des bases (fond, trois couleurs, encre du numéro) ; l'actualité a la sienne, façon journal. */
 const PALETTES = [
-  ["#d9472b", "#f2b33d", "#1d2740", "#efe7d6", "#1d2740"],  // D'où ça vient
-  ["#1f5b85", "#f2b33d", "#ece4d2", "#141414", "#ece4d2"],  // Comment marche un LLM
-  ["#e9e1cf", "#2f7a57", "#ee7d23", "#16203a", "#16203a"],  // Construire avec les LLM
-  ["#f2b33d", "#c8102e", "#16203a", "#ece4d2", "#16203a"],  // Au-delà du texte
-  ["#0f6e6e", "#e9d8a6", "#bb3e2e", "#141414", "#e9d8a6"],  // Le contexte
+  ["#d9472b", "#f2b33d", "#1d2740", "#efe7d6", "#1d2740"],
+  ["#1f5b85", "#f2b33d", "#ece4d2", "#141414", "#ece4d2"],
+  ["#e9e1cf", "#2f7a57", "#ee7d23", "#16203a", "#16203a"],
+  ["#f2b33d", "#c8102e", "#16203a", "#ece4d2", "#16203a"],
+  ["#0f6e6e", "#e9d8a6", "#bb3e2e", "#141414", "#e9d8a6"],
 ];
 const DAILY_PAL = ["#ecebe6", "#141414", "#d9472b", "#7a8a99", "#141414"];
 const WEEK_PAL = ["#141414", "#f2b33d", "#d9472b", "#ecebe6", "#ecebe6"];
-/** Numéro de semaine ISO (S51…). */
+/** Numéro de semaine ISO (51…). */
 const weekNo = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
   return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
 const parts = [];
@@ -479,57 +826,68 @@ function cover({ seed, pal, big, small, outline = false, label = "" }) {
     + `<text x="93" y="93" text-anchor="end" font-family="Figtree" font-weight="600" font-size="5.4" fill="${ink}" opacity=".8">${esc(small)}</text></svg>`;
 }
 
-const dayNo = d => d.toLocaleDateString("fr-FR", { day: "2-digit" });
-const monthShort = d => d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+const dayNo = d => d.toLocaleDateString(P.locale(), { day: "2-digit" });
+const monthShort = d => d.toLocaleDateString(P.locale(), { month: "short" }).replace(".", "");
 const partOf = new Map();
-function coverFor(e, outline = false) {
-  if (e.base) return cover({ seed: e.ep, pal: palFor(partOf.get(e.ep) || ""), big: String(e.ep).padStart(2, "0"), small: "les bases", label: `Pochette, les bases n° ${e.ep}` });
-  const seed = +e.date.toISOString().slice(0, 10).replace(/-/g, "") % 9973;
-  if (e.semaine) return cover({ seed, pal: WEEK_PAL, big: "S" + weekNo(e.date), small: "la semaine", label: `Pochette, la semaine ${e.semaine}` });
-  return cover({ seed, pal: DAILY_PAL, big: dayNo(e.date), small: monthShort(e.date) + " " + e.date.getFullYear(), label: `Pochette du ${P.longDay(e.date)}` });
+function coverFor(e) {
+  if (e.base) return cover({ seed: e.ep, pal: palFor(partOf.get(e.ep) ?? e.part ?? ""), big: String(e.ep).padStart(2, "0"), small: T("basesShort"), label: T("basesKick", e.ep) });
+  const d0 = e.week ? e.monday : e.date, seed = (d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate()) % 9973;
+  if (e.week) return cover({ seed, pal: WEEK_PAL, big: (P.lang === "fr" ? "S" : "W") + weekNo(e.monday), small: T("weekShort"), label: T("week", P.weekRange(e)) });
+  return cover({ seed, pal: DAILY_PAL, big: dayNo(e.date), small: monthShort(e.date) + " " + e.date.getFullYear(), label: P.longDay(e.date) });
 }
-const labelColor = e => e.base ? palFor(partOf.get(e.ep) || "")[1] : (e.semaine ? WEEK_PAL : DAILY_PAL)[2];
-/** Ce qu'on dit d'un épisode de l'actualité : son jour, ou sa semaine. */
-const whenOf = (e, long) => e.semaine ? "La semaine " + e.semaine : long ? P.longDay(e.date) : P.shortDay(e.date);
+const labelColor = e => e.base ? palFor(partOf.get(e.ep) ?? e.part ?? "")[1] : (e.week ? WEEK_PAL : DAILY_PAL)[2];
+/** Ce qu'on dit d'un épisode de l'actualité : sa semaine, ou son jour. */
+const whenOf = (e, long) => e.week ? T("week", P.weekRange(e)) : long ? P.longDay(e.date) : P.shortDay(e.date);
+const kickOf = e => e.base ? T("basesKick", e.ep) : whenOf(e, true);
+/** Badge quand l'épisode n'existe pas dans la langue choisie. */
+const langBadge = e => e.lang !== P.lang ? `<span class="lb" lang="${e.lang}" title="${esc(T("onlyIn", e.lang))}">${e.lang.toUpperCase()}</span>` : "";
+const playing = e => P.current === e && !P.audio.paused;
 
 function sleeve(inner, e) { return `<span class="sleeve"><span class="disc" style="--lab:${e ? labelColor(e) : "#f2b33d"}"></span><span class="cv">${inner}</span></span>`; }
 
 function item(e, meta) {
-  const st = P.state(e), playing = P.current === e;
-  const cls = ["item", st.done && "done", playing && "playing"].filter(Boolean).join(" ");
-  return `<li><button class="${cls}" data-guid="${esc(e.guid)}" aria-label="${esc((playing ? "En cours : " : "Écouter : ") + e.title + ", " + st.label)}">${sleeve(coverFor(e), e)}`
-    + `<span class="t">${esc(e.title)}</span>`
-    + `<span class="m">${st.done ? `<span class="done-mark" aria-hidden="true">${CHECK}</span>écouté` : esc(meta + (st.pct ? " · " + P.fmt(st.pos) + " écoutées" : ""))}</span>`
+  const st = P.state(e), cur = P.current === e, on = playing(e);
+  const cls = ["item", st.done && "done", cur && "playing", sheetEp === e && "open"].filter(Boolean).join(" ");
+  const label = st.done ? T("heard") : st.pct ? T("listened", P.fmt(st.pos)) : P.mins(e);
+  return `<li class="cell"><button class="${cls}" data-open="${esc(e.id)}" aria-haspopup="dialog" aria-label="${esc(`${T("open")}${colon()}${e.title}, ${meta}, ${label}${e.lang !== P.lang ? ", " + T("onlyIn", e.lang) : ""}`)}">${sleeve(coverFor(e), e)}`
+    + `<span class="t" lang="${e.lang}">${esc(e.title)}</span>`
+    + `<span class="m">${st.done ? `<span class="done-mark" aria-hidden="true">${CHECK}</span>${esc(T("heard"))}` : esc(meta + (st.pct ? " · " + T("listened", P.fmt(st.pos)) : ""))}${langBadge(e)}</span>`
     + (st.pct && !st.done ? `<span class="gauge"><b style="width:${st.pct}%"></b></span>` : "")
-    + `</button></li>`;
+    + `</button><button class="qplay${cur ? " on" : ""}" data-play="${esc(e.id)}" aria-label="${esc((on ? T("pause") : T("listen")) + colon() + e.title)}">${svgIcon(on ? ICON.pause : ICON.play)}</button></li>`;
 }
 
 function render() {
+  if (!P.loaded) return;
+  // Les listes sont redessinées : on rend le focus au même bouton.
+  const a = document.activeElement, keep = a?.dataset?.open ? `[data-open="${CSS.escape(a.dataset.open)}"]` : a?.dataset?.play ? `[data-play="${CSS.escape(a.dataset.play)}"]` : null;
   const syl = P.syllabus();
   syl.forEach(s => { partOf.set(s.n, s.partie); palFor(s.partie); });
   // Les bases, groupées par partie
   const groups = [];
-  syl.forEach(s => { const g = groups.at(-1); if (g && g.partie === s.partie) g.items.push(s); else groups.push({ partie: s.partie, items: [s] }); });
+  syl.forEach(s => { const g = groups.at(-1); if (g && g.partie === s.partie) g.items.push(s); else groups.push({ partie: s.partie, label: s.label, items: [s] }); });
   $("basesList").innerHTML = groups.map(g => {
     const pub = g.items.filter(s => s.ep).length;
-    return `${g.partie ? `<h3 class="part">${esc(g.partie)}<em>${pub ? `${pub}/${g.items.length} publiés` : "à venir"}</em></h3>` : ""}<ul class="crate">`
-      + g.items.map(s => s.ep ? item(s.ep, `n° ${s.n} · ${P.mins(s.ep)}`)
-        : `<li><div class="item soon" aria-label="${esc(s.titre)}, à venir">${sleeve(cover({ seed: s.n, pal: palFor(s.partie), big: String(s.n).padStart(2, "0"), small: "à venir", outline: true, label: `Pochette à venir, n° ${s.n}` }))}`
-          + `<span class="t">${esc(s.titre)}</span><span class="m">n° ${s.n} · à venir</span></div></li>`).join("") + `</ul>`;
+    return `${g.label ? `<h3 class="part">${esc(g.label)}<em>${pub ? T("published", pub, g.items.length) : T("soon")}</em></h3>` : ""}<ul class="crate">`
+      + g.items.map(s => s.ep ? item(s.ep, `${T("no", s.n)} · ${P.mins(s.ep)}`)
+        : `<li class="cell"><div class="item soon" aria-label="${esc(s.titre)}, ${T("soon")}">${sleeve(cover({ seed: s.n, pal: palFor(s.partie), big: String(s.n).padStart(2, "0"), small: T("soon"), outline: true, label: T("basesKick", s.n) }))}`
+          + `<span class="t">${esc(s.titre)}</span><span class="m">${T("no", s.n)} · ${T("soon")}</span></div></li>`).join("") + `</ul>`;
   }).join("");
   const total = syl.length, heard = P.bases.filter(P.done).length;
-  const startedBases = heard > 0 || P.bases.some(e => P.pos(e) > 30);
-  $("basesMeter").hidden = !startedBases;
-  $("basesCount").textContent = `${heard} sur ${total} écoutés`;
+  $("basesMeter").hidden = !(heard > 0 || P.bases.some(e => P.pos(e) > 30));
+  $("basesCount").textContent = T("heardOf", heard, total);
   $("basesBar").style.width = (total ? heard / total * 100 : 0) + "%";
 
   $("dailyList").innerHTML = P.daily.length ? P.daily.map(e => item(e, whenOf(e) + " · " + P.mins(e))).join("")
-    : `<li class="empty">Le premier épisode arrive un matin de semaine, dès qu’un papier le mérite.</li>`;
-  $("dailyCount").textContent = P.daily.length ? `${P.daily.length} épisode${P.daily.length > 1 ? "s" : ""}` : "";
-
-
-  document.querySelectorAll("[data-guid]").forEach(b => b.onclick = () => P.play(P.byGuid(b.dataset.guid)));
+    : `<li class="empty">${esc(T("emptyActu"))}</li>`;
+  $("dailyCount").textContent = P.daily.length ? T("episodes", P.daily.length) : "";
+  if (keep && !document.contains(a)) document.querySelector(keep)?.focus({ preventScroll: true });
 }
+// Délégation : un seul écouteur pour toutes les listes (elles sont redessinées souvent).
+document.addEventListener("click", ev => {
+  const o = ev.target.closest("[data-open]"), p = ev.target.closest("[data-play]");
+  if (p) { const e = P.byId(p.dataset.play); if (P.current === e) P.toggle(); else P.play(e); }
+  else if (o) openSheet(P.byId(o.dataset.open), o);
+});
 
 // —— les bases : repliées par défaut, ouvertes tant qu'on ne les referme pas (choix gardé dans ce navigateur) ——
 function setBases(open) {
@@ -539,55 +897,284 @@ function setBases(open) {
 }
 setBases(!!localStorage.getItem("bases-ouvertes"));
 $("basesFold").onclick = () => setBases($("basesList").hidden);
-const openFromHash = () => { if (location.hash === "#bases") setBases(true); };
-addEventListener("hashchange", openFromHash); openFromHash();
 
-// —— lecteur ——
-const paint = el => el.style.setProperty("--p", (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + "%");
-P.on("data", render).on("progress", render).on("error", () => $("dailyList").innerHTML = '<p class="empty">Impossible de charger le flux. Réessaie dans un instant.</p>');
-P.on("track", e => {
-  $("player").classList.add("on");
-  $("pcv").innerHTML = coverFor(e);
-  $("nk").textContent = e.base ? `Les bases · n° ${e.ep}` : whenOf(e, true);
-  $("nt").textContent = e.title;
+/* —— Panneau de détail ——
+ * Onglets : Papiers (épisodes de la semaine), Transcript, Fiche (de révision, ou « L'essentiel » pour la semaine). */
+let sheetEp = null, sheetTab = null, opener = null, wide = false, txLines = [], txIdx = -1, follow = true;
+const baseNext = P.next; P.next = () => sheetEp || baseNext(); // Espace sans rien en cours : l'épisode affiché
+const isNarrow = () => matchMedia("(max-width: 900px)").matches;
+const tabsFor = e => e.week ? ["papers", "transcript", "revision"] : ["transcript", "revision"];
+const tabName = (k, e) => k === "papers" ? T("tPapers") : k === "transcript" ? T("tTranscript") : e.week ? T("tEssentials") : T("tRevision");
+
+function openSheet(e, from) {
+  if (!e) return;
+  const fresh = sheetEp !== e;
+  sheetEp = e; opener = from || document.activeElement;
+  if (fresh) sheetTab = tabsFor(e)[0];
+  const s = $("sheet");
+  s.inert = false; s.classList.add("on"); $("scrim").classList.add("on");
+  document.documentElement.classList.toggle("locked", isNarrow());
+  fillSheet(fresh);
+  history.replaceState(null, "", "#ep=" + encodeURIComponent(e.id));
+  requestAnimationFrame(() => $("shTitle").focus({ preventScroll: true }));
   render();
+}
+function closeSheet() {
+  if (!sheetEp) return;
+  sheetEp = null;
+  const s = $("sheet");
+  s.classList.remove("on"); $("scrim").classList.remove("on"); s.inert = true;
+  document.documentElement.classList.remove("locked");
+  $("tp-revision").innerHTML = ""; // coupe une éventuelle animation de la fiche
+  if (location.hash.startsWith("#ep=")) history.replaceState(null, "", location.pathname + location.search);
+  render();
+  const back = opener && document.contains(opener) ? opener : document.querySelector(`[data-open="${CSS.escape(opener?.dataset?.open || "")}"]`);
+  back?.focus?.({ preventScroll: false });
+}
+function fillSheet(fresh = true) {
+  const e = sheetEp;
+  $("shKick").textContent = kickOf(e);
+  const t = $("shTitle"); t.textContent = e.title; t.lang = e.lang;
+  $("shDesc").textContent = e.description; $("shDesc").lang = e.lang; $("shDesc").hidden = !e.description;
+  $("shMeta").innerHTML = esc(P.mins(e)) + (e.base ? "" : " · " + esc(P.shortDay(e.date))) + (e.lang !== P.lang ? ` · ${langBadge(e)} <span>${esc(T("onlyIn", e.lang))}</span>` : "");
+  paintSheetPlay();
+  const tabs = tabsFor(e);
+  if (!tabs.includes(sheetTab)) sheetTab = tabs[0];
+  $("shTabs").innerHTML = tabs.map(k => `<button role="tab" type="button" id="tab-${k}" aria-controls="tp-${k}" aria-selected="${k === sheetTab}" tabindex="${k === sheetTab ? 0 : -1}">${esc(tabName(k, e))}${k === "papers" && e.papers.length ? `<span class="n">${e.papers.length}</span>` : ""}</button>`).join("");
+  ["papers", "transcript", "revision"].forEach(k => { $("tp-" + k).hidden = k !== sheetTab; });
+  $("tp-revision").innerHTML = ""; // rechargée à la demande
+  if (fresh) $("shBody").scrollTop = 0;
+  showTab(sheetTab, false);
+}
+function showTab(k, focus) {
+  sheetTab = k;
+  document.querySelectorAll("#shTabs [role=tab]").forEach(b => { const on = b.id === "tab-" + k; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+  ["papers", "transcript", "revision"].forEach(x => { $("tp-" + x).hidden = x !== k; });
+  $("shBody").scrollTop = 0;
+  if (k === "papers") fillPapers();
+  else if (k === "transcript") fillTranscript();
+  else fillRevision();
+  paintWide();
+}
+$("shTabs").addEventListener("click", ev => { const b = ev.target.closest("[role=tab]"); if (b) showTab(b.id.slice(4)); });
+$("shTabs").addEventListener("keydown", ev => {
+  const tabs = [...document.querySelectorAll("#shTabs [role=tab]")], i = tabs.findIndex(b => b.id === "tab-" + sheetTab);
+  let j = null;
+  if (ev.key === "ArrowRight") j = (i + 1) % tabs.length; else if (ev.key === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+  else if (ev.key === "Home") j = 0; else if (ev.key === "End") j = tabs.length - 1;
+  if (j !== null) { ev.preventDefault(); showTab(tabs[j].id.slice(4), true); }
 });
-P.on("play", on => { $("ppi").innerHTML = on ? ICON.pause : ICON.play; $("pp").setAttribute("aria-label", on ? "Pause" : "Lecture"); });
-P.on("time", (t, d) => { const s = $("seek"); s.max = Math.floor(d || 0); s.value = Math.floor(t); paint(s); $("cur").textContent = P.fmt(t); $("dur").textContent = P.fmt(d); });
-P.on("rate", l => $("speed").textContent = l);
-P.on("volume", (v, muted) => { const el = $("volume"); el.value = v; paint(el); $("mutei").innerHTML = muted || !v ? ICON.mute : ICON.vol; $("mute").setAttribute("aria-label", muted ? "Remettre le son" : "Couper le son"); });
-$("ppi").innerHTML = ICON.play;
-$("speed").textContent = P.speedLabel();
-P.setVolume(P.audio.volume, false);
+
+const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? u : null;
+function fillPapers() {
+  const e = sheetEp, list = e.papers.filter(p => p && (p.title || p.url));
+  $("tp-papers").innerHTML = list.length ? `<ol class="papers">${list.map(p => {
+    const url = safeUrl(p.url), pdf = safeUrl(p.pdf);
+    return `<li><span class="pt">${esc(p.title || p.url)}</span><span class="pl">`
+      + (url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(/arxiv\.org/.test(url) ? "arXiv" : T("abs"))} ${ICON.ext}</a>` : "")
+      + (pdf ? `<a href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">${T("pdf")} ${ICON.ext}</a>` : "")
+      + `</span></li>`; }).join("")}</ol>` : `<p class="empty">${esc(T("noPapers"))}</p>`;
+}
+
+const VOICE = { camille: "#f2b33d", hugo: "#8fbfe0", "léa": "#ee8f70", lea: "#ee8f70" };
+const VOICES_MORE = ["#9fd39b", "#d7a6e8", "#e8d48b"];
+const voiceColor = n => VOICE[String(n).toLowerCase()] || VOICES_MORE[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % VOICES_MORE.length];
+/** Le texte publié ne doit jamais montrer de balises de synthèse (pauses, réactions). */
+const clean = s => String(s || "").replace(/<break[^>]*>/gi, "").replace(/\[\[.*?\]\]/g, "").replace(/\s{2,}/g, " ").trim();
+
+async function fillTranscript() {
+  const e = sheetEp, box = $("tp-transcript");
+  txLines = []; txIdx = -1; follow = true;
+  box.innerHTML = `<p class="empty">${esc(T("loading"))}</p>`;
+  const tr = await P.transcript(e);
+  if (sheetEp !== e || sheetTab !== "transcript") return;
+  const lines = (tr?.lines || []).map(l => ({ ...l, text: clean(l.text) })).filter(l => l.text);
+  if (!lines.length) { box.innerHTML = `<p class="empty">${esc(T("noTranscript"))}</p>`; return; }
+  const timed = lines.some(l => typeof l.start === "number");
+  box.innerHTML = (timed ? `<p class="tx-note">${esc(T("txHint"))}</p>` : "") + `<ol class="tx" lang="${e.lang}">` + lines.map((l, i) => {
+    const who = `<span class="who" style="--c:${voiceColor(l.speaker)}">${esc(l.speaker)}</span><span class="txt">${esc(l.text)}</span>`;
+    return timed && typeof l.start === "number"
+      ? `<li><button class="ln" data-i="${i}" data-t="${l.start}" aria-label="${esc(`${T("seekHere")} ${P.fmt(l.start)}${colon()}${l.speaker}`)}">${who}<span class="ts">${P.fmt(l.start)}</span></button></li>`
+      : `<li><div class="ln">${who}<span class="ts"></span></div></li>`;
+  }).join("") + `</ol><div class="follow" hidden><button type="button">${esc(T("follow"))}</button></div>`;
+  if (timed) txLines = lines.map((l, i) => ({ t: typeof l.start === "number" ? l.start : null, i }));
+  box.querySelector(".follow button").onclick = () => { follow = true; box.querySelector(".follow").hidden = true; txIdx = -1; highlight(true); };
+  highlight(true);
+}
+$("tp-transcript").addEventListener("click", ev => {
+  const b = ev.target.closest("button.ln"); if (!b || !sheetEp) return;
+  follow = true; $("tp-transcript").querySelector(".follow").hidden = true;
+  P.play(sheetEp, +b.dataset.t);
+});
+/** Réplique en cours : surlignée, et suivie au défilement tant qu'on ne fait pas défiler soi-même. */
+function highlight(jump) {
+  if (!sheetEp || sheetTab !== "transcript" || !txLines.length || P.current !== sheetEp || P.curLang !== sheetEp.lang) return;
+  const t = P.audio.currentTime + 0.15;
+  let idx = -1;
+  for (const l of txLines) if (l.t !== null && l.t <= t) idx = l.i;
+  if (idx === txIdx && !jump) return;
+  const box = $("tp-transcript");
+  box.querySelectorAll(".ln.now").forEach(x => { x.classList.remove("now"); x.removeAttribute("aria-current"); });
+  txIdx = idx;
+  const el = idx >= 0 && box.querySelector(`.ln[data-i="${idx}"]`);
+  if (!el) return;
+  el.classList.add("now"); el.setAttribute("aria-current", "true");
+  if (follow) {
+    const body = $("shBody"), top = el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+    body.scrollTo({ top: Math.max(0, top - body.clientHeight * 0.3), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || jump ? "auto" : "smooth" });
+  }
+}
+// Défilement à la main : on arrête de suivre, avec un bouton pour revenir à la réplique en cours.
+["wheel", "touchmove"].forEach(t => $("shBody").addEventListener(t, () => {
+  if (sheetTab !== "transcript" || !txLines.length || P.current !== sheetEp) return;
+  follow = false; const f = $("tp-transcript").querySelector(".follow"); if (f) f.hidden = false;
+}, { passive: true }));
+
+function fillRevision() {
+  const e = sheetEp, box = $("tp-revision"), src = e.L.revision;
+  if (!src) { box.innerHTML = `<p class="empty" style="padding:6px 12px">${esc(T(e.week ? "noEssentials" : "noRevision"))}</p>`; return; }
+  const f = document.createElement("iframe");
+  f.setAttribute("sandbox", "allow-scripts"); // pas allow-same-origin : la fiche reste isolée de la page
+  f.setAttribute("referrerpolicy", "no-referrer");
+  f.title = `${tabName("revision", e)}${colon()}${e.title}`;
+  box.replaceChildren(f);
+  // La fiche est autonome (CSS, JS, SVG inline) : on la passe en srcdoc, sans requête depuis le cadre isolé
+  // (certains navigateurs et en-têtes de cadre bloquent le chargement d'une origine opaque). Repli : src.
+  const lang = e.lang;
+  (rcache.get(src) || rcache.set(src, fetch(src, { cache: "no-cache" }).then(r => r.ok ? r.text() : null).catch(() => null)).get(src)).then(html => {
+    if (sheetEp !== e || sheetTab !== "revision" || e.lang !== lang || !f.isConnected) return;
+    if (html) f.srcdoc = html; else f.src = src;
+  });
+}
+const rcache = new Map();
+function paintWide() {
+  const show = !!sheetEp && sheetTab === "revision" && !!sheetEp.L.revision;
+  $("shWide").hidden = !show;
+  if (!show && wide) setWide(false);
+  $("shWideI").innerHTML = wide ? ICON.narrow : ICON.wide;
+  $("shWideL").textContent = wide ? T("narrow") : T("wide");
+  $("shWide").setAttribute("aria-pressed", wide);
+}
+function setWide(on) { wide = on; $("sheet").classList.toggle("wide", on); paintWide(); }
+$("shWide").onclick = () => setWide(!wide);
+$("shClose").onclick = closeSheet;
+$("scrim").onclick = closeSheet;
+$("now").onclick = () => P.current && openSheet(P.current, $("now"));
+
+function paintSheetPlay() {
+  if (!sheetEp) return;
+  const e = sheetEp, on = playing(e), st = P.state(e);
+  $("shPlayI").innerHTML = on ? ICON.pause : ICON.play;
+  $("shPlayL").textContent = on ? T("pause") : P.current === e && P.audio.currentTime > 1 ? T("resume", P.fmt(P.audio.currentTime))
+    : st.done ? T("again") : st.pct ? T("resume", P.fmt(st.pos)) : `${T("listen")} · ${P.mins(e)}`;
+}
+$("shPlay").onclick = () => { if (!sheetEp) return; if (P.current === sheetEp && P.curLang === sheetEp.lang) P.toggle(); else P.play(sheetEp); };
+
+// Touches : Échap ferme le menu des vitesses, puis le panneau ; Tab reste dans le panneau sur mobile (plein écran).
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") {
+    if (!$("speedMenu").hidden) { closeSpeed(true); ev.preventDefault(); }
+    else if (sheetEp) { closeSheet(); ev.preventDefault(); }
+  }
+}, true);
+
+/* —— Lecteur —— */
+const paint = el => el.style.setProperty("--p", (el.max > 0 ? (el.value - el.min) / (el.max - el.min) * 100 : 0) + "%");
+function paintPlay(on) { $("ppi").innerHTML = on ? ICON.pause : ICON.play; $("pp").setAttribute("aria-label", on ? T("pause") : T("play")); }
+const syncPh = () => document.documentElement.style.setProperty("--ph", $("player").classList.contains("on") ? $("player").offsetHeight + "px" : "0px");
+new ResizeObserver(syncPh).observe($("player"));
+
+P.on("data", () => { applyStatic(); render(); openFromHash(); })
+ .on("progress", () => { render(); paintSheetPlay(); })
+ .on("error", () => $("dailyList").innerHTML = `<li class="empty">${esc(T("error"))}</li>`);
+P.on("track", e => {
+  $("player").classList.add("on"); syncPh();
+  $("pcv").innerHTML = coverFor(e);
+  $("nk").textContent = kickOf(e);
+  $("nt").textContent = e.title; $("nt").lang = e.lang;
+  render(); paintSheetPlay();
+  txIdx = -1; highlight(true);
+});
+let lastRender = 0;
+P.on("play", on => { paintPlay(on); paintSheetPlay(); render(); });
+P.on("time", (t, d) => {
+  const s = $("seek"); s.max = Math.floor(d || 0); s.value = Math.floor(t); paint(s); $("cur").textContent = P.fmt(t); $("dur").textContent = P.fmt(d);
+  highlight(false);
+  if (Date.now() - lastRender > 1000) { lastRender = Date.now(); paintSheetPlay(); }
+});
+P.on("rate", l => { $("speed").textContent = l; $("speed").setAttribute("aria-label", `${T("speed")}${colon()}${l}`); renderSpeedMenu(); });
+P.on("volume", (v, muted) => { const el = $("volume"); el.value = v; paint(el); $("mutei").innerHTML = muted || !v ? ICON.mute : ICON.vol; $("mute").setAttribute("aria-label", muted ? T("unmute") : T("mute")); });
+P.on("lang", () => {
+  applyStatic(); render();
+  if (P.current) { $("pcv").innerHTML = coverFor(P.current); $("nk").textContent = kickOf(P.current); $("nt").textContent = P.current.title; $("nt").lang = P.current.lang; }
+  if (sheetEp) { const tab = sheetTab; fillSheet(false); if (tab !== sheetTab) showTab(sheetTab); }
+  loadIdeas();
+});
+document.querySelectorAll(".langsw [data-lang]").forEach(b => b.onclick = () => P.setLang(b.dataset.lang));
+$("langChip").onclick = () => P.setLang(otherLang());
 $("pp").onclick = () => P.toggle();
 $("back").onclick = () => P.jump(-15);
 $("fwd").onclick = () => P.jump(30);
-$("speed").onclick = () => P.cycleSpeed();
 $("mute").onclick = () => P.toggleMute();
 $("seek").oninput = e => { P.seek(+e.target.value); paint(e.target); };
 $("volume").oninput = e => { P.audio.muted = false; P.setVolume(+e.target.value); };
+
+// —— menu des vitesses (0,75× à 2×) ——
+function renderSpeedMenu() {
+  const cur = P.speed();
+  $("speedMenu").innerHTML = P.SPEEDS.map(n => `<button role="menuitemradio" type="button" tabindex="-1" data-speed="${n}" aria-checked="${n === cur}">${P.speedLabel(n)}</button>`).join("");
+}
+function openSpeed() {
+  renderSpeedMenu();
+  $("speedMenu").hidden = false; $("speed").setAttribute("aria-expanded", "true");
+  ($("speedMenu").querySelector('[aria-checked="true"]') || $("speedMenu").firstElementChild).focus();
+}
+function closeSpeed(refocus) { $("speedMenu").hidden = true; $("speed").setAttribute("aria-expanded", "false"); if (refocus) $("speed").focus(); }
+$("speed").onclick = () => $("speedMenu").hidden ? openSpeed() : closeSpeed(false);
+$("speedMenu").addEventListener("click", ev => { const b = ev.target.closest("[data-speed]"); if (b) { P.setSpeed(+b.dataset.speed); closeSpeed(true); } });
+$("speedMenu").addEventListener("keydown", ev => {
+  const items = [...$("speedMenu").children], i = items.indexOf(document.activeElement);
+  let j = null;
+  if (ev.key === "ArrowDown") j = (i + 1) % items.length; else if (ev.key === "ArrowUp") j = (i - 1 + items.length) % items.length;
+  else if (ev.key === "Home") j = 0; else if (ev.key === "End") j = items.length - 1;
+  else if (ev.key === "Tab") closeSpeed(false);
+  if (j !== null) { ev.preventDefault(); items[j].focus(); }
+});
+document.addEventListener("pointerdown", ev => { if (!$("speedMenu").hidden && !ev.target.closest(".speedwrap")) closeSpeed(false); });
+
+// —— adresses : #bases ouvre les bases, #ep=<id> ouvre le détail d'un épisode ——
+function openFromHash() {
+  if (location.hash === "#bases") setBases(true);
+  const m = location.hash.match(/^#ep=(.+)$/);
+  if (m && P.loaded) { const e = P.byId(decodeURIComponent(m[1])); if (e && e !== sheetEp) { if (e.base) setBases(true); openSheet(e); } }
+}
+addEventListener("hashchange", openFromHash); openFromHash();
+addEventListener("resize", () => document.documentElement.classList.toggle("locked", !!sheetEp && isNarrow()));
 
 // —— boîte à idées ——
 const UP = '<svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2l5 7H1z"/></svg>';
 async function loadIdeas() {
   try {
     const list = await P.ideas.load();
-    $("ideaList").innerHTML = list.length ? list.map(i => `<li><button class="vote ${P.ideas.voted.has(i.id) ? "on" : ""}" data-id="${i.id}" aria-label="${P.ideas.voted.has(i.id) ? "Tu as voté pour" : "Voter pour"} ${esc(i.sujet)}, ${i.votes} vote${i.votes > 1 ? "s" : ""}">${UP}${i.votes}</button>`
-      + `<div><span class="t">${esc(i.sujet)}</span>${i.statut !== "proposée" ? `<span class="tag ${esc(i.statut)}">${esc(i.statut)}</span>` : ""}`
-      + `${i.details || i.prenom ? `<span class="d">${esc(i.details || "")}${i.details && i.prenom ? " · " : ""}${i.prenom ? "proposé par " + esc(i.prenom) : ""}</span>` : ""}</div></li>`).join("")
-      : '<li class="empty">Aucune idée pour l’instant : à toi de jouer.</li>';
-    $("ideasCount").textContent = list.length ? `${list.length} idée${list.length > 1 ? "s" : ""}` : "";
+    $("ideaList").innerHTML = list.length ? list.map(i => `<li><button class="vote ${P.ideas.voted.has(i.id) ? "on" : ""}" data-id="${i.id}" aria-label="${esc(`${P.ideas.voted.has(i.id) ? T("votedFor") : T("voteFor")} ${i.sujet}, ${T("votes", i.votes)}`)}">${UP}${i.votes}</button>`
+      + `<div><span class="t">${esc(i.sujet)}</span>${i.statut !== "proposée" ? `<span class="tag ${esc(i.statut)}">${esc(T("status")[i.statut] || i.statut)}</span>` : ""}`
+      + `${i.details || i.prenom ? `<span class="d">${esc(i.details || "")}${i.details && i.prenom ? " · " : ""}${i.prenom ? esc(T("proposedBy", i.prenom)) : ""}</span>` : ""}</div></li>`).join("")
+      : `<li class="empty">${esc(T("ideasEmpty"))}</li>`;
+    $("ideasCount").textContent = list.length ? T("ideasN", list.length) : "";
     document.querySelectorAll(".vote").forEach(b => b.onclick = async () => { if (await P.ideas.vote(+b.dataset.id)) loadIdeas(); });
-  } catch { $("ideaList").innerHTML = '<li class="empty">La boîte à idées est momentanément indisponible.</li>'; }
+  } catch { $("ideaList").innerHTML = `<li class="empty">${esc(T("ideasDown"))}</li>`; }
 }
 $("ideaForm").onsubmit = async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector(".send");
   btn.disabled = true;
-  try { await P.ideas.propose(Object.fromEntries(new FormData(f))); f.reset(); $("ideaMsg").textContent = "Merci ! Ton idée est dans la liste."; loadIdeas(); }
+  try { await P.ideas.propose(Object.fromEntries(new FormData(f)), T("fShort")); f.reset(); $("ideaMsg").textContent = T("fThanks"); loadIdeas(); }
   catch (err) { $("ideaMsg").textContent = err.message; }
   btn.disabled = false;
 };
+$("ppi").innerHTML = ICON.play;
+P.setVolume(P.audio.volume, false);
+applyStatic();
 loadIdeas();
 </script>
 </body>

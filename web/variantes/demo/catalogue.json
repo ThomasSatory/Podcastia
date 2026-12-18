@@ -1,0 +1,92 @@
+[
+  {
+    "id": "2026-12-14-semaine",
+    "kind": "semaine",
+    "date": "2026-12-18T07:30:00",
+    "papers": [
+      {
+        "title": "Small Agents, Big Gains: Cheaper Tool-Using Models Through Distillation",
+        "url": "https://arxiv.org/abs/2512.11842",
+        "pdf": "https://arxiv.org/pdf/2512.11842"
+      },
+      {
+        "title": "Reasoning Traces Are Not Explanations",
+        "url": "https://arxiv.org/abs/2512.12907",
+        "pdf": "https://arxiv.org/pdf/2512.12907"
+      },
+      {
+        "title": "Long-Context Recall Under Realistic Office Documents",
+        "url": "https://arxiv.org/abs/2512.13355",
+        "pdf": "https://arxiv.org/pdf/2512.13355"
+      }
+    ],
+    "langs": {
+      "fr": {
+        "title": "La semaine du 14 au 18 décembre · Des assistants plus sobres, et des raisonnements à prendre avec des pincettes",
+        "description": "Trois papiers de la semaine : des petits modèles qui apprennent des grands, des « raisonnements » affichés qui ne disent pas tout, et la mémoire des longs documents mise à l'épreuve.",
+        "audio": "episodes/2026-12-14-semaine.mp3",
+        "duration": 812,
+        "transcript": "transcripts/2026-12-14-semaine.fr.json",
+        "revision": "revision/2026-12-14-semaine.fr.html"
+      },
+      "en": {
+        "title": "The week of December 14–18 · Leaner assistants, and reasoning to take with a grain of salt",
+        "description": "Three papers this week: small models learning from big ones, displayed reasoning that doesn't tell the whole story, and long-document memory put to the test.",
+        "audio": "episodes/2026-12-14-semaine.en.mp3",
+        "duration": 779,
+        "transcript": "transcripts/2026-12-14-semaine.en.json",
+        "revision": "revision/2026-12-14-semaine.en.html"
+      }
+    }
+  },
+  {
+    "id": "s00e02",
+    "kind": "bases",
+    "n": 2,
+    "part": "Premiers pas",
+    "date": "2026-12-01T06:02:00",
+    "langs": {
+      "fr": {
+        "title": "Les bases 2/24 · Un chatbot, ça marche comment ? Deviner la suite",
+        "description": "La suggestion de mots de ton téléphone, en version géante : comment un chatbot devine la suite, et pourquoi c'est fluide sans être forcément vrai.",
+        "audio": "episodes/s00e02.mp3",
+        "duration": 684,
+        "transcript": "transcripts/s00e02.fr.json",
+        "revision": "revision/s00e02.fr.html"
+      },
+      "en": {
+        "title": "Basics 2/24 · How does a chatbot work? Guessing what comes next",
+        "description": "Your phone's word suggestions, scaled up: how a chatbot guesses what comes next, and why fluent doesn't mean true.",
+        "audio": "episodes/s00e02.en.mp3",
+        "duration": 661,
+        "transcript": "transcripts/s00e02.en.json",
+        "revision": "revision/s00e02.en.html"
+      }
+    }
+  },
+  {
+    "id": "s00e01",
+    "kind": "bases",
+    "n": 1,
+    "part": "Premiers pas",
+    "date": "2026-12-01T06:01:00",
+    "langs": {
+      "fr": {
+        "title": "Les bases 1/24 · L'IA, c'est quoi au juste ?",
+        "description": "Le GPS, le filtre anti-spam, la suggestion Netflix et ChatGPT : lesquels sont de l'IA, et qu'ont-ils en commun ?",
+        "audio": "episodes/s00e01.mp3",
+        "duration": 702,
+        "transcript": "transcripts/s00e01.fr.json",
+        "revision": "revision/s00e01.fr.html"
+      },
+      "en": {
+        "title": "Basics 1/24 · What is AI, really?",
+        "description": "GPS, spam filters, Netflix suggestions and ChatGPT: which ones are AI, and what do they have in common?",
+        "audio": "episodes/s00e01.en.mp3",
+        "duration": 676,
+        "transcript": "transcripts/s00e01.en.json",
+        "revision": null
+      }
+    }
+  }
+]
