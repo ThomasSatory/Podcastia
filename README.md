@@ -4,6 +4,8 @@ Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupar
 
 **Les bases** : un programme d'épisodes d'environ 10 à 12 minutes sur les fondamentaux (`curriculum.yaml`, principes dans `docs/pedagogie.md`), à générer une fois puis à compléter avec les idées des auditeurs. Chacun a une fiche de révision (résumé, schémas, petite simulation, questions d'auto-évaluation).
 
+**Les parcours** : en plus des bases (débutants), d'autres programmes pour d'autres publics, au choix sur le site. Le **parcours ingénieur IA** (`curriculum-ingenieur.yaml`, 26 épisodes d'environ 20 minutes) s'adresse aux développeurs : réseaux de neurones, Transformer et attention, multimodal, RAG, agents, déploiement, MLOps. Chaque parcours a dans `config.yaml → parcours` son profil d'auditeurs, les rôles de ses personnages (mêmes voix), sa durée, ses identifiants (`ing01`…) et ses flux (`feed-ingenieur.xml`, `feed-ingenieur-en.xml`). Tout générer, en reprenant là où on s'est arrêté : `setsid nohup ./generer-parcours.sh ingenieur >/dev/null 2>&1 &` (journal `logs/parcours-ingenieur.log`) ; ou à la main : `course --parcours ingenieur --episodes 1-5`, `revision --parcours ingenieur --all`.
+
 **L'épisode de la semaine**, chaque dimanche soir, sur les papiers du lundi au dimanche (toute la semaine suivante pour l'écouter) :
 
 1. récupère les papiers de recherche IA les plus votés de la semaine sur **Hugging Face Daily Papers** (sans ceux déjà racontés) ;
