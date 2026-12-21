@@ -75,6 +75,14 @@
   .fold svg { width: .62em; height: .62em; flex: none; color: var(--ink-3); transition: transform .25s var(--ease-out), color .15s ease; }
   .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
   #bases:has(#basesList[hidden]) { padding-bottom: 48px; }
+  /* Choix du parcours : même pastille que la langue, plus grande */
+  .trksw { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; margin-top: 18px; max-width: 100%; }
+  .trksw[hidden] { display: none; }
+  .trksw button { height: 38px; padding: 0 18px; border-radius: 999px; font: 700 14px/1 var(--text); color: var(--ink-2); white-space: nowrap;
+    transition: background-color .2s var(--ease-out), color .2s var(--ease-out); }
+  .trksw button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .trksw button:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+  @media (hover: hover) { .trksw button:not([aria-pressed="true"]):hover { color: var(--ink); } }
   .count { color: var(--ink-3); font-size: 15px; font-variant-numeric: tabular-nums; }
   .meter { display: flex; align-items: center; gap: 12px; }
   .meter[hidden] { display: none; }
@@ -407,7 +415,8 @@
 
   <section id="bases">
     <div class="sh">
-      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList"><span data-i18n="basesTitle">Les bases</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p data-i18n="basesLead">Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.</p></div>
+      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList"><span id="basesTitle">Les bases</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p id="basesLead">Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.</p>
+        <div class="trksw" id="trackSw" role="group" aria-label="Parcours" hidden></div></div>
       <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
     </div>
     <div id="basesList" hidden></div>
@@ -510,11 +519,24 @@
   const toSec = d => typeof d === "number" ? d : String(d || "0").split(":").map(Number).reduce((a, b) => a * 60 + (b || 0), 0);
   /** "2026-12-14" -> date locale (pas de décalage de fuseau) ; sinon Date classique. */
   const day = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(s); };
-  const stripTitle = t => String(t || "").replace(/^Les bases \d+\/\d+ · /, "").replace(/^La semaine .+? · /, "").replace(/^(The )?week .+? · /i, "").replace(/^(The )?basics \d+\/\d+ · /i, "");
+  const stripTitle = t => String(t || "").replace(/^[^·\d]{1,30} \d+\/\d+ · /, "").replace(/^La semaine .+? · /, "").replace(/^(The )?week .+? · /i, "").replace(/^(The )?basics \d+\/\d+ · /i, "");
   const savedLang = localStorage.getItem("lang");
 
   const P = {
-    bases: [], daily: [], programme: [], current: null, curLang: null, audio, loaded: false, catalogue: false,
+    daily: [], current: null, curLang: null, audio, loaded: false, catalogue: false,
+    /** Parcours (parcours.json) : [{id, nom: {fr, en}, programme, flux}] ; le premier est « bases » (débutants). */
+    tracks: [{ id: "bases", nom: { fr: "Débutant", en: "Beginner" }, programme: "programme.json" }],
+    track: localStorage.getItem("parcours") || "bases",
+    byTrack: {}, progs: {},
+    /** Épisodes publiés et programme du parcours choisi. */
+    get bases() { return P.byTrack[P.track] || []; },
+    get programme() { return P.progs[P.track] || []; },
+    trackName: (id = P.track) => { const t = P.tracks.find(x => x.id === id); return t ? (t.nom[P.lang] || t.nom.fr) : id; },
+    setTrack(id) {
+      if (!P.tracks.some(t => t.id === id) || id === P.track) return;
+      P.track = id; localStorage.setItem("parcours", id);
+      emit("parcours", id);
+    },
     LANGS, SPEEDS,
     lang: LANGS.includes(savedLang) ? savedLang : (/^fr\b/i.test(navigator.language || "fr") ? "fr" : "en"),
     on(evt, fn) { (subs[evt] ||= []).push(fn); if (evt === "data" && P.loaded) fn(P); return P; },
@@ -536,7 +558,7 @@
       return sameM ? `${a.getDate()}–${dm(b)}` : `${dm(a)} – ${dm(b)}`;
     },
     esc: s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
-    all: () => [...P.daily, ...P.bases],
+    all: () => [...P.daily, ...Object.values(P.byTrack).flat()],
     byId: id => P.all().find(e => e.id === id),
     byGuid: g => P.all().find(e => e.guid === g),
 
@@ -557,7 +579,7 @@
     },
     /** Épisode lu par défaut : le dernier épisode de l'actualité, sinon la prochaine base non écoutée. */
     next: () => P.daily[0] || P.bases.find(e => !P.done(e)) || P.bases[0],
-    /** Programme des bases complet, publié ou non : [{n, partie (clé FR), label, titre, ep|null}] */
+    /** Programme du parcours choisi complet, publié ou non : [{n, partie (clé FR), label, titre, ep|null}] */
     syllabus() {
       const byNo = new Map(P.bases.map(e => [e.ep, e]));
       const en = P.lang === "en";
@@ -638,7 +660,7 @@
       restored = true;
     };
     document.title = e.title + " · " + T("brand");
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: T("brand"), album: e.base ? "Les bases" : "L’actualité des papiers" });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: T("brand"), album: e.base ? P.trackName(e.track) : "L’actualité des papiers" });
   }
 
   audio.onplay = audio.onpause = () => emit("play", !audio.paused);
@@ -687,10 +709,11 @@
           transcript: abs(d.transcript), revision: abs(d.revision) };
       }
       if (!Object.keys(langs).length) return null;
-      const week = c.kind === "semaine", base = c.kind === "bases";
+      // Un épisode numéroté qui n'est pas de l'actualité appartient à un parcours (kind = nom du parcours).
+      const week = c.kind === "semaine", base = !week && c.kind !== "jour" && !!+c.n;
       const m = String(c.id).match(/^(\d{4}-\d{2}-\d{2})/), date = day(c.date || (m && m[1]));
       const fr = c.langs?.fr?.audio;
-      return episode({ id: String(c.id), guid: fr ? String(fr).split("/").pop() : c.id + ".mp3", kind: c.kind, base, week,
+      return episode({ id: String(c.id), guid: fr ? String(fr).split("/").pop() : c.id + ".mp3", kind: c.kind, base, week, track: base ? c.kind : null,
         ep: +c.n || 0, part: c.part || "", date, monday: monday(m ? day(m[1]) : date),
         papers: Array.isArray(c.papers) ? c.papers : [], langs });
     }).filter(Boolean);
@@ -707,7 +730,7 @@
       const enc = it.querySelector("enclosure")?.getAttribute("url");
       if (!enc) return null;
       const date = new Date(q("pubDate")), week = !!w || /semaine/.test(guid);
-      return episode({ id, guid, kind: m || /^s00e/.test(guid) ? "bases" : week ? "semaine" : "jour", base: !!m || /^s00e/.test(guid), week,
+      return episode({ id, guid, kind: m || /^s00e/.test(guid) ? "bases" : week ? "semaine" : "jour", base: !!m || /^s00e/.test(guid), week, track: "bases",
         ep: +tag("itunes:episode") || (m ? +m[1] : 0), date, monday: monday(/^\d{4}-\d{2}-\d{2}/.test(id) ? day(id.slice(0, 10)) : date),
         langs: { fr: { title: stripTitle(title), description: q("description"), url: new URL(enc, feedUrl).href, dur: toSec(tag("itunes:duration")),
           transcript: abs(`transcripts/${id}.fr.json`), revision: null } } });
@@ -718,13 +741,16 @@
   const feedUrl = new URL(ROOT + "feed.xml", location.href).href;
   Promise.all([
     getJSON("catalogue.json").then(c => Array.isArray(c) ? c : c.episodes).catch(() => null),
-    getJSON("programme.json").catch(() => []),
-  ]).then(async ([cat, prog]) => {
-    P.programme = Array.isArray(prog) ? prog : [];
+    getJSON("parcours.json").then(l => Array.isArray(l) && l.length ? l : P.tracks).catch(() => P.tracks),
+  ]).then(async ([cat, tracks]) => {
+    P.tracks = tracks;
+    if (!tracks.some(t => t.id === P.track)) P.track = tracks[0].id;
+    const progs = await Promise.all(tracks.map(t => getJSON(t.programme).catch(() => [])));
+    tracks.forEach((t, i) => { P.progs[t.id] = Array.isArray(progs[i]) ? progs[i] : []; P.byTrack[t.id] = []; });
     let all;
     if (Array.isArray(cat)) { all = fromCatalogue(cat); P.catalogue = true; }
     else all = fromFeed(await fetch(feedUrl, { cache: "no-cache" }).then(r => r.ok ? r.text() : Promise.reject()), feedUrl);
-    P.bases = all.filter(e => e.base).sort((a, b) => a.ep - b.ep);
+    for (const e of all.filter(e => e.base).sort((a, b) => a.ep - b.ep)) (P.byTrack[e.track] ||= []).push(e);
     P.daily = all.filter(e => !e.base).sort((a, b) => b.date - a.date);
     P.loaded = true;
     emit("data", P);
@@ -777,7 +803,7 @@ const P = window.Podcast, $ = id => document.getElementById(id), esc = P.esc;
 /* —— Textes de l'interface —— */
 const I18N = {
   fr: {
-    brand: "Papiers IA de la semaine", navLabel: "Rubriques", navActu: "L’actualité", navBases: "Les bases", navIdeas: "Idées", rss: "Flux RSS", langLabel: "Langue des épisodes",
+    brand: "Papiers IA de la semaine", navLabel: "Rubriques", navActu: "L’actualité", navBases: "Les parcours", navIdeas: "Idées", rss: "Flux RSS", langLabel: "Langue des épisodes",
     actuTitle: "L’actualité des papiers",
     actuLead: "Chaque semaine, les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les papiers sont dans l’épisode.",
     basesTitle: "Les bases", basesLead: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.",
@@ -789,6 +815,11 @@ const I18N = {
     mute: "Couper le son", unmute: "Remettre le son", volume: "Volume", openCurrent: "Afficher le transcript de l’épisode en cours",
     langTo: l => l === "en" ? "Langue : français. Passer les épisodes en anglais" : "Langue : anglais. Passer les épisodes en français",
     episodes: n => `${n} épisode${n > 1 ? "s" : ""}`, heard: "écouté", heardOf: (a, b) => `${a} sur ${b} écoutés`, published: (a, b) => `${a}/${b} publiés`, soon: "à venir",
+    trackLabel: "Parcours",
+    trackTitle: { bases: "Les bases", ingenieur: "Parcours ingénieur IA" },
+    trackLead: { bases: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.",
+      ingenieur: "Pour les développeurs : l’IA moderne de l’intérieur, du neurone au déploiement. Transformer, attention, multimodal, RAG, agents, MLOps : le vrai mécanisme, calculs compris. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode." },
+    trackShort: { bases: "les bases", ingenieur: "ingénieur" },
     listened: t => `${t} écoutées`, no: n => `n° ${n}`, basesKick: n => `Les bases · n° ${n}`, week: r => `La semaine ${r}`, weekShort: "la semaine", basesShort: "les bases",
     open: "Ouvrir", listen: "Écouter", resume: t => `Reprendre à ${t}`, again: "Réécouter",
     onlyIn: l => l === "fr" ? "en français seulement" : "en anglais seulement",
@@ -807,7 +838,7 @@ const I18N = {
     revisionNote: "Fiche de révision", essentialsNote: "L’essentiel de l’épisode, papier par papier.", pdf: "PDF", abs: "Page arXiv",
   },
   en: {
-    brand: "AI Papers of the Week", navLabel: "Sections", navActu: "News", navBases: "The basics", navIdeas: "Ideas", rss: "RSS feed", langLabel: "Episode language",
+    brand: "AI Papers of the Week", navLabel: "Sections", navActu: "News", navBases: "Tracks", navIdeas: "Ideas", rss: "RSS feed", langLabel: "Episode language",
     actuTitle: "Research news",
     actuLead: "Every week, the research papers that matter, hand-picked and explained in plain words. Links to the papers are in each episode.",
     basesTitle: "The basics", basesLead: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and a study sheet for every episode.",
@@ -819,6 +850,11 @@ const I18N = {
     mute: "Mute", unmute: "Unmute", volume: "Volume", openCurrent: "Show the transcript of the current episode",
     langTo: l => l === "en" ? "Language: French. Switch episodes to English" : "Language: English. Switch episodes to French",
     episodes: n => `${n} episode${n > 1 ? "s" : ""}`, heard: "heard", heardOf: (a, b) => `${a} of ${b} heard`, published: (a, b) => `${a} of ${b} released`, soon: "coming soon",
+    trackLabel: "Track",
+    trackTitle: { bases: "The basics", ingenieur: "AI engineer track" },
+    trackLead: { bases: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and a study sheet for every episode.",
+      ingenieur: "For developers: modern AI from the inside, from the neuron to deployment. Transformers, attention, multimodal, RAG, agents, MLOps: the real mechanism, maths included. Best heard in order, with a transcript and a study sheet for every episode." },
+    trackShort: { bases: "the basics", ingenieur: "engineer" },
     listened: t => `${t} in`, no: n => `no. ${n}`, basesKick: n => `The basics · no. ${n}`, week: r => `Week of ${r}`, weekShort: "weekly", basesShort: "the basics",
     open: "Open", listen: "Play", resume: t => `Resume at ${t}`, again: "Play again",
     onlyIn: l => l === "fr" ? "French only" : "English only",
@@ -837,6 +873,9 @@ const I18N = {
     revisionNote: "Study sheet", essentialsNote: "The episode’s key points, paper by paper.", pdf: "PDF", abs: "arXiv page",
   },
 };
+/** Textes propres à un parcours (titre, chapeau, mention courte), avec repli sur le nom de parcours.json. */
+const TT = (k, id = P.track) => T(k)?.[id] ?? (k === "trackShort" ? P.trackName(id).toLowerCase() : k === "trackLead" ? "" : P.trackName(id));
+const trackKick = (id, n) => id === "bases" ? T("basesKick", n) : `${P.trackName(id)} · ${T("no", n)}`;
 const T = (k, ...a) => { const v = I18N[P.lang][k] ?? I18N.fr[k]; return typeof v === "function" ? v(...a) : v; };
 const colon = () => P.lang === "fr" ? " : " : ": ";
 const otherLang = () => P.lang === "fr" ? "en" : "fr";
@@ -873,7 +912,19 @@ function applyStatic() {
   paintFocus();
   renderSpeedMenu();
   if (!P.current) document.title = T("brand");
+  paintTracks();
 }
+
+/** Titre, chapeau et sélecteur du parcours choisi. */
+function paintTracks() {
+  $("basesTitle").textContent = TT("trackTitle");
+  $("basesLead").textContent = TT("trackLead");
+  const sw = $("trackSw");
+  sw.hidden = P.tracks.length < 2;
+  sw.setAttribute("aria-label", T("trackLabel"));
+  sw.innerHTML = P.tracks.map(t => `<button type="button" data-track="${esc(t.id)}" aria-pressed="${t.id === P.track}">${esc(P.trackName(t.id))}</button>`).join("");
+}
+$("trackSw").addEventListener("click", ev => { const b = ev.target.closest("[data-track]"); if (b) { P.setTrack(b.dataset.track); b.blur(); $("trackSw").querySelector(`[data-track="${CSS.escape(b.dataset.track)}"]`)?.focus(); } });
 
 const ICON = { play: '<path d="M7 4.5v15l12.5-7.5z"/>', pause: '<path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/>',
   vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
@@ -958,16 +1009,17 @@ function cover({ seed, pal, big, small, outline = false, label = "" }) {
 const dayNo = d => d.toLocaleDateString(P.locale(), { day: "2-digit" });
 const monthShort = d => d.toLocaleDateString(P.locale(), { month: "short" }).replace(".", "");
 const partOf = new Map();
+const partKey = (track, n) => `${track}:${n}`;
 function coverFor(e) {
-  if (e.base) return cover({ seed: e.ep, pal: palFor(partOf.get(e.ep) ?? e.part ?? ""), big: String(e.ep).padStart(2, "0"), small: T("basesShort"), label: T("basesKick", e.ep) });
+  if (e.base) return cover({ seed: e.ep, pal: palFor(partOf.get(partKey(e.track, e.ep)) ?? e.part ?? ""), big: String(e.ep).padStart(2, "0"), small: TT("trackShort", e.track), label: trackKick(e.track, e.ep) });
   const d0 = e.week ? e.monday : e.date, seed = (d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate()) % 9973;
   if (e.week) return cover({ seed, pal: WEEK_PAL, big: (P.lang === "fr" ? "S" : "W") + weekNo(e.monday), small: T("weekShort"), label: T("week", P.weekRange(e)) });
   return cover({ seed, pal: DAILY_PAL, big: dayNo(e.date), small: monthShort(e.date) + " " + e.date.getFullYear(), label: P.longDay(e.date) });
 }
-const labelColor = e => e.base ? palFor(partOf.get(e.ep) ?? e.part ?? "")[1] : (e.week ? WEEK_PAL : DAILY_PAL)[2];
+const labelColor = e => e.base ? palFor(partOf.get(partKey(e.track, e.ep)) ?? e.part ?? "")[1] : (e.week ? WEEK_PAL : DAILY_PAL)[2];
 /** Ce qu'on dit d'un épisode de l'actualité : sa semaine, ou son jour. */
 const whenOf = (e, long) => e.week ? T("week", P.weekRange(e)) : long ? P.longDay(e.date) : P.shortDay(e.date);
-const kickOf = e => e.base ? T("basesKick", e.ep) : whenOf(e, true);
+const kickOf = e => e.base ? trackKick(e.track, e.ep) : whenOf(e, true);
 /** Badge quand l'épisode n'existe pas dans la langue choisie. */
 const langBadge = e => e.lang !== P.lang ? `<span class="lb" lang="${e.lang}" title="${esc(T("onlyIn", e.lang))}">${e.lang.toUpperCase()}</span>` : "";
 const playing = e => P.current === e && !P.audio.paused;
@@ -990,7 +1042,8 @@ function render() {
   // Les listes sont redessinées : on rend le focus au même bouton.
   const a = document.activeElement, keep = a?.dataset?.open ? `[data-open="${CSS.escape(a.dataset.open)}"]` : a?.dataset?.play ? `[data-play="${CSS.escape(a.dataset.play)}"]` : null;
   const syl = P.syllabus();
-  syl.forEach(s => { partOf.set(s.n, s.partie); palFor(s.partie); });
+  for (const t of P.tracks) (P.progs[t.id] || []).forEach(s => partOf.set(partKey(t.id, s.n), s.partie || ""));
+  syl.forEach(s => palFor(s.partie));
   // Les bases, groupées par partie
   const groups = [];
   syl.forEach(s => { const g = groups.at(-1); if (g && g.partie === s.partie) g.items.push(s); else groups.push({ partie: s.partie, label: s.label, items: [s] }); });
@@ -998,7 +1051,7 @@ function render() {
     const pub = g.items.filter(s => s.ep).length;
     return `${g.label ? `<h3 class="part">${esc(g.label)}<em>${pub ? T("published", pub, g.items.length) : T("soon")}</em></h3>` : ""}<ul class="crate">`
       + g.items.map(s => s.ep ? item(s.ep, `${T("no", s.n)} · ${P.mins(s.ep)}`)
-        : `<li class="cell"><div class="item soon" aria-label="${esc(s.titre)}, ${T("soon")}">${sleeve(cover({ seed: s.n, pal: palFor(s.partie), big: String(s.n).padStart(2, "0"), small: T("soon"), outline: true, label: T("basesKick", s.n) }))}`
+        : `<li class="cell"><div class="item soon" aria-label="${esc(s.titre)}, ${T("soon")}">${sleeve(cover({ seed: s.n, pal: palFor(s.partie), big: String(s.n).padStart(2, "0"), small: T("soon"), outline: true, label: trackKick(P.track, s.n) }))}`
           + `<span class="t">${esc(s.titre)}</span><span class="m">${T("no", s.n)} · ${T("soon")}</span></div></li>`).join("") + `</ul>`;
   }).join("");
   const total = syl.length, heard = P.bases.filter(P.done).length;
@@ -1335,6 +1388,7 @@ function paintPlay(on) { $("ppi").innerHTML = on ? ICON.pause : ICON.play; $("pp
 const syncPh = () => document.documentElement.style.setProperty("--ph", $("player").classList.contains("on") ? $("player").offsetHeight + "px" : "0px");
 new ResizeObserver(syncPh).observe($("player"));
 
+P.on("parcours", () => { paintTracks(); render(); });
 P.on("data", () => { applyStatic(); render(); openFromHash(); })
  .on("progress", () => { render(); paintSheetPlay(); })
  .on("error", () => $("dailyList").innerHTML = `<li class="empty">${esc(T("error"))}</li>`);
@@ -1393,11 +1447,12 @@ $("speedMenu").addEventListener("keydown", ev => {
 });
 document.addEventListener("pointerdown", ev => { if (!$("speedMenu").hidden && !ev.target.closest(".speedwrap")) closeSpeed(false); });
 
-// —— adresses : #bases ouvre les bases, #ep=<id> ouvre le détail d'un épisode ——
+// —— adresses : #bases ouvre les parcours, #ingenieur (nom d'un parcours) les ouvre sur ce parcours, #ep=<id> ouvre le détail d'un épisode ——
 function openFromHash() {
-  if (location.hash === "#bases") setBases(true);
+  const h = location.hash.slice(1);
+  if (h === "bases" || P.tracks.some(t => t.id === h)) { setBases(true); if (h !== "bases") P.setTrack(h); } // #bases ouvre la liste sans changer de parcours
   const m = location.hash.match(/^#ep=(.+)$/);
-  if (m && P.loaded) { const e = P.byId(decodeURIComponent(m[1])); if (e && e !== sheetEp) { if (e.base) setBases(true); openSheet(e); } }
+  if (m && P.loaded) { const e = P.byId(decodeURIComponent(m[1])); if (e && e !== sheetEp) { if (e.base) { P.setTrack(e.track); setBases(true); } openSheet(e); } }
   else if (!m && sheetEp) closeSheet(true); // « retour » du navigateur ou du téléphone
 }
 addEventListener("hashchange", openFromHash); addEventListener("popstate", openFromHash); openFromHash();
