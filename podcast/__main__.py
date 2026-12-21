@@ -4,6 +4,7 @@ le script français est écrit d'abord, puis adapté en anglais ; l'audio est g�
   python -m podcast weekly                     # épisode de la semaine (le meilleur des papiers de la semaine)
   python -m podcast course --episode 1         # un épisode des bases
   python -m podcast course --all --jobs 4      # toutes les bases (scripts en parallèle, audio un par un)
+  python -m podcast course --parcours ingenieur --all --jobs 3   # le parcours ingénieur (config.yaml → parcours)
   python -m podcast revision --all --jobs 4    # fiches de révision des bases (web/revision/)
   python -m podcast feed                       # régénère flux RSS, catalogue, programme, transcripts
   python -m podcast daily                      # épisode quotidien (plus planifié)
@@ -221,28 +222,44 @@ def _publier_semaine(scripts: dict[str, dict], slug: str, noms: dict[str, str], 
     return 0
 
 
+def _selection(args, cfg) -> tuple[str, list[dict], list[dict]]:
+    """Parcours, programme complet et épisodes demandés (--episode N, --episodes 3,5-8 ou --all)."""
+    parcours = args.parcours
+    curriculum = C.load_curriculum(parcours)
+    if args.all:
+        return parcours, curriculum, curriculum
+    voulus: set[int] = set()
+    if args.episode:
+        voulus.add(args.episode)
+    for morceau in filter(None, (getattr(args, "episodes", None) or "").split(",")):
+        a, _, b = morceau.partition("-")
+        voulus.update(range(int(a), int(b or a) + 1))
+    return parcours, curriculum, [e for e in curriculum if e["number"] in voulus]
+
+
 def cmd_course(args, cfg) -> int:
-    curriculum = C.load_curriculum()
-    eps = curriculum if args.all else [e for e in curriculum if e["number"] == args.episode]
+    parcours, curriculum, eps = _selection(args, cfg)
     if not eps:
-        log.error("Épisode introuvable. Utilise --episode N ou --all.")
+        log.error("Épisode introuvable. Utilise --episode N, --episodes 1,3-5 ou --all.")
         return 1
+    tcfg = C.config_parcours(cfg, parcours)   # profil et rôles du parcours, pour l'écriture
+    track = tcfg.get("track")
     langs, total = _langs(args.lang), len(curriculum)
 
     def ecrire(ep: dict) -> dict[str, dict] | None:
-        n, slug = ep["number"], f"s00e{ep['number']:02d}"
-        log.info("Les bases, épisode %d : %s", n, ep["title"])
+        n, slug = ep["number"], C.episode_id(parcours, ep["number"], cfg)
+        log.info("Parcours %s, épisode %d : %s", parcours, n, ep["title"])
         # Notions déjà vues = celles des épisodes précédents du programme : les scripts
         # peuvent s'écrire à l'avance, dans l'ordre d'écoute, et en parallèle.
         known = [t for e in curriculum if e["number"] < n for t in e["topics"]]
 
         def fr() -> dict:
-            plan = _plan(slug, f"{ep['title']} — {ep['hook']}", ep["topics"], cfg)
+            plan = _plan(slug, f"{ep['title']} — {ep['hook']}", ep["topics"], tcfg)
             rappels = [e for e in curriculum if e["number"] in (ep.get("rappels") or []) and e["number"] < n]
             suivant = next((e for e in curriculum if e["number"] == n + 1), None)
-            return write_course(ep, known, cfg, plan, rappels, suivant, len(curriculum))
+            return write_course(ep, known, tcfg, plan, rappels, suivant, len(curriculum))
         try:
-            return _scripts(slug, langs, args.audio_only, fr, cfg)
+            return _scripts(slug, langs, args.audio_only, fr, tcfg)
         except Exception as e:  # noqa: BLE001 - un épisode en échec n'empêche pas les autres
             log.error("Épisode %d : %s", n, e)
             return None
@@ -253,41 +270,47 @@ def cmd_course(args, cfg) -> int:
     if args.script_only:
         return 1 if echecs else 0
     # L'audio reste séquentiel : une seule session Gradium à la fois.
-    base = cfg["episode"].get("course_date", "2026-12-01")
+    base = track["date"] if track else cfg["episode"].get("course_date", "2026-12-01")
     for ep, scripts in zip(eps, resultats):
         if not scripts:
             continue
-        n = ep["number"]
-        # Les bases forment un catalogue à écouter dans l'ordre : datées avant les épisodes de la semaine
-        # (le dernier épisode d'actualité reste le plus récent) et numérotées.
-        champs = {"kind": "bases", "episode": n, "date": f"{base}T{6 + n // 60:02d}:{n % 60:02d}:00"}
+        n, eid = ep["number"], C.episode_id(parcours, ep["number"], cfg)
+        # Un parcours forme un catalogue à écouter dans l'ordre : daté avant les épisodes de la semaine
+        # (le dernier épisode d'actualité reste le plus récent) et numéroté.
+        champs = {"kind": parcours, "episode": n, "date": f"{base}T{6 + n // 60:02d}:{n % 60:02d}:00"}
         for lang, script in scripts.items():
             nom = script.get("title") or (ep["title"] if lang == "fr" else ep.get("title_en", ep["title"]))
-            titre = f"Les bases {n}/{total} · {nom}" if lang == "fr" else f"Basics {n}/{total} · {nom}"
+            prefixe = (_tr_court(track, lang) if track else ("Les bases" if lang == "fr" else "Basics"))
+            titre = f"{prefixe} {n}/{total} · {nom}"
             try:
-                _audio(f"s00e{n:02d}", lang, script, cfg, titre, **champs)
+                _audio(eid, lang, script, cfg, titre, **champs)
             except Exception as e:  # noqa: BLE001
                 log.error("Audio de l'épisode %d (%s) : %s", n, lang, e)
                 echecs += 1
         build_feed(cfg)
-        C.add_concepts(ep["topics"] + _script_fr(f"s00e{n:02d}").get("new_concepts", []))
+        if not track:   # notions connues : celles du public des bases, qui sert aussi à l'épisode de la semaine
+            C.add_concepts(ep["topics"] + _script_fr(eid).get("new_concepts", []))
     return 1 if echecs else 0
+
+
+def _tr_court(track: dict, lang: str) -> str:
+    return C.par_langue(track.get("titre_court") or track["nom"], lang)
 
 
 def cmd_revision(args, cfg) -> int:
     """Fiches de révision des bases : française d'après le script, puis anglaise par traduction de la fiche."""
     from .revision import translate_fiche, write_fiche
 
-    curriculum = C.load_curriculum()
-    eps = curriculum if args.all else [e for e in curriculum if e["number"] == args.episode]
+    parcours, curriculum, eps = _selection(args, cfg)
     if not eps:
-        log.error("Épisode introuvable. Utilise --episode N ou --all.")
+        log.error("Épisode introuvable. Utilise --episode N, --episodes 1,3-5 ou --all.")
         return 1
+    tcfg = C.config_parcours(cfg, parcours)
     langs, dossier = _langs(args.lang), C.WEB_DIR / "revision"
     dossier.mkdir(parents=True, exist_ok=True)
 
     def une(ep: dict) -> bool:
-        slug = f"s00e{ep['number']:02d}"
+        slug = C.episode_id(parcours, ep["number"], cfg)
         fr_f, en_f = dossier / f"{slug}.fr.html", dossier / f"{slug}.en.html"
         try:
             if ("fr" in langs or not fr_f.exists()) and (args.force or not fr_f.exists()):
@@ -295,7 +318,7 @@ def cmd_revision(args, cfg) -> int:
                 if not script.get("lines"):
                     raise FileNotFoundError("pas de script français : lance d'abord course --script-only")
                 plan = C.read_json(C.SCRIPTS_DIR / f"{slug}.plan.json", None)
-                fr_f.write_text(write_fiche(ep, script, cfg, plan, curriculum), encoding="utf-8")
+                fr_f.write_text(write_fiche(ep, script, tcfg, plan, curriculum), encoding="utf-8")
                 log.info("Fiche : %s", fr_f)
             if "en" in langs and (args.force or not en_f.exists() or en_f.stat().st_mtime < fr_f.stat().st_mtime):
                 en_f.write_text(translate_fiche(fr_f.read_text(encoding="utf-8"), cfg), encoding="utf-8")
@@ -307,7 +330,8 @@ def cmd_revision(args, cfg) -> int:
 
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         ok = list(pool.map(une, eps))
-    build_feed(cfg)
+    if not args.no_feed:
+        build_feed(cfg)
     return 0 if all(ok) else 1
 
 
@@ -343,19 +367,26 @@ def main() -> int:
     w.add_argument("--force", action="store_true", help="refaire une semaine déjà publiée")
     w.add_argument("--audio-only", action="store_true", help="synthétise l'audio du script de la semaine déjà écrit")
     w.add_argument("--lang", choices=["fr", "en", "all"], default="all")
-    c = sub.add_parser("course", help="les bases")
+    parcours = C.noms_parcours(C.load_config())
+    c = sub.add_parser("course", help="les épisodes d'un parcours (les bases par défaut)")
+    c.add_argument("--parcours", choices=parcours, default=C.BASES)
     c.add_argument("--episode", type=int)
+    c.add_argument("--episodes", help="liste, par exemple 1,3-5")
     c.add_argument("--all", action="store_true")
     c.add_argument("--script-only", action="store_true")
     c.add_argument("--audio-only", action="store_true", help="synthétise l'audio à partir des scripts déjà écrits")
     c.add_argument("--lang", choices=["fr", "en", "all"], default="all")
     c.add_argument("--jobs", type=int, default=1, help="scripts écrits en parallèle (l'audio reste séquentiel)")
-    r = sub.add_parser("revision", help="fiches de révision des bases (web/revision/)")
+    r = sub.add_parser("revision", help="fiches de révision d'un parcours (web/revision/)")
+    r.add_argument("--parcours", choices=parcours, default=C.BASES)
     r.add_argument("--episode", type=int)
+    r.add_argument("--episodes", help="liste, par exemple 1,3-5")
     r.add_argument("--all", action="store_true")
     r.add_argument("--lang", choices=["fr", "en", "all"], default="all")
     r.add_argument("--jobs", type=int, default=1)
     r.add_argument("--force", action="store_true", help="réécrit les fiches existantes")
+    r.add_argument("--no-feed", action="store_true",
+                   help="ne republie pas le site (la prochaine publication copiera les fiches)")
     sub.add_parser("feed", help="régénère flux RSS, catalogue, programme et transcripts")
     i = sub.add_parser("idees", help="boîte à idées : liste, ou change un statut")
     i.add_argument("id", type=int, nargs="?")

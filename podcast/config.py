@@ -36,9 +36,53 @@ def load_config() -> dict[str, Any]:
         return yaml.safe_load(f)
 
 
-def load_curriculum() -> list[dict[str, Any]]:
-    with open(ROOT / "curriculum.yaml", encoding="utf-8") as f:
+def load_curriculum(parcours: str | None = None) -> list[dict[str, Any]]:
+    """Programme d'un parcours : les bases (défaut, curriculum.yaml) ou un parcours de config.yaml → parcours."""
+    nom = "curriculum.yaml"
+    if parcours and parcours != BASES:
+        nom = load_config()["parcours"][parcours]["curriculum"]
+    with open(ROOT / nom, encoding="utf-8") as f:
         return yaml.safe_load(f)["episodes"]
+
+
+# --- Parcours ------------------------------------------------------------------
+# « bases » : le parcours d'origine, pour débutants (épisodes s00eNN). Les autres parcours (config.yaml → parcours)
+# ont leur programme, leur profil d'auditeurs, les rôles de leurs personnages et leur durée ; épisodes <prefixe>NN.
+
+BASES = "bases"
+
+
+def noms_parcours(cfg: dict[str, Any]) -> list[str]:
+    return [BASES, *(cfg.get("parcours") or {})]
+
+
+def episode_id(parcours: str | None, n: int, cfg: dict[str, Any] | None = None) -> str:
+    if not parcours or parcours == BASES:
+        return f"s00e{n:02d}"
+    cfg = cfg or load_config()
+    return f"{cfg['parcours'][parcours]['prefixe']}{n:02d}"
+
+
+def parcours_de(eid: str, cfg: dict[str, Any]) -> str | None:
+    """Parcours d'un identifiant d'épisode (None : épisode de la semaine)."""
+    if eid.startswith("s00e"):
+        return BASES
+    for nom, p in (cfg.get("parcours") or {}).items():
+        reste = eid[len(p["prefixe"]):]
+        if eid.startswith(p["prefixe"]) and reste.isdigit():
+            return nom
+    return None
+
+
+def config_parcours(cfg: dict[str, Any], parcours: str | None) -> dict[str, Any]:
+    """Configuration vue par l'écriture d'un parcours : profil, rôles des personnages et réglages propres
+    (cfg["track"]). Les bases gardent la configuration telle quelle (cfg["track"] absent)."""
+    if not parcours or parcours == BASES:
+        return cfg
+    p = cfg["parcours"][parcours]
+    roles = p.get("roles") or {}
+    speakers = [{**s, "role": roles.get(s["name"], s["role"])} for s in cfg["speakers"]]
+    return {**cfg, "profile": p["profile"], "speakers": speakers, "track": {"nom": parcours, **p}}
 
 
 def read_json(path: Path, default: Any) -> Any:

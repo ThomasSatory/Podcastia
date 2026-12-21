@@ -137,9 +137,31 @@ def _dialogue(script: dict) -> str:
     return "\n".join(f"{l['speaker']} : {clean_text(l['text'])}" for l in script["lines"])
 
 
+EXIGENCES_INGENIEUR = {
+    "     une notion (par exemple la température d'un modèle, un découpage en tokens) ; sinon aucune. Accessible au clavier.":
+    "     une notion (par exemple la température d'un modèle, un découpage en tokens, un calcul d'attention sur trois tokens) ;\n"
+    "     sinon aucune. Accessible au clavier.",
+    "- Langage clair pour un public non développeur, sans jargon non expliqué, fidèle au contenu de l'épisode.":
+    "- Public : des développeurs. Vocabulaire exact du domaine (termes anglais d'usage), formules clés écrites en HTML simple\n"
+    "  (<code>, <sub>, <sup>, par exemple softmax(QK<sup>T</sup> / √d<sub>k</sub>) V) avec chaque symbole expliqué,\n"
+    "  ordres de grandeur réels ; au plus un très court extrait de pseudo-code ou de Python (5 lignes) s'il éclaire\n"
+    "  le mécanisme. Fidèle au contenu de l'épisode.",
+}
+
+
+def _exigences(cfg: dict[str, Any]) -> str:
+    if not cfg.get("track"):
+        return EXIGENCES
+    out = EXIGENCES
+    for a, b in EXIGENCES_INGENIEUR.items():
+        assert a in out, a
+        out = out.replace(a, b)
+    return out.replace("l'exemple du quotidien de l'épisode", "l'exemple de l'épisode")
+
+
 def write_fiche(ep: dict[str, Any], script: dict, cfg: dict[str, Any], plan: dict | None = None,
                 curriculum: list[dict] | None = None) -> str:
-    """Fiche de révision française d'un épisode des bases, d'après son script."""
+    """Fiche de révision française d'un épisode (bases ou autre parcours), d'après son script."""
     objectifs = ep.get("objectifs") or []
     principes = pedagogie(r"fiche|révision|revision")
     exemples = ""
@@ -153,15 +175,17 @@ def write_fiche(ep: dict[str, Any], script: dict, cfg: dict[str, Any], plan: dic
         voisins = "".join([
             ("Épisodes rappelés : " + " ; ".join(f"{e['number']}. {e['title']}" for e in avant) + "\n") if avant else "",
             (f"Épisode suivant : {apres[0]['number']}. {apres[0]['title']}\n") if apres else ""])
-    prompt = f"""Écris la fiche de révision de l'épisode {ep['number']} des « bases », un podcast qui enseigne l'IA
-à une équipe de curieux de tech, pour la plupart non développeurs. La fiche se lit à côté du transcript, pour
+    serie = (f"du parcours « {C.par_langue(cfg['track']['nom'], 'fr')} », un podcast qui fait comprendre l'IA moderne de "
+             "l'intérieur à des développeurs" if cfg.get("track") else
+             "des « bases », un podcast qui enseigne l'IA\nà une équipe de curieux de tech, pour la plupart non développeurs")
+    prompt = f"""Écris la fiche de révision de l'épisode {ep['number']} {serie}. La fiche se lit à côté du transcript, pour
 retenir l'épisode ou l'apprendre par écrit quand on préfère lire.
 
 Titre : {script.get('title') or ep['title']}
 Notions : {', '.join(ep['topics'])}
 {"Objectifs d'apprentissage : " + "; ".join(objectifs) if objectifs else ""}
 {voisins}{exemples}{("Principes pédagogiques à appliquer (docs/pedagogie.md) :" + chr(10) + principes + chr(10)) if principes else ""}
-{EXIGENCES}
+{_exigences(cfg)}
 
 Langue : français.
 Renvoie uniquement le document HTML, sans texte autour.

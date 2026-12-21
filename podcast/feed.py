@@ -92,11 +92,14 @@ def _script(eid: str, lang: str) -> dict | None:
 
 # --- Flux RSS ------------------------------------------------------------------
 
-def _rss(cfg: dict[str, Any], eps: list[dict], lang: str) -> str:
+def _rss(cfg: dict[str, Any], eps: list[dict], lang: str, track: dict | None = None) -> str:
     pc = cfg["podcast"]
     base = pc["base_url"].rstrip("/")
     titre = pc["title"] if lang == "fr" else pc.get("title_en", pc["title"])
     desc = pc["description"] if lang == "fr" else pc.get("description_en", pc["description"])
+    if track:
+        titre = f"{titre} · {C.par_langue(track['nom'], lang)}"
+        desc = C.par_langue(track.get("description") or desc, lang)
     items = []
     for e in eps:
         v = e["langs"].get(lang)
@@ -148,12 +151,19 @@ def build_feed(cfg: dict[str, Any]) -> None:
     eps = sorted(load_episodes(), key=lambda e: e["date"], reverse=True)
     C.write_json(C.EPISODES_FILE, eps)  # migration enregistrée
     C.PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
-    (C.PUBLIC_DIR / "feed.xml").write_text(_rss(cfg, eps, "fr"), encoding="utf-8")
-    (C.PUBLIC_DIR / "feed-en.xml").write_text(_rss(cfg, eps, "en"), encoding="utf-8")
+    autres = cfg.get("parcours") or {}
+    # Flux principal : les bases et l'actualité ; chaque autre parcours a ses flux (feed-<parcours>.xml, -en.xml).
+    principaux = [e for e in eps if e.get("kind") not in autres]
+    (C.PUBLIC_DIR / "feed.xml").write_text(_rss(cfg, principaux, "fr"), encoding="utf-8")
+    (C.PUBLIC_DIR / "feed-en.xml").write_text(_rss(cfg, principaux, "en"), encoding="utf-8")
+    for nom, track in autres.items():
+        siens = [e for e in eps if e.get("kind") == nom]
+        (C.PUBLIC_DIR / f"feed-{nom}.xml").write_text(_rss(cfg, siens, "fr", track), encoding="utf-8")
+        (C.PUBLIC_DIR / f"feed-{nom}-en.xml").write_text(_rss(cfg, siens, "en", track), encoding="utf-8")
     _copier_web()
 
-    curriculum = load_curriculum()
-    parties = {c["number"]: c.get("part", "") for c in curriculum}
+    programmes = {nom: load_curriculum(nom) for nom in C.noms_parcours(cfg)}
+    parties = {(nom, c["number"]): c.get("part", "") for nom, cur in programmes.items() for c in cur}
     catalogue = []
     for e in eps:
         langs = {}
@@ -170,15 +180,30 @@ def build_feed(cfg: dict[str, Any]) -> None:
         item = {"id": e["id"], "kind": e.get("kind", "semaine"), "date": e["date"]}
         if e.get("episode"):
             item["n"] = int(e["episode"])
-            item["part"] = parties.get(int(e["episode"]), "")
+            item["part"] = parties.get((item["kind"], int(e["episode"])), "")
         if e.get("kind") == "semaine":
             item["papers"] = [{k: p[k] for k in ("title", "url", "pdf") if k in p} for p in e.get("papers", [])]
         item["langs"] = langs
         catalogue.append(item)
     C.write_json(C.PUBLIC_DIR / "catalogue.json", catalogue)
 
-    # Programme des bases (parties, titres, épisodes déjà publiés), lu par la page et le widget.
-    publies = {int(e["episode"]): e["langs"] for e in eps if e.get("episode")}
+    # Programme de chaque parcours (parties, titres, épisodes déjà publiés), lu par la page et le widget :
+    # programme.json (les bases) et programme-<parcours>.json.
+    for nom, curriculum in programmes.items():
+        _programme(nom, curriculum, eps)
+    # Liste des parcours pour la page : nom affiché, programme, flux.
+    liste = [{"id": C.BASES, "nom": {"fr": "Débutant", "en": "Beginner"}, "programme": "programme.json",
+              "flux": {"fr": "feed.xml", "en": "feed-en.xml"}}]
+    for nom, track in autres.items():
+        noms = track["nom"] if isinstance(track["nom"], dict) else {"fr": track["nom"], "en": track["nom"]}
+        liste.append({"id": nom, "nom": noms, "programme": f"programme-{nom}.json",
+                      "flux": {"fr": f"feed-{nom}.xml", "en": f"feed-{nom}-en.xml"}})
+    C.write_json(C.PUBLIC_DIR / "parcours.json", liste)
+    log.info("Site : %d épisodes, flux fr/en, catalogue et programmes à jour", len(eps))
+
+
+def _programme(nom: str, curriculum: list[dict], eps: list[dict]) -> None:
+    publies = {int(e["episode"]): e["langs"] for e in eps if e.get("episode") and e.get("kind", C.BASES) == nom}
     programme = []
     for c in curriculum:
         p = {"n": c["number"], "partie": c.get("part", ""), "titre": c["title"],
@@ -190,5 +215,5 @@ def build_feed(cfg: dict[str, Any]) -> None:
         if en := publies.get(c["number"], {}).get("en"):
             p["fichier_en"] = en["file"]
         programme.append(p)
-    C.write_json(C.PUBLIC_DIR / "programme.json", programme)
-    log.info("Site : %d épisodes, flux fr/en, catalogue et programme à jour", len(eps))
+    fichier = "programme.json" if nom == C.BASES else f"programme-{nom}.json"
+    C.write_json(C.PUBLIC_DIR / fichier, programme)

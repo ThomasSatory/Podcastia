@@ -100,3 +100,35 @@ llm:
   command: "/usr/local/bin/claude"      # chemin complet conseillé dans le cron, ex. /home/toam/.local/bin/claude
   model: null            # ex. "sonnet" ou "opus" ; null = modèle par défaut
   timeout_seconds: 1200
+
+# Parcours en plus des bases (les bases, pour débutants : curriculum.yaml, profile et speakers ci-dessus).
+# Sur le site, on choisit son parcours. Chaque parcours a son programme, ses auditeurs, les rôles de ses
+# personnages (mêmes voix) et sa durée. Génération : python -m podcast course --parcours <nom> --all
+parcours:
+  ingenieur:
+    nom: {fr: "Ingénieur IA", en: "AI engineer"}
+    serie: {fr: "le parcours ingénieur", en: "the engineer track"}   # nom de la série dans le dialogue
+    titre_court: {fr: "Ingénieur", en: "Engineer"}                   # préfixe des titres : « Ingénieur 3/26 · … »
+    curriculum: "curriculum-ingenieur.yaml"
+    prefixe: "ing"            # identifiants des épisodes : ing01, ing02…
+    date: "2026-11-01"        # date affichée (avant les bases et l'actualité)
+    minutes: [18, 22]         # durée visée
+    min_mots: 3000            # en dessous, le script est développé par une seconde passe
+    profile: >
+      Des développeurs qui utilisent au quotidien des assistants de code comme Claude Code et veulent comprendre
+      ce qu'il y a sous le capot, assez pour travailler dans une équipe de R&D en IA : comment un modèle est
+      construit, entraîné, rendu multimodal, intégré dans un système (RAG, agents) et déployé. Ils savent programmer
+      et connaissent le web, les API, les bases de données, les caches, la CI/CD. Leurs maths sont celles d'un
+      ingénieur un peu rouillé (vecteurs, matrices, dérivées, probabilités) : on peut s'en servir à condition de les
+      rappeler. Ils veulent le vrai mécanisme, avec les termes exacts et les ordres de grandeur, pas une métaphore
+      qui le remplace.
+    roles:
+      Camille:
+        fr: "ingénieure en machine learning et pédagogue : explique les mécanismes avec précision, déroule les calculs pas à pas avec de petits nombres, s'appuie sur des analogies tirées du développement logiciel"
+        en: "machine learning engineer and teacher: explains mechanisms precisely, walks through calculations step by step with small numbers, uses analogies from software development"
+      Hugo:
+        fr: "développeur qui utilise Claude Code au quotidien et veut comprendre ce qu'il y a sous le capot : pose les questions concrètes d'un développeur, fait des parallèles avec le code qu'il connaît, demande comment ça se passe en pratique"
+        en: "developer who uses Claude Code every day and wants to understand what is under the hood: asks a developer's concrete questions, draws parallels with the code he knows, asks how things work in practice"
+      Léa:
+        fr: "chercheuse en IA : apporte la précision, l'état de l'art et l'histoire des idées, signale ce qui est simplifié, les débats ouverts et les pièges"
+        en: "AI researcher: adds precision, the state of the art and the history of ideas, flags what is simplified, open debates and pitfalls"

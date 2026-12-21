@@ -1,0 +1,354 @@
+# Parcours « Ingénieur IA » : comprendre l'IA moderne de l'intérieur, pour des développeurs.
+#
+# Public : des développeurs qui utilisent des outils comme Claude Code au quotidien et veulent savoir ce qu'il y a
+# sous le capot : architecture, entraînement, multimodal, déploiement.
+# Réglages du parcours (profil, rôles, durée) : config.yaml → parcours.ingenieur.
+#
+# Même schéma d'épisode que curriculum.yaml (number, part, part_en, title, title_en, topics, hook, objectifs, rappels),
+# avec les mêmes principes (une idée centrale, du concret vers l'abstrait, rappels espacés) ; ici les exemples
+# viennent du développement logiciel et les formules sont permises, dites à voix haute.
+#
+# Génération : python -m podcast course --parcours ingenieur --episode N
+
+episodes:
+  # —— Partie 1 : remise à niveau machine learning ——
+  - number: 1
+    part: "Remise à niveau ML"
+    part_en: "Machine learning refresher"
+    title: "Du perceptron au réseau profond"
+    title_en: "From the perceptron to deep networks"
+    topics: [perceptron et somme pondérée, fonctions d'activation et non-linéarité, couches et réseau profond, fonction de perte, softmax et entropie croisée, rétropropagation et règle de dérivation en chaîne]
+    hook: "Un classifieur qui distingue un chihuahua d'un muffin, ouvert couche par couche : où est l'apprentissage, au juste ?"
+    objectifs:
+      - "écrire de tête le calcul d'un neurone (somme pondérée, biais, activation) et dire à quoi sert la non-linéarité"
+      - "expliquer ce que mesure une fonction de perte, et pourquoi l'entropie croisée pour une classification"
+      - "dérouler le principe de la rétropropagation : le gradient de la perte remonte les couches par la règle de la chaîne"
+
+  - number: 2
+    part: "Remise à niveau ML"
+    part_en: "Machine learning refresher"
+    title: "Entraîner en pratique : optimiseurs, hyperparamètres, surapprentissage"
+    title_en: "Training in practice: optimizers, hyperparameters, overfitting"
+    topics: [descente de gradient stochastique et mini-batch, taux d'apprentissage et warmup, Adam et AdamW, époques, jeux d'entraînement validation et test, surapprentissage, régularisation et dropout]
+    hook: "Pourquoi le même réseau, avec les mêmes données, peut apprendre parfaitement ou ne rien apprendre du tout selon trois réglages."
+    objectifs:
+      - "expliquer le rôle du taux d'apprentissage et de la taille de batch, et les symptômes d'un mauvais réglage"
+      - "dire ce qu'Adam ajoute à la descente de gradient simple"
+      - "lire une courbe de perte d'entraînement et de validation pour diagnostiquer un surapprentissage"
+    rappels: [1]
+
+  - number: 3
+    part: "Remise à niveau ML"
+    part_en: "Machine learning refresher"
+    title: "Tout est tenseur : matrices, GPU et frameworks"
+    title_en: "Everything is a tensor: matrices, GPUs and frameworks"
+    topics: [vecteurs matrices et tenseurs, une couche comme produit matriciel, batch comme dimension supplémentaire, pourquoi les GPU, précision numérique float32 bfloat16, PyTorch et la différenciation automatique]
+    hook: "Une couche de réseau, c'est une multiplication de matrices : et c'est pour ça que Nvidia vaut des milliers de milliards."
+    objectifs:
+      - "relier une couche dense à un produit matriciel et suivre les dimensions d'un batch à travers elle"
+      - "expliquer pourquoi un GPU calcule ces opérations bien plus vite qu'un CPU"
+      - "dire ce que fait la différenciation automatique de PyTorch quand on appelle backward"
+    rappels: [1, 2]
+
+  # —— Partie 2 : le Transformer de l'intérieur ——
+  - number: 4
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "La tokenisation : du texte aux entiers"
+    title_en: "Tokenization: from text to integers"
+    topics: [pourquoi ni caractères ni mots entiers, Byte Pair Encoding, vocabulaire et identifiants de tokens, tokens spéciaux, effets de bord sur les nombres le code et les langues, coût en tokens]
+    hook: "Pourquoi un modèle capable d'écrire du code a du mal à compter les r de « strawberry »."
+    objectifs:
+      - "dérouler l'algorithme BPE sur un petit exemple"
+      - "expliquer pourquoi le découpage en tokens influence le coût, la longueur de contexte et certaines erreurs"
+      - "dire à quoi servent les tokens spéciaux (début, fin, rôles d'une conversation)"
+    rappels: [3]
+
+  - number: 5
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Les embeddings : le sens en coordonnées"
+    title_en: "Embeddings: meaning as coordinates"
+    topics: [table d'embedding, vecteurs denses et dimensions, similarité cosinus, embeddings appris pendant l'entraînement, embeddings de tokens et embeddings de phrases, modèles d'embedding pour la recherche]
+    hook: "L'embedding d'un moteur de recherche sémantique et celui du premier étage d'un LLM portent le même nom : ce n'est pas tout à fait la même chose."
+    objectifs:
+      - "expliquer ce qu'est une table d'embedding et comment ses valeurs sont apprises"
+      - "calculer et interpréter une similarité cosinus"
+      - "distinguer l'embedding d'un token dans un LLM et l'embedding d'une phrase produit par un modèle d'embedding"
+    rappels: [3, 4]
+
+  - number: 6
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "L'attention : requêtes, clés et valeurs"
+    title_en: "Attention: queries, keys and values"
+    topics: [le problème du contexte, requête clé et valeur, produit scalaire et mise à l'échelle, softmax, somme pondérée des valeurs, attention multi-têtes, coût quadratique]
+    hook: "Une HashMap où l'on ne cherche pas une clé exacte, mais toutes les clés qui ressemblent un peu à la question."
+    objectifs:
+      - "dérouler le calcul de l'attention : scores Q·K, division par racine de d, softmax, somme pondérée des V"
+      - "expliquer ce qu'apportent plusieurs têtes d'attention"
+      - "dire pourquoi le coût de l'attention croît avec le carré de la longueur du contexte"
+    rappels: [5]
+
+  - number: 7
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Le bloc Transformer : la pièce qu'on empile"
+    title_en: "The Transformer block: the piece you stack"
+    topics: [encodage de position absolu et RoPE appliqué aux requêtes et clés, couche feed-forward, connexions résiduelles, normalisation de couche (LayerNorm, RMSNorm, pré-normalisation), empilement des blocs, tête de sortie vers le vocabulaire]
+    hook: "Un GPT, c'est le même bloc copié des dizaines de fois : qu'y a-t-il dedans, à part l'attention ?"
+    objectifs:
+      - "suivre un token de l'embedding jusqu'aux logits de sortie à travers un bloc"
+      - "expliquer le rôle des connexions résiduelles et de la normalisation pour entraîner un réseau profond"
+      - "dire pourquoi l'attention seule ignore l'ordre des mots, et comment l'encodage de position le corrige"
+    rappels: [6]
+
+  - number: 8
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Encodeur, décodeur : BERT, GPT et T5"
+    title_en: "Encoder, decoder: BERT, GPT and T5"
+    topics: [le Transformer d'origine pour la traduction, encodeur à attention bidirectionnelle et BERT avec ses mots masqués, décodeur et masque causal, attention croisée, GPT et la prédiction du token suivant, pourquoi les LLM actuels sont des décodeurs]
+    hook: "« Attention is all you need » décrivait un encodeur et un décodeur : pourquoi GPT a gardé seulement la moitié."
+    objectifs:
+      - "distinguer encodeur, décodeur et encodeur-décodeur, avec un exemple de modèle pour chacun"
+      - "expliquer ce que fait le masque causal et pourquoi il permet d'entraîner sur toutes les positions à la fois"
+      - "choisir entre un modèle de type encodeur et un décodeur pour une tâche donnée (classer, chercher, générer)"
+    rappels: [6, 7]
+
+  - number: 9
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Générer du texte : logits, échantillonnage et KV cache"
+    title_en: "Generating text: logits, sampling and the KV cache"
+    topics: [boucle autorégressive, logits et softmax, température, top-k et top-p, décodage glouton, KV cache, phase de prefill et phase de décodage]
+    hook: "Pourquoi la première réponse de Claude Code met du temps à arriver, puis défile vite."
+    objectifs:
+      - "décrire la boucle de génération token par token"
+      - "expliquer l'effet de la température et du top-p sur la distribution"
+      - "expliquer ce que le KV cache évite de recalculer, et la différence entre prefill et décodage"
+    rappels: [7, 8]
+
+  - number: 10
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Le pré-entraînement et les lois d'échelle"
+    title_en: "Pre-training and scaling laws"
+    topics: [données du pré-entraînement et nettoyage, objectif de prédiction du token suivant, calcul en FLOPs (environ six fois paramètres fois tokens), lois d'échelle, compromis Chinchilla entre taille et données, entraînement distribué sur des milliers de GPU]
+    hook: "Des mois de calcul et des dizaines de millions d'euros pour une seule tâche : deviner le mot suivant."
+    objectifs:
+      - "expliquer d'où vient la connaissance d'un modèle de base et ce qu'il sait faire, ou pas, avant la mise au point"
+      - "énoncer l'idée des lois d'échelle et du compromis de Chinchilla"
+      - "citer les grandes façons de répartir un entraînement sur plusieurs GPU (parallélisme de données, de tenseurs, de pipeline, partage des états façon ZeRO ou FSDP)"
+    rappels: [3, 8]
+
+  - number: 11
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Le post-entraînement : du modèle brut à l'assistant"
+    title_en: "Post-training: from raw model to assistant"
+    topics: [fine-tuning supervisé sur des instructions, format de conversation et rôles, modèle de récompense, RLHF, DPO, données synthétiques, apprentissage par renforcement sur des tâches vérifiables, modèles de raisonnement]
+    hook: "Un modèle de base à qui l'on demande une recette continue la page de forum : comment en fait-on un assistant ?"
+    objectifs:
+      - "décrire les étapes du post-entraînement : SFT, préférences, renforcement"
+      - "expliquer ce que DPO simplifie par rapport au RLHF classique"
+      - "dire comment le renforcement sur des tâches vérifiables produit des modèles qui raisonnent plus longtemps"
+    rappels: [10]
+
+  - number: 12
+    part: "Le Transformer de l'intérieur"
+    part_en: "Inside the Transformer"
+    title: "Plus grand, plus long : mixture of experts et contexte long"
+    title_en: "Bigger and longer: mixture of experts and long context"
+    topics: [paramètres totaux et actifs, mixture of experts et routeur, coût d'inférence, fenêtre de contexte, attention efficace (FlashAttention) et extension de RoPE, perte d'information au milieu du contexte]
+    hook: "Un modèle de mille milliards de paramètres qui n'en utilise qu'une fraction par token : comment, et pourquoi ?"
+    objectifs:
+      - "expliquer le fonctionnement d'une couche mixture of experts : moins de calcul par token, mais tous les experts restent en mémoire"
+      - "dire ce qui limite la longueur de contexte et quelles techniques la repoussent"
+      - "savoir pourquoi un contexte d'un million de tokens ne veut pas dire que tout y est bien exploité"
+    rappels: [6, 7, 9]
+
+  # —— Partie 3 : le multimodal ——
+  - number: 13
+    part: "Le multimodal"
+    part_en: "Multimodal AI"
+    title: "La vision : des convolutions aux Vision Transformers"
+    title_en: "Vision: from convolutions to Vision Transformers"
+    topics: [image comme tenseur, convolution et filtres, pooling et hiérarchie de motifs, CNN classiques, Vision Transformer et patches, transfer learning]
+    hook: "Les premiers classifieurs d'images faisaient glisser des filtres sur l'image ; les modèles récents la découpent en petits carrés qu'ils lisent comme des mots."
+    objectifs:
+      - "expliquer ce que calcule une convolution et ce qu'apprennent les filtres des premières et dernières couches"
+      - "décrire comment un Vision Transformer transforme une image en séquence de patches"
+      - "dire ce qu'est le transfer learning et pourquoi on part presque toujours d'un modèle pré-entraîné"
+    rappels: [3, 7]
+
+  - number: 14
+    part: "Le multimodal"
+    part_en: "Multimodal AI"
+    title: "CLIP : texte et images dans le même espace"
+    title_en: "CLIP: text and images in the same space"
+    topics: [deux encodeurs, apprentissage contrastif, paires image et légende, espace d'embedding partagé, classification zero-shot, recherche d'images par le texte]
+    hook: "Chercher « chien qui fait du skate » dans ta photothèque sans qu'aucune photo n'ait été étiquetée."
+    objectifs:
+      - "expliquer l'apprentissage contrastif avec des paires image et texte"
+      - "décrire comment CLIP classe une image dans des catégories qu'il n'a jamais vues à l'entraînement"
+      - "relier l'espace partagé de CLIP aux embeddings et à la recherche par similarité"
+    rappels: [5, 13]
+
+  - number: 15
+    part: "Le multimodal"
+    part_en: "Multimodal AI"
+    title: "L'audio : comment un modèle entend et parle"
+    title_en: "Audio: how a model hears and speaks"
+    topics: [signal et échantillonnage, spectrogramme et échelle de Mel, reconnaissance vocale et Whisper, codecs neuronaux et tokens audio, synthèse vocale, modèles de dialogue vocal en temps réel]
+    hook: "Les voix de ce podcast sont générées par un modèle : comment passe-t-on d'un texte à une onde sonore, et l'inverse ?"
+    objectifs:
+      - "expliquer ce qu'est un spectrogramme et pourquoi c'est l'entrée naturelle d'un modèle audio"
+      - "décrire l'architecture de Whisper (encodeur audio, décodeur texte)"
+      - "expliquer comment un codec neuronal transforme l'audio en tokens qu'un modèle de langue peut prédire"
+    rappels: [8, 13]
+
+  - number: 16
+    part: "Le multimodal"
+    part_en: "Multimodal AI"
+    title: "Les modèles nativement multimodaux et la vidéo"
+    title_en: "Natively multimodal models and video"
+    topics: [encodeur de vision branché sur un LLM, projection dans l'espace des embeddings de tokens, entraînement multimodal natif, vidéo comme suite d'images, coût en tokens d'une image ou d'une vidéo, limites actuelles]
+    hook: "Quand tu colles une capture d'écran dans Claude, que devient-elle avant d'arriver au modèle ?"
+    objectifs:
+      - "décrire comment une image devient une suite de tokens que le LLM lit comme du texte"
+      - "expliquer pourquoi la vidéo coûte cher et comment on la sous-échantillonne"
+      - "distinguer un modèle assemblé de briques séparées et un modèle entraîné multimodal dès le départ"
+    rappels: [13, 14, 15]
+
+  - number: 17
+    part: "Le multimodal"
+    part_en: "Multimodal AI"
+    title: "La diffusion : générer des images à partir du bruit"
+    title_en: "Diffusion: generating images from noise"
+    topics: [processus de bruitage, apprendre à débruiter et générer pas à pas, conditionnement par le texte, diffusion latente et autoencodeur, guidance, transformers de diffusion et vidéo]
+    hook: "Pour apprendre à dessiner, le modèle apprend d'abord à nettoyer une image couverte de neige."
+    objectifs:
+      - "expliquer le principe de la diffusion : ajouter du bruit, apprendre à l'enlever, générer en partant du bruit pur"
+      - "dire comment le texte guide la génération"
+      - "expliquer pourquoi on diffuse dans un espace latent plutôt que sur les pixels"
+    rappels: [8, 13, 14]
+
+  # —— Partie 4 : construire avec les LLM ——
+  - number: 18
+    part: "Construire avec les LLM"
+    part_en: "Building with LLMs"
+    title: "Une RAG de bout en bout"
+    title_en: "RAG, end to end"
+    topics: [découpage des documents, indexation et base vectorielle, recherche approximative HNSW, recherche hybride avec BM25, reranking, construction du prompt]
+    hook: "Une RAG répond à côté une fois sur cinq : à quelle étape du pipeline ça casse ?"
+    objectifs:
+      - "décrire chaque étape d'une RAG et les choix qu'elle impose (taille des morceaux, modèle d'embedding, nombre de résultats)"
+      - "expliquer ce qu'apportent la recherche hybride et le reranking"
+      - "mesurer la qualité de la recherche (rappel à k) avant de regarder la réponse"
+    rappels: [5, 12]
+
+  - number: 19
+    part: "Construire avec les LLM"
+    part_en: "Building with LLMs"
+    title: "Tool use, MCP et agents : ce qui se passe côté modèle"
+    title_en: "Tool use, MCP and agents: what happens on the model's side"
+    topics: [appel d'outil comme texte structuré, schéma JSON des outils dans le prompt, boucle agentique, Model Context Protocol, skills et chargement progressif du contexte, gestion du contexte d'un agent et sous-agents, sorties structurées et décodage contraint]
+    hook: "Quand Claude Code lance une commande, le modèle n'exécute rien : il écrit une demande. Qui fait le reste ?"
+    objectifs:
+      - "expliquer qu'un appel d'outil est un texte structuré généré par le modèle et exécuté par le programme hôte"
+      - "décrire la boucle d'un agent et où MCP s'y place"
+      - "dire pourquoi la gestion du contexte (skills, résumés, sous-agents) est le nerf de la guerre d'un agent"
+    rappels: [4, 11, 12]
+
+  - number: 20
+    part: "Construire avec les LLM"
+    part_en: "Building with LLMs"
+    title: "Évaluer un système LLM"
+    title_en: "Evaluating an LLM system"
+    topics: [pourquoi les tests unitaires ne suffisent pas, jeu d'évaluation métier, métriques automatiques, LLM juge et ses biais, évaluation humaine, benchmarks publics et contamination, régression entre versions]
+    hook: "Tu changes une ligne du prompt système : comment sais-tu que tu n'as rien cassé ailleurs ?"
+    objectifs:
+      - "construire un petit jeu d'évaluation représentatif d'un cas d'usage"
+      - "utiliser un LLM comme juge en connaissant ses biais"
+      - "lire un benchmark public avec méfiance (contamination, écart avec ton usage)"
+    rappels: [18, 19]
+
+  - number: 21
+    part: "Construire avec les LLM"
+    part_en: "Building with LLMs"
+    title: "Prompt, RAG ou fine-tuning : choisir son levier"
+    title_en: "Prompting, RAG or fine-tuning: choosing your lever"
+    topics: [ce que chaque levier change, fine-tuning complet, LoRA et adaptateurs, QLoRA : LoRA sur un modèle compressé en 4 bits, distillation, préparer un jeu de fine-tuning, coût, oubli catastrophique]
+    hook: "Ton équipe veut « fine-tuner un modèle sur la doc interne » : est-ce vraiment ce qu'il faut ?"
+    objectifs:
+      - "choisir entre prompt, RAG et fine-tuning selon le besoin (connaissance, format, style, coût)"
+      - "expliquer le principe de LoRA et pourquoi il réduit le coût d'un fine-tuning"
+      - "dire ce qu'est la distillation et à quoi elle sert"
+    rappels: [3, 11, 18, 20]
+
+  # —— Partie 5 : déployer, et le métier de la R&D ——
+  - number: 22
+    part: "Déployer et faire de la R&D"
+    part_en: "Deployment and R&D"
+    title: "Servir un modèle : inférence, quantization et GPU"
+    title_en: "Serving a model: inference, quantization and GPUs"
+    topics: [mémoire GPU des poids et du KV cache, quantization int8 et int4, batching continu, vLLM et PagedAttention, latence et débit, coût par million de tokens]
+    hook: "Combien de GPU faut-il pour servir un modèle de 70 milliards de paramètres à cent développeurs ?"
+    objectifs:
+      - "estimer la mémoire nécessaire pour servir un modèle (poids, KV cache) selon sa précision"
+      - "expliquer ce que gagnent la quantization et le batching continu, et ce qu'ils coûtent"
+      - "arbitrer entre latence et débit pour un cas d'usage"
+    rappels: [3, 9, 12]
+
+  - number: 23
+    part: "Déployer et faire de la R&D"
+    part_en: "Deployment and R&D"
+    title: "MLOps : le cycle de vie d'un modèle"
+    title_en: "MLOps: the life cycle of a model"
+    topics: [versionner données et modèles, suivi des expériences, registre de modèles, pipeline d'entraînement reproductible, déploiement progressif et tests A/B, monitoring et dérive des données, ré-entraînement]
+    hook: "Le modèle marchait très bien en mars ; en septembre, il se trompe sans que personne n'ait touché au code."
+    objectifs:
+      - "décrire les étapes du cycle de vie d'un modèle, de la donnée au monitoring"
+      - "faire le parallèle avec une chaîne CI/CD logicielle, et dire ce qui change quand l'artefact est un modèle"
+      - "expliquer ce qu'est une dérive de données et comment la détecter"
+    rappels: [2, 20]
+
+  - number: 24
+    part: "Déployer et faire de la R&D"
+    part_en: "Deployment and R&D"
+    title: "Modèle ouvert ou API : héberger soi-même ?"
+    title_en: "Open model or API: should you host it yourself?"
+    topics: [poids ouverts et licences, API propriétaires, confidentialité et souveraineté, coût total, formats et outils d'hébergement local, choisir la taille de modèle, stratégie hybride]
+    hook: "La direction veut que rien ne sorte de nos serveurs : quel modèle, sur quel matériel, et pour quelle qualité ?"
+    objectifs:
+      - "comparer API et modèle auto-hébergé sur la qualité, le coût, la confidentialité et la maintenance"
+      - "lire une licence de modèle ouvert et repérer les restrictions"
+      - "proposer une architecture hybride selon la sensibilité des données"
+    rappels: [21, 22]
+
+  - number: 25
+    part: "Déployer et faire de la R&D"
+    part_en: "Deployment and R&D"
+    title: "Sécurité des systèmes LLM : la vue de l'ingénieur"
+    title_en: "LLM system security: the engineer's view"
+    topics: [injection de prompt directe et indirecte, exfiltration de données par un agent, permissions et moindre privilège des outils, isolation et bac à sable, garde-fous en entrée et en sortie, données d'entraînement empoisonnées]
+    hook: "Un ticket Jira contient une phrase cachée qui demande à ton agent d'envoyer le code ailleurs : qu'est-ce qui l'en empêche ?"
+    objectifs:
+      - "expliquer pourquoi l'injection de prompt n'a pas de correctif complet aujourd'hui"
+      - "concevoir un agent avec le moindre privilège et des points de confirmation humaine"
+      - "lister les surfaces d'attaque d'un système RAG ou agentique"
+    rappels: [18, 19]
+
+  - number: 26
+    part: "Déployer et faire de la R&D"
+    part_en: "Deployment and R&D"
+    title: "Lire un papier de recherche et travailler en R&D"
+    title_en: "Reading a research paper and working in R&D"
+    topics: [structure d'un papier, lire en trois passes, juger les résultats et les baselines, reproduire un papier, arXiv et Hugging Face, veille, du prototype à la production]
+    hook: "Un papier promet plus vingt pour cent sur un benchmark : comment savoir en une heure s'il vaut la peine d'être testé chez nous ?"
+    objectifs:
+      - "lire un papier en trois passes et en tirer l'idée, la méthode et les limites"
+      - "repérer les signaux d'un résultat fragile (baselines faibles, un seul benchmark, pas de code)"
+      - "décrire le chemin d'une idée de recherche jusqu'à un prototype puis à la production"
+    rappels: [20, 23]
