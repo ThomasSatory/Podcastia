@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Génère tout un parcours (config.yaml → parcours) : scripts FR+EN puis fiches (en arrière-plan), audio FR, audio EN.
+# Génère tout un parcours (config.yaml → parcours) : scripts FR+EN puis résumés (en arrière-plan), audio FR, audio EN.
 # Reprend là où il en est s'il est relancé. Journal : logs/parcours-<nom>.log.
 # Lancement : setsid nohup ./generer-parcours.sh ingenieur >/dev/null 2>&1 &
 set -uo pipefail
@@ -42,13 +42,13 @@ log "DÉBUT parcours $NOM ($N_EPS épisodes)"
 # 1. Scripts FR+EN, 3 en parallèle, en arrière-plan (l'audio commence dès que le premier est prêt).
 A_FAIRE=$(for n in $EPS; do [ -s "$S/$(id $n).en.json" ] || echo "$n"; done)
 log "1. scripts : $(echo $A_FAIRE | wc -w) à écrire"
-# Puis les fiches de révision, sans republier le site (l'audio le republie après chaque épisode, fiches comprises).
+# Puis les résumés, sans republier le site (l'audio le republie après chaque épisode, résumés compris).
 (
   [ -n "$A_FAIRE" ] && echo "$A_FAIRE" | xargs -P 3 -I{} sh -c \
     "$P -m podcast course --parcours $NOM --episode {} --script-only || echo 'ÉCHEC script épisode {}'"
   OK=$(for n in $EPS; do [ -s "$S/$(id $n).en.json" ] && echo "$n"; done | paste -sd, -)
-  log "3. fiches ($OK)"
-  [ -n "$OK" ] && { $P -m podcast revision --parcours "$NOM" --episodes "$OK" --jobs 3 --no-feed || log "fiches : au moins un échec"; }
+  log "3. résumés ($OK)"
+  [ -n "$OK" ] && { $P -m podcast resume --parcours "$NOM" --episodes "$OK" --jobs 3 --no-feed || log "résumés : au moins un échec"; }
 ) &
 SCRIPTS_PID=$!
 

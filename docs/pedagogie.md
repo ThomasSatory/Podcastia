@@ -1,7 +1,7 @@
 # Pédagogie du podcast : principes, sources, application
 
 Public : une équipe mixte, curieuse de tech, qui veut se former à l'IA (quelques devs, pas la majorité).
-Format : épisodes audio de 10-12 min, un transcript et une fiche de révision d'1 à 2 pages par épisode.
+Format : épisodes audio de 10-12 min, un transcript et un résumé animé par épisode.
 But : apprendre l'essentiel au moindre coût, c'est-à-dire avec peu de temps, peu d'effort inutile et une
 bonne rétention.
 
@@ -15,13 +15,13 @@ bonne rétention.
 | **Pré-entraînement** | Donner tôt le nom et le rôle des notions clés aide à suivre l'explication qui vient ensuite. | Mayer (principe de pré-entraînement) |
 | **Du concret vers l'abstrait** (*concreteness fading*) | Partir d'un cas concret et familier, puis dégager le principe général et le nommer. | Fyfe, McNeil, Son & Goldstone 2014 |
 | **Analogies** | Une bonne analogie transfère une structure connue vers une inconnue, à condition d'expliciter où elle s'arrête. | Gentner 1983 ; Richland & Simms 2015 |
-| **Double codage, multimédia** | Mot + schéma valent mieux que mot seul : la fiche apporte le visuel que l'audio n'a pas. | Paivio 1986 ; Mayer (principe multimédia) |
+| **Double codage, multimédia** | Mot + schéma valent mieux que mot seul : le résumé apporte le visuel que l'audio n'a pas. | Paivio 1986 ; Mayer (principe multimédia) |
 | **Exemples résolus** | Pour un débutant, voir un cas déroulé pas à pas est plus efficace que chercher seul. | Sweller & Cooper 1985 ; Renkl 2014 |
 | **Style conversationnel** | Un ton de conversation (« tu », questions) améliore l'apprentissage par rapport à un ton formel. | Mayer (principe de personnalisation) |
 | **Interleaving** | Mélanger des notions proches aide à les distinguer, d'où les rappels croisés entre épisodes. | Kornell & Bjork 2008 ; Dunlosky et al. 2013 |
 
 À l'inverse, relire et surligner font partie des techniques jugées « peu utiles » (Dunlosky et al. 2013) :
-la fiche ne doit pas être un simple résumé à relire, mais un outil pour se tester.
+le résumé ne doit pas être un simple texte à relire, mais un outil pour se tester.
 
 ## 2. Ce qu'enseignent les cursus d'« AI literacy »
 
@@ -66,21 +66,20 @@ Dans le capot d'un LLM, puis L'IA au travail, et enfin L'IA et la société.
 7. **Ton conversationnel**, phrases courtes, un seul jargon nouveau à la fois. Pas de digressions qui
    n'aident pas à atteindre un objectif (principe de cohérence).
 
-## 4. Application (b) : la fiche de révision (1 à 2 pages)
+## 4. Application (b) : le résumé
 
-Structure type :
+1. **L'essentiel en 3 à 5 phrases.**
+2. **Deux ou trois scènes animées** qui montrent le mécanisme central, celui que l'audio ne peut pas dessiner. Une scène
+   avance par étapes, à son rythme ou à celui du lecteur (pause, retour, revoir) : une seule chose change à la fois, et une
+   phrase dit ce qu'on voit (segmentation, signalement, contiguïté du texte et de l'image : Mayer). Quand c'est utile, le
+   lecteur manipule à son tour (température, taille du pas, bruit, voisins sur une carte).
+3. **Mots à retenir** : 4 à 6 termes, chacun avec une définition d'une ligne et l'exemple de l'épisode.
+4. **3 questions d'auto-évaluation** alignées sur les `objectifs`, réponses repliables. C'est la partie la plus utile
+   (récupération) : on y répond avant de déplier la réponse.
+5. **Idées reçues** : ce qu'on entend, et ce qu'il en est.
+6. **Suite** : l'épisode d'où vient chaque notion rappelée, et celui qui la prolonge (espacement).
 
-1. **L'essentiel en 3 phrases.**
-2. **Un schéma** (SVG) qui montre le mécanisme central, celui que l'audio ne peut pas dessiner.
-3. **Notions clés** : 4 à 6 termes, chacun avec une définition d'une ligne et l'analogie de l'épisode.
-4. **Une mini-simulation interactive, seulement si elle aide vraiment à comprendre** (curseur de
-   température, carte d'embeddings, matrice faux positifs/négatifs, débruitage pas à pas…). Si elle n'aide
-   pas, on n'en met pas.
-5. **3 questions d'auto-évaluation** alignées sur les `objectifs`, réponses repliables (`<details>`). C'est
-   la partie la plus utile (récupération) : on y répond avant de déplier la réponse.
-6. **Liens** : l'épisode d'où vient chaque notion rappelée, et celui qui la prolonge (espacement).
-
-Pour les épisodes « papiers » de la semaine, la fiche est courte (« L'essentiel ») : pour chaque papier,
+Pour les épisodes « papiers » de la semaine, « L'essentiel » est plus court : pour chaque papier,
 l'idée en 2 phrases, 3 points clés, ce que ça change, les limites, et le lien vers le papier.
 
 ## Sources

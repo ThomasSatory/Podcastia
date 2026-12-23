@@ -19,7 +19,7 @@
 #   topics     notions à couvrir, dans l'ordre (servent aussi à la liste des notions déjà vues)
 #   hook       fil rouge, formulé pour un non-dev
 #   objectifs  2 à 4 objectifs « à la fin, tu sais… » : ce que l'auditeur doit pouvoir faire ou expliquer
-#              (le script les vise, la fiche de révision les vérifie par ses questions d'auto-évaluation)
+#              (le script les vise, le résumé les vérifie par ses questions d'auto-évaluation)
 #   rappels    (facultatif) épisodes antérieurs dont l'ouverture fait rappeler une notion à l'auditeur
 #              (pratique de récupération espacée)
 #

@@ -48,4 +48,4 @@ l'usage critique, la vie privée, la sécurité au quotidien et les impacts. Cha
   régénérer (FR et EN), et `s00e25` devient orphelin. `state/publies.json` et `state/concepts.json` doivent
   être remis à zéro ou migrés pour les bases.
 - Les champs `objectifs` et `rappels` sont nouveaux : le scénariste (`podcast/script.py`) peut s'en servir
-  pour l'ouverture et le récap, et la fiche de révision pour ses questions d'auto-évaluation.
+  pour l'ouverture et le récap, et le résumé pour ses questions d'auto-évaluation.

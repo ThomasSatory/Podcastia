@@ -5,7 +5,7 @@ le script français est écrit d'abord, puis adapté en anglais ; l'audio est g�
   python -m podcast course --episode 1         # un épisode des bases
   python -m podcast course --all --jobs 4      # toutes les bases (scripts en parallèle, audio un par un)
   python -m podcast course --parcours ingenieur --all --jobs 3   # le parcours ingénieur (config.yaml → parcours)
-  python -m podcast revision --all --jobs 4    # fiches de révision des bases (web/revision/)
+  python -m podcast resume --all --jobs 4      # résumés animés des bases (web/revision/)
   python -m podcast feed                       # régénère flux RSS, catalogue, programme, transcripts
   python -m podcast daily                      # épisode quotidien (plus planifié)
 Options : --script-only (scripts sans audio, pour juger le ton), --audio-only (audio des scripts déjà écrits).
@@ -196,8 +196,8 @@ def cmd_weekly(args, cfg) -> int:
         return write_daily(papers, C.known_concepts(), cfg, semaine=periode, plan=plan)
     scripts = _scripts(slug, langs, False, fr, cfg)
     if args.script_only:
-        # Fiche « L'essentiel » aussi, pour relire l'ensemble avant l'audio (gardée et réutilisée ensuite).
-        from .revision import publish_essentiel
+        # « L'essentiel » aussi, pour relire l'ensemble avant l'audio (gardé et réutilisé ensuite).
+        from .resume import publish_essentiel
         publish_essentiel(slug, [paper_ref(p.id, p.title) for p, *_ in papers], scripts.get("fr") or _script_fr(slug),
                           cfg, list(scripts))
         return 0
@@ -206,14 +206,14 @@ def cmd_weekly(args, cfg) -> int:
 
 def _publier_semaine(scripts: dict[str, dict], slug: str, noms: dict[str, str], fin: date, refs: list[dict],
                      exclus: set[str], cfg: dict) -> int:
-    from .revision import publish_essentiel
+    from .resume import publish_essentiel
 
     stamp = datetime.combine(fin, datetime.now().time()).replace(microsecond=0).isoformat()
     for lang, script in scripts.items():
         prefixe = f"La semaine {noms['fr']}" if lang == "fr" else f"The week of {noms['en']}"
         titre = f"{prefixe} · {script.get('title', '')}".rstrip(" ·")
         _audio(slug, lang, script, cfg, titre, kind="semaine", date=stamp, papers=refs)
-    # Fiche « L'essentiel » : par papier, l'idée, les points clés, ce que ça change, les limites, et le lien.
+    # « L'essentiel » : par papier, l'idée, les points clés, ce que ça change, les limites, et le lien.
     publish_essentiel(slug, refs, scripts.get("fr") or _script_fr(slug), cfg, list(scripts))
     build_feed(cfg)
     C.mark_covered([r["id"] for r in refs])
@@ -297,9 +297,9 @@ def _tr_court(track: dict, lang: str) -> str:
     return C.par_langue(track.get("titre_court") or track["nom"], lang)
 
 
-def cmd_revision(args, cfg) -> int:
-    """Fiches de révision des bases : française d'après le script, puis anglaise par traduction de la fiche."""
-    from .revision import translate_fiche, write_fiche
+def cmd_resume(args, cfg) -> int:
+    """Résumés d'un parcours (web/revision/<id>.<lang>.json) : français d'après le script, puis anglais par traduction."""
+    from .resume import translate_resume, write_resume
 
     parcours, curriculum, eps = _selection(args, cfg)
     if not eps:
@@ -311,21 +311,21 @@ def cmd_revision(args, cfg) -> int:
 
     def une(ep: dict) -> bool:
         slug = C.episode_id(parcours, ep["number"], cfg)
-        fr_f, en_f = dossier / f"{slug}.fr.html", dossier / f"{slug}.en.html"
+        fr_f, en_f = dossier / f"{slug}.fr.json", dossier / f"{slug}.en.json"
         try:
             if ("fr" in langs or not fr_f.exists()) and (args.force or not fr_f.exists()):
                 script = _script_fr(slug)
                 if not script.get("lines"):
                     raise FileNotFoundError("pas de script français : lance d'abord course --script-only")
                 plan = C.read_json(C.SCRIPTS_DIR / f"{slug}.plan.json", None)
-                fr_f.write_text(write_fiche(ep, script, tcfg, plan, curriculum), encoding="utf-8")
-                log.info("Fiche : %s", fr_f)
+                C.write_json(fr_f, write_resume(ep, script, tcfg, plan, curriculum))
+                log.info("Résumé : %s", fr_f)
             if "en" in langs and (args.force or not en_f.exists() or en_f.stat().st_mtime < fr_f.stat().st_mtime):
-                en_f.write_text(translate_fiche(fr_f.read_text(encoding="utf-8"), cfg), encoding="utf-8")
-                log.info("Fiche : %s", en_f)
+                C.write_json(en_f, translate_resume(C.read_json(fr_f, {}), cfg))
+                log.info("Résumé : %s", en_f)
             return True
         except Exception as e:  # noqa: BLE001
-            log.error("Fiche de l'épisode %d : %s", ep["number"], e)
+            log.error("Résumé de l'épisode %d : %s", ep["number"], e)
             return False
 
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
@@ -377,16 +377,16 @@ def main() -> int:
     c.add_argument("--audio-only", action="store_true", help="synthétise l'audio à partir des scripts déjà écrits")
     c.add_argument("--lang", choices=["fr", "en", "all"], default="all")
     c.add_argument("--jobs", type=int, default=1, help="scripts écrits en parallèle (l'audio reste séquentiel)")
-    r = sub.add_parser("revision", help="fiches de révision d'un parcours (web/revision/)")
+    r = sub.add_parser("resume", aliases=["revision"], help="résumés animés d'un parcours (web/revision/)")
     r.add_argument("--parcours", choices=parcours, default=C.BASES)
     r.add_argument("--episode", type=int)
     r.add_argument("--episodes", help="liste, par exemple 1,3-5")
     r.add_argument("--all", action="store_true")
     r.add_argument("--lang", choices=["fr", "en", "all"], default="all")
     r.add_argument("--jobs", type=int, default=1)
-    r.add_argument("--force", action="store_true", help="réécrit les fiches existantes")
+    r.add_argument("--force", action="store_true", help="réécrit les résumés existants")
     r.add_argument("--no-feed", action="store_true",
-                   help="ne republie pas le site (la prochaine publication copiera les fiches)")
+                   help="ne republie pas le site (la prochaine publication s'en chargera)")
     sub.add_parser("feed", help="régénère flux RSS, catalogue, programme et transcripts")
     i = sub.add_parser("idees", help="boîte à idées : liste, ou change un statut")
     i.add_argument("id", type=int, nargs="?")
@@ -399,8 +399,8 @@ def main() -> int:
         return cmd_weekly(args, cfg)
     if args.cmd == "course":
         return cmd_course(args, cfg)
-    if args.cmd == "revision":
-        return cmd_revision(args, cfg)
+    if args.cmd in ("resume", "revision"):
+        return cmd_resume(args, cfg)
     if args.cmd == "idees":
         return cmd_idees(args, cfg)
     build_feed(cfg)

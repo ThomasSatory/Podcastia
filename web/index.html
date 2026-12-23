@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#23201d">
 <title>Papiers IA de la semaine</title>
-<meta name="description" content="Un podcast sur la recherche en IA, en français et en anglais : les papiers qui comptent, expliqués simplement. Et les bases pour qui débute, avec transcript et fiche de révision.">
+<meta name="description" content="Un podcast sur la recherche en IA, en français et en anglais : les papiers qui comptent, expliqués simplement. Et les bases pour qui débute, avec transcript et résumé animé.">
 <link rel="alternate" type="application/rss+xml" title="Papiers IA de la semaine (FR)" href="feed.xml">
 <link rel="alternate" type="application/rss+xml" title="AI Papers of the Week (EN)" href="feed-en.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
     --ease-out: cubic-bezier(.23, 1, .32, 1);
     --ease-drawer: cubic-bezier(.32, .72, 0, 1);
     --ph: 0px; /* hauteur du lecteur, tenue à jour par le script */
-    --tx: 17px; /* taille du texte de lecture (transcript, fiche), réglable */
+    --tx: 17px; /* taille du texte de lecture (transcript, résumé), réglable */
     --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   }
@@ -198,7 +198,7 @@
   input[type=range]:active::-webkit-slider-thumb { transform: scale(1.3); }
   .vol input { --fill: var(--ink-2); }
 
-  /* —— panneau de détail : transcript, fiche, papiers ——
+  /* —— panneau de détail : transcript, résumé, papiers ——
    * Un seul défilement (l'en-tête de l'épisode part avec, les onglets restent collés en haut).
    * Plein écran (.focus) : le panneau prend toute la fenêtre, le texte est centré, le lecteur reste en bas. */
   .scrim { position: fixed; left: 0; right: 0; top: 0; bottom: var(--ph); z-index: 6; background: #0d0c0bb3; opacity: 0; visibility: hidden;
@@ -286,13 +286,13 @@
   .follow button:active { transform: scale(.96); }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
-  /* fiche : document autonome dans un cadre isolé, à la hauteur de son contenu (un seul défilement) */
+  /* résumé : document autonome dans un cadre isolé, à la hauteur de son contenu (un seul défilement) */
   #tp-revision { padding-top: 16px; }
-  .fiche { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); }
-  .fiche iframe { display: block; width: 100%; height: 75vh; border: 0; }
-  .fiche-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
-  .fiche-foot a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink-2); }
-  .fiche-foot a svg { width: 12px; height: 12px; }
+  .resume { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); }
+  .resume iframe { display: block; width: 100%; height: 75vh; border: 0; }
+  .resume-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
+  .resume-foot a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink-2); }
+  .resume-foot a svg { width: 12px; height: 12px; }
 
   /* papiers */
   ol.papers { list-style: none; margin: 0; padding: 0; counter-reset: p; }
@@ -328,7 +328,7 @@
     .textsz button:not(:disabled):hover { color: var(--ink); background: var(--bg-3); }
     button.ln:hover { background: var(--bg-2); }
     ol.papers a:hover { border-color: var(--hot); color: var(--ink); }
-    .fiche-foot a:hover { color: var(--ink); }
+    .resume-foot a:hover { color: var(--ink); }
   }
   /* au toucher, la lecture rapide est toujours visible ; le volume se règle avec les boutons du téléphone */
   @media (hover: none) { .qplay { opacity: 1; transform: none; } }
@@ -376,8 +376,8 @@
     .sh-desc { font-size: 15px; }
     [role=tabpanel] { padding-bottom: 32px; }
     #tp-revision { padding-left: 0; padding-right: 0; padding-top: 0; }
-    .fiche { border-radius: 0; border-width: 0 0 1px; }
-    .fiche-foot { padding: 0 var(--gut); }
+    .resume { border-radius: 0; border-width: 0 0 1px; }
+    .resume-foot { padding: 0 var(--gut); }
   }
   @media (max-width: 520px) {
     .brand { font-size: 13px; gap: 10px; }
@@ -415,7 +415,7 @@
 
   <section id="bases">
     <div class="sh">
-      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList"><span id="basesTitle">Les bases</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p id="basesLead">Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.</p>
+      <div><h2><button class="fold" id="basesFold" aria-expanded="false" aria-controls="basesList"><span id="basesTitle">Les bases</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><p id="basesLead">Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et un résumé animé pour chaque épisode.</p>
         <div class="trksw" id="trackSw" role="group" aria-label="Parcours" hidden></div></div>
       <div class="meter" id="basesMeter" hidden><i><b id="basesBar" style="width:0"></b></i><span class="count" id="basesCount"></span></div>
     </div>
@@ -806,7 +806,7 @@ const I18N = {
     brand: "Papiers IA de la semaine", navLabel: "Rubriques", navActu: "L’actualité", navBases: "Les parcours", navIdeas: "Idées", rss: "Flux RSS", langLabel: "Langue des épisodes",
     actuTitle: "L’actualité des papiers",
     actuLead: "Chaque semaine, les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les papiers sont dans l’épisode.",
-    basesTitle: "Les bases", basesLead: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.",
+    basesTitle: "Les bases", basesLead: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et un résumé animé pour chaque épisode.",
     ideasTitle: "La boîte à idées", ideasLead: "Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.",
     fSubject: "Le sujet", fSubjectPh: "Ex. : comment marchent les agents", fDetails: "Ce qui t’intéresse dedans", fOptional: "(facultatif)",
     fDetailsPh: "Une question précise, un angle, un exemple…", fName: "Ton prénom", fSend: "Proposer", fThanks: "Merci ! Ton idée est dans la liste.", fShort: "Écris au moins quelques mots pour le sujet.",
@@ -817,8 +817,8 @@ const I18N = {
     episodes: n => `${n} épisode${n > 1 ? "s" : ""}`, heard: "écouté", heardOf: (a, b) => `${a} sur ${b} écoutés`, published: (a, b) => `${a}/${b} publiés`, soon: "à venir",
     trackLabel: "Parcours",
     trackTitle: { bases: "Les bases", ingenieur: "Parcours ingénieur IA" },
-    trackLead: { bases: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode.",
-      ingenieur: "Pour les développeurs : l’IA moderne de l’intérieur, du neurone au déploiement. Transformer, attention, multimodal, RAG, agents, MLOps : le vrai mécanisme, calculs compris. À écouter dans l’ordre, avec le transcript et une fiche de révision pour chaque épisode." },
+    trackLead: { bases: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et un résumé animé pour chaque épisode.",
+      ingenieur: "Pour les développeurs : l’IA moderne de l’intérieur, du neurone au déploiement. Transformer, attention, multimodal, RAG, agents, MLOps : le vrai mécanisme, calculs compris. À écouter dans l’ordre, avec le transcript et un résumé animé pour chaque épisode." },
     trackShort: { bases: "les bases", ingenieur: "ingénieur" },
     listened: t => `${t} écoutées`, no: n => `n° ${n}`, basesKick: n => `Les bases · n° ${n}`, week: r => `La semaine ${r}`, weekShort: "la semaine", basesShort: "les bases",
     open: "Ouvrir", listen: "Écouter", resume: t => `Reprendre à ${t}`, again: "Réécouter",
@@ -830,18 +830,18 @@ const I18N = {
     close: "Fermer", focus: "Plein écran", unfocus: "Quitter le plein écran", tabsLabel: "Contenu de l’épisode",
     textSize: "Taille du texte", textDown: "Texte plus petit", textUp: "Texte plus grand", kFocus: "plein écran du détail",
     search: "Chercher dans le transcript", prevHit: "Résultat précédent", nextHit: "Résultat suivant", hits: (i, n) => `${i} sur ${n}`, noHits: "Aucun résultat",
-    openFiche: "Ouvrir la fiche seule", fichePrint: "pour l’imprimer ou la garder",
-    tTranscript: "Transcript", tRevision: "Fiche de révision", tEssentials: "L’essentiel", tPapers: "Papiers",
-    noTranscript: "Le transcript de cet épisode n’est pas encore disponible.", noRevision: "Pas de fiche de révision pour cet épisode.",
-    noEssentials: "Pas encore de fiche « L’essentiel » pour cet épisode.", noPapers: "Les liens vers les papiers ne sont pas encore disponibles.",
-    txHint: "Choisis une réplique pour l’écouter à partir de là.", follow: "Revenir à la lecture", seekHere: "Écouter à partir de", revisionTitle: "Fiche de révision",
-    revisionNote: "Fiche de révision", essentialsNote: "L’essentiel de l’épisode, papier par papier.", pdf: "PDF", abs: "Page arXiv",
+    openResume: "Ouvrir seul", resumePrint: "pour l’imprimer ou le garder",
+    tTranscript: "Transcript", tRevision: "Résumé", tEssentials: "L’essentiel", tPapers: "Papiers",
+    noTranscript: "Le transcript de cet épisode n’est pas encore disponible.", noRevision: "Pas encore de résumé pour cet épisode.",
+    noEssentials: "« L’essentiel » de cet épisode n’est pas encore disponible.", noPapers: "Les liens vers les papiers ne sont pas encore disponibles.",
+    txHint: "Choisis une réplique pour l’écouter à partir de là.", follow: "Revenir à la lecture", seekHere: "Écouter à partir de", revisionTitle: "Résumé",
+    revisionNote: "Résumé", essentialsNote: "L’essentiel de l’épisode, papier par papier.", pdf: "PDF", abs: "Page arXiv",
   },
   en: {
     brand: "AI Papers of the Week", navLabel: "Sections", navActu: "News", navBases: "Tracks", navIdeas: "Ideas", rss: "RSS feed", langLabel: "Episode language",
     actuTitle: "Research news",
     actuLead: "Every week, the research papers that matter, hand-picked and explained in plain words. Links to the papers are in each episode.",
-    basesTitle: "The basics", basesLead: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and a study sheet for every episode.",
+    basesTitle: "The basics", basesLead: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and an animated summary for every episode.",
     ideasTitle: "Idea box", ideasLead: "A topic you’d like explained? Suggest it, or vote for other people’s ideas.",
     fSubject: "Topic", fSubjectPh: "E.g. how AI agents work", fDetails: "What interests you about it", fOptional: "(optional)",
     fDetailsPh: "A specific question, an angle, an example…", fName: "Your first name", fSend: "Suggest", fThanks: "Thanks! Your idea is on the list.", fShort: "Write at least a few words for the topic.",
@@ -852,8 +852,8 @@ const I18N = {
     episodes: n => `${n} episode${n > 1 ? "s" : ""}`, heard: "heard", heardOf: (a, b) => `${a} of ${b} heard`, published: (a, b) => `${a} of ${b} released`, soon: "coming soon",
     trackLabel: "Track",
     trackTitle: { bases: "The basics", ingenieur: "AI engineer track" },
-    trackLead: { bases: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and a study sheet for every episode.",
-      ingenieur: "For developers: modern AI from the inside, from the neuron to deployment. Transformers, attention, multimodal, RAG, agents, MLOps: the real mechanism, maths included. Best heard in order, with a transcript and a study sheet for every episode." },
+    trackLead: { bases: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and an animated summary for every episode.",
+      ingenieur: "For developers: modern AI from the inside, from the neuron to deployment. Transformers, attention, multimodal, RAG, agents, MLOps: the real mechanism, maths included. Best heard in order, with a transcript and an animated summary for every episode." },
     trackShort: { bases: "the basics", ingenieur: "engineer" },
     listened: t => `${t} in`, no: n => `no. ${n}`, basesKick: n => `The basics · no. ${n}`, week: r => `Week of ${r}`, weekShort: "weekly", basesShort: "the basics",
     open: "Open", listen: "Play", resume: t => `Resume at ${t}`, again: "Play again",
@@ -865,12 +865,12 @@ const I18N = {
     close: "Close", focus: "Full screen", unfocus: "Exit full screen", tabsLabel: "Episode content",
     textSize: "Text size", textDown: "Smaller text", textUp: "Larger text", kFocus: "full-screen details",
     search: "Search the transcript", prevHit: "Previous match", nextHit: "Next match", hits: (i, n) => `${i} of ${n}`, noHits: "No matches",
-    openFiche: "Open the sheet on its own", fichePrint: "to print or keep it",
-    tTranscript: "Transcript", tRevision: "Study sheet", tEssentials: "Key points", tPapers: "Papers",
-    noTranscript: "The transcript for this episode isn’t available yet.", noRevision: "No study sheet for this episode.",
-    noEssentials: "No “Key points” sheet for this episode yet.", noPapers: "Links to the papers aren’t available yet.",
-    txHint: "Pick a line to hear it from there.", follow: "Back to the current line", seekHere: "Play from", revisionTitle: "Study sheet",
-    revisionNote: "Study sheet", essentialsNote: "The episode’s key points, paper by paper.", pdf: "PDF", abs: "arXiv page",
+    openResume: "Open on its own", resumePrint: "to print or keep it",
+    tTranscript: "Transcript", tRevision: "Summary", tEssentials: "Key points", tPapers: "Papers",
+    noTranscript: "The transcript for this episode isn’t available yet.", noRevision: "No summary for this episode yet.",
+    noEssentials: "No “Key points” for this episode yet.", noPapers: "Links to the papers aren’t available yet.",
+    txHint: "Pick a line to hear it from there.", follow: "Back to the current line", seekHere: "Play from", revisionTitle: "Summary",
+    revisionNote: "Summary", essentialsNote: "The episode’s key points, paper by paper.", pdf: "PDF", abs: "arXiv page",
   },
 };
 /** Textes propres à un parcours (titre, chapeau, mention courte), avec repli sur le nom de parcours.json. */
@@ -1081,7 +1081,7 @@ setBases(!!localStorage.getItem("bases-ouvertes"));
 $("basesFold").onclick = () => setBases($("basesList").hidden);
 
 /* —— Panneau de détail ——
- * Onglets : Papiers (épisodes de la semaine), Transcript, Fiche (de révision, ou « L'essentiel » pour la semaine).
+ * Onglets : Papiers (épisodes de la semaine), Transcript, Résumé (« L'essentiel » pour la semaine).
  * Un seul défilement : l'en-tête part avec le texte, la barre du haut reprend alors le titre et un bouton lecture.
  * Plein écran : le panneau couvre la fenêtre (et l'écran entier là où le navigateur le permet), le lecteur reste visible. */
 let sheetEp = null, sheetTab = null, opener = null, focusMode = false, fsOurs = false, pushed = false;
@@ -1115,7 +1115,7 @@ function closeSheet(fromHistory) {
   const s = $("sheet");
   s.classList.remove("on", "scrolled"); $("scrim").classList.remove("on"); s.inert = true;
   lockPage();
-  $("tp-revision").innerHTML = ""; // coupe une éventuelle animation de la fiche
+  $("tp-revision").innerHTML = ""; // coupe une éventuelle animation du résumé
   if (!fromHistory && location.hash.startsWith("#ep=")) {
     if (pushed && history.state?.sheet) history.back(); else history.replaceState(null, "", location.pathname + location.search);
   }
@@ -1174,15 +1174,15 @@ function fillPapers() {
       + `</span></li>`; }).join("")}</ol>` : `<p class="empty">${esc(T("noPapers"))}</p>`;
 }
 
-/* —— taille du texte de lecture (transcript et fiche), gardée dans ce navigateur —— */
+/* —— taille du texte de lecture (transcript et résumé), gardée dans ce navigateur —— */
 const TX_SIZES = [15, 17, 19, 21];
 let txSize = TX_SIZES.includes(+localStorage.getItem("tx")) ? +localStorage.getItem("tx") : 17;
-const ficheFont = () => txSize - 1; // la fiche est composée en 16 px : même rapport que le transcript
+const resumeFont = () => txSize - 1; // le résumé est composé en 16 px : même rapport que le transcript
 function setTx(n) {
   txSize = n; localStorage.setItem("tx", n);
   $("sheet").style.setProperty("--tx", n + "px");
   $("txDown").disabled = n === TX_SIZES[0]; $("txUp").disabled = n === TX_SIZES.at(-1);
-  $("tp-revision").querySelector("iframe")?.contentWindow?.postMessage({ podcastiaFont: ficheFont() }, "*");
+  $("tp-revision").querySelector("iframe")?.contentWindow?.postMessage({ podcastiaFont: resumeFont() }, "*");
 }
 $("txDown").onclick = () => setTx(TX_SIZES[Math.max(0, TX_SIZES.indexOf(txSize) - 1)]);
 $("txUp").onclick = () => setTx(TX_SIZES[Math.min(TX_SIZES.length - 1, TX_SIZES.indexOf(txSize) + 1)]);
@@ -1299,25 +1299,25 @@ function highlight(jump) {
   follow = false; showFollow();
 }, { passive: true }));
 
-/* —— fiche ——
+/* —— résumé ——
  * Document autonome passé en srcdoc dans un cadre isolé (sandbox sans allow-same-origin). On y ajoute un petit script
- * qui annonce la hauteur du contenu : le cadre prend cette hauteur et la page n'a qu'un seul défilement. */
-const ficheBoot = fs => `<style id="pz-fit">html{font-size:${fs}px!important}html,body{height:auto!important;min-height:0!important}</style>`
-  + `<script>(()=>{let last=0;const send=()=>{const b=document.body;if(!b)return;const cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom));`
+ * qui demande le thème sombre de la page et annonce la hauteur du contenu : le cadre prend cette hauteur et la page n'a qu'un seul défilement. */
+const resumeBoot = fs => `<style id="pz-fit">html{font-size:${fs}px!important}html,body{height:auto!important;min-height:0!important}</style>`
+  + `<script>(()=>{document.documentElement.dataset.theme="sombre";let last=0;const send=()=>{const b=document.body;if(!b)return;const cs=getComputedStyle(b),h=Math.ceil(b.getBoundingClientRect().height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom));`
   + `if(Math.abs(h-last)>1){last=h;parent.postMessage({podcastiaH:h},"*")}};const go=()=>{send();new ResizeObserver(send).observe(document.body)};`
   + `document.readyState==="loading"?addEventListener("DOMContentLoaded",go):go();addEventListener("load",send);`
   + `addEventListener("message",e=>{const f=e.data&&e.data.podcastiaFont;if(e.source===parent&&f>0)document.getElementById("pz-fit").textContent="html{font-size:"+f+"px!important}html,body{height:auto!important;min-height:0!important}"})})()<\/script>`;
-const withBoot = html => { const b = ficheBoot(ficheFont()), i = html.search(/<\/head>/i); return i >= 0 ? html.slice(0, i) + b + html.slice(i) : b + html; };
+const withBoot = html => { const b = resumeBoot(resumeFont()), i = html.search(/<\/head>/i); return i >= 0 ? html.slice(0, i) + b + html.slice(i) : b + html; };
 function fillRevision() {
   const e = sheetEp, box = $("tp-revision"), src = e.L.revision;
   if (!src) { box.innerHTML = `<p class="empty" style="padding:6px var(--gut)">${esc(T(e.week ? "noEssentials" : "noRevision"))}</p>`; return; }
   const f = document.createElement("iframe");
-  f.setAttribute("sandbox", "allow-scripts"); // pas allow-same-origin : la fiche reste isolée de la page
+  f.setAttribute("sandbox", "allow-scripts"); // pas allow-same-origin : le résumé reste isolé de la page
   f.setAttribute("referrerpolicy", "no-referrer");
   f.title = `${tabName("revision", e)}${colon()}${e.title}`;
-  const wrap = document.createElement("div"); wrap.className = "fiche"; wrap.append(f);
-  const foot = document.createElement("p"); foot.className = "fiche-foot";
-  foot.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener">${esc(T("openFiche"))} ${ICON.ext}</a><span>${esc(T("fichePrint"))}</span>`;
+  const wrap = document.createElement("div"); wrap.className = "resume"; wrap.append(f);
+  const foot = document.createElement("p"); foot.className = "resume-foot";
+  foot.innerHTML = `<a href="${esc(src)}" target="_blank" rel="noopener">${esc(T("openResume"))} ${ICON.ext}</a><span>${esc(T("resumePrint"))}</span>`;
   box.replaceChildren(wrap, foot);
   // srcdoc plutôt qu'une requête depuis le cadre isolé (certains navigateurs bloquent une origine opaque). Repli : src.
   const lang = e.lang;
