@@ -320,7 +320,8 @@ def cmd_resume(args, cfg) -> int:
                 plan = C.read_json(C.SCRIPTS_DIR / f"{slug}.plan.json", None)
                 C.write_json(fr_f, write_resume(ep, script, tcfg, plan, curriculum))
                 log.info("Résumé : %s", fr_f)
-            if "en" in langs and (args.force or not en_f.exists() or en_f.stat().st_mtime < fr_f.stat().st_mtime):
+            # Retraduit si le français a changé depuis ; une minute de marge, car git pull écrit les deux fichiers à la suite.
+            if "en" in langs and (args.force or not en_f.exists() or en_f.stat().st_mtime + 60 < fr_f.stat().st_mtime):
                 C.write_json(en_f, translate_resume(C.read_json(fr_f, {}), cfg))
                 log.info("Résumé : %s", en_f)
             return True
