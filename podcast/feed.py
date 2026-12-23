@@ -1,5 +1,5 @@
 """Publication : état des épisodes (state/episodes.json), flux RSS français et anglais, catalogue de la page
-d'écoute, programme des bases, transcripts, et copie de la page et des fiches de révision dans public/.
+d'écoute, programme des bases, transcripts, et copie de la page et des résumés dans public/.
 
 Une entrée de state/episodes.json :
   {"id": "s00e04" | "2026-12-14-semaine", "kind": "bases" | "semaine", "date": "...", "episode": 4,
@@ -134,15 +134,14 @@ def _rss(cfg: dict[str, Any], eps: list[dict], lang: str, track: dict | None = N
 # --- Construction du site ------------------------------------------------------
 
 def _copier_web() -> None:
-    """Page d'écoute (web/index.html) à la racine du site, fiches des bases (web/revision/) dans public/revision/."""
+    """Page d'écoute (web/index.html) à la racine du site, résumés (web/revision/) mis en page dans public/revision/."""
     page = C.WEB_DIR / "index.html"
     if page.exists():
         shutil.copyfile(page, C.PUBLIC_DIR / "index.html")
     src = C.WEB_DIR / "revision"
     if src.is_dir():
-        C.REVISION_DIR.mkdir(parents=True, exist_ok=True)
-        for f in src.glob("*.html"):
-            shutil.copyfile(f, C.REVISION_DIR / f.name)
+        from .resume import publier
+        publier(src, C.REVISION_DIR)
 
 
 def build_feed(cfg: dict[str, Any]) -> None:
@@ -172,11 +171,11 @@ def build_feed(cfg: dict[str, Any]) -> None:
             tr = transcript_path(e["id"], lang)
             if not tr.exists() and (s := _script(e["id"], lang)):
                 write_transcript(e["id"], lang, v["title"], s)
-            fiche = C.REVISION_DIR / f"{e['id']}.{lang}.html"
+            resume = C.REVISION_DIR / f"{e['id']}.{lang}.html"
             langs[lang] = {"title": v["title"], "description": v.get("description", ""),
                            "audio": f"episodes/{v['file']}", "duration": int(v.get("duration", 0)),
                            "transcript": f"transcripts/{tr.name}" if tr.exists() else None,
-                           "revision": f"revision/{fiche.name}" if fiche.exists() else None}
+                           "revision": f"revision/{resume.name}" if resume.exists() else None}
         item = {"id": e["id"], "kind": e.get("kind", "semaine"), "date": e["date"]}
         if e.get("episode"):
             item["n"] = int(e["episode"])

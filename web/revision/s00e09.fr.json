@@ -1,0 +1,198 @@
+{
+  "essentiel": "Un taux de réussite seul ne dit presque rien : il cache <strong>quelles</strong> erreurs le modèle fait. Il y en a deux sortes, l'alerte à tort et le silence à tort, et elles ne coûtent pas la même chose. Quand ce qu'on cherche est rare, même un test très fiable produit surtout de fausses alertes. Avant d'adopter un outil, teste-le sur quelques vrais cas de ton travail.",
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "95 % de réussite sans rien faire",
+      "lignes": [
+        "Vrais mails",
+        "Pubs, arnaques"
+      ],
+      "colonnes": [
+        "Laissés passer",
+        "Bloqués"
+      ],
+      "valeurs": [
+        [
+          95,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "Cent mails arrivent : 95 vrais, 5 indésirables. Le filtre est paresseux, il laisse tout passer."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ]
+          ],
+          "texte": "Il a raison sur les 95 vrais mails. Son taux de réussite est donc de 95 %."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              0
+            ]
+          ],
+          "texte": "Et il rate toutes les arnaques. Le chiffre était beau, le filtre ne sert à rien."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "On ne peut pas tout gagner à la fois",
+      "unite": "mails",
+      "max": 50,
+      "barres": [
+        {
+          "nom": "Vrais mails bloqués (alerte à tort)",
+          "valeur": 8
+        },
+        {
+          "nom": "Pubs qui passent (silence à tort)",
+          "valeur": 12
+        }
+      ],
+      "note": "Chiffres inventés, pour mille mails reçus.",
+      "etapes": [
+        {
+          "texte": "Un filtre fait toujours deux sortes d'erreurs. Voici un réglage moyen."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            40,
+            2
+          ],
+          "texte": "On le rend plus strict. Presque plus de pubs, mais bien plus de vrais mails perdus."
+        },
+        {
+          "accent": [
+            1
+          ],
+          "valeurs": [
+            1,
+            45
+          ],
+          "texte": "On le détend. L'inverse : plus aucun devis avalé, et des pubs plein la boîte."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            2,
+            30
+          ],
+          "texte": "Où placer le curseur ? Une pub coûte deux secondes, le mail d'un client perdu peut coûter une vente. Ici, mieux vaut détendre."
+        }
+      ]
+    },
+    {
+      "type": "population",
+      "titre": "Un test fiable à 99 %, et presque que des fausses alertes",
+      "groupes": [
+        {
+          "nom": "malade, détecté",
+          "n": 1
+        },
+        {
+          "nom": "fausses alertes",
+          "n": 10
+        },
+        {
+          "nom": "en bonne santé, test négatif",
+          "n": 989
+        }
+      ],
+      "note": "Simplifié : on suppose que le test ne rate aucun malade.",
+      "etapes": [
+        {
+          "montre": [],
+          "texte": "Mille personnes passent le test. La maladie en touche une sur mille."
+        },
+        {
+          "montre": [
+            0
+          ],
+          "texte": "La voilà. Le test la détecte."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Mais il se trompe aussi sur 1 % des 999 autres : une dizaine de personnes alertées à tort."
+        },
+        {
+          "isole": [
+            0,
+            1
+          ],
+          "texte": "Onze alertes, une seule vraie. Si ton test est positif, tu as environ une chance sur onze d'être malade, pas 99 %."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Taux de réussite",
+      "definition": "La part des cas où le modèle a eu raison, sans dire où il se trompe.",
+      "exemple": "Une moyenne de 14 : 14 partout, ou 20 en sport et 8 en maths."
+    },
+    {
+      "terme": "Faux positif",
+      "definition": "Une alerte à tort.",
+      "exemple": "Le mail d'un client qui finit dans les indésirables."
+    },
+    {
+      "terme": "Faux négatif",
+      "definition": "Un silence à tort.",
+      "exemple": "La pub pour des montres qui arrive dans ta boîte principale."
+    },
+    {
+      "terme": "Incertitude",
+      "definition": "Une probabilité est une estimation, qui se juge sur beaucoup de cas.",
+      "exemple": "« 70 % de pluie » se vérifie sur tous les jours où on l'a annoncé, pas sur un seul."
+    }
+  ],
+  "questions": [
+    {
+      "question": "On te vend un outil « fiable à 95 % ». Que demandes-tu ?",
+      "reponse": "Sur quoi le chiffre est calculé, et quelles erreurs il cache : alertes à tort ou silences à tort, et combien chacune te coûte."
+    },
+    {
+      "question": "Pourquoi un test fiable à 99 % peut-il se tromper dans la plupart de ses alertes ?",
+      "reponse": "Si la maladie est rare, 1 % d'erreurs sur une foule de gens en bonne santé fait plus de monde que les vrais malades."
+    },
+    {
+      "question": "Comment tester un outil sans être développeur ?",
+      "reponse": "Prends une vingtaine de vrais cas de ton travail, dont quelques-uns difficiles, et compare avec de bonnes réponses que tu connais."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "« Positif, c'est une bonne nouvelle. »",
+      "realite": "Positif veut dire que le modèle a levé la main. Demande toujours : positif pour quoi ?"
+    },
+    {
+      "idee": "« Il se dit sûr à 90 %, donc il a raison 9 fois sur 10. »",
+      "realite": "Pas forcément : la confiance affichée par une IA est souvent mal réglée."
+    },
+    {
+      "idee": "« J'ai testé vingt cas, c'est bon. »",
+      "realite": "Vingt cas donnent une idée, pas une garantie. Mets-y surtout ceux qui font mal quand ça rate."
+    }
+  ],
+  "suite": "Rappel des épisodes 6, « Apprendre à partir d'exemples : le machine learning », et 7, « Les données décident de tout : qualité et biais ». À suivre : l'épisode 10, « Les tokens : comment un modèle découpe le texte »."
+}

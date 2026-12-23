@@ -1,10 +1,10 @@
 # Podcast IA
 
-Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupart non développeurs) qui veut se former à l'IA. Chaque épisode existe **en français et en anglais** ; sur le site, on choisit la langue, on bascule de l'une à l'autre, on règle la vitesse (0,75× à 2×), et chaque épisode a son **transcript** et sa **fiche de révision**.
+Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupart non développeurs) qui veut se former à l'IA. Chaque épisode existe **en français et en anglais** ; sur le site, on choisit la langue, on bascule de l'une à l'autre, on règle la vitesse (0,75× à 2×), et chaque épisode a son **transcript** et son **résumé animé**.
 
-**Les bases** : un programme d'épisodes d'environ 10 à 12 minutes sur les fondamentaux (`curriculum.yaml`, principes dans `docs/pedagogie.md`), à générer une fois puis à compléter avec les idées des auditeurs. Chacun a une fiche de révision (résumé, schémas, petite simulation, questions d'auto-évaluation).
+**Les bases** : un programme d'épisodes d'environ 10 à 12 minutes sur les fondamentaux (`curriculum.yaml`, principes dans `docs/pedagogie.md`), à générer une fois puis à compléter avec les idées des auditeurs. Chacun a un résumé : l'essentiel, deux ou trois scènes animées qui montrent le mécanisme étape par étape, les mots à retenir, des questions pour se tester.
 
-**Les parcours** : en plus des bases (débutants), d'autres programmes pour d'autres publics, au choix sur le site. Le **parcours ingénieur IA** (`curriculum-ingenieur.yaml`, 26 épisodes d'environ 20 minutes) s'adresse aux développeurs : réseaux de neurones, Transformer et attention, multimodal, RAG, agents, déploiement, MLOps. Chaque parcours a dans `config.yaml → parcours` son profil d'auditeurs, les rôles de ses personnages (mêmes voix), sa durée, ses identifiants (`ing01`…) et ses flux (`feed-ingenieur.xml`, `feed-ingenieur-en.xml`). Tout générer, en reprenant là où on s'est arrêté : `setsid nohup ./generer-parcours.sh ingenieur >/dev/null 2>&1 &` (journal `logs/parcours-ingenieur.log`) ; ou à la main : `course --parcours ingenieur --episodes 1-5`, `revision --parcours ingenieur --all`.
+**Les parcours** : en plus des bases (débutants), d'autres programmes pour d'autres publics, au choix sur le site. Le **parcours ingénieur IA** (`curriculum-ingenieur.yaml`, 26 épisodes d'environ 20 minutes) s'adresse aux développeurs : réseaux de neurones, Transformer et attention, multimodal, RAG, agents, déploiement, MLOps. Chaque parcours a dans `config.yaml → parcours` son profil d'auditeurs, les rôles de ses personnages (mêmes voix), sa durée, ses identifiants (`ing01`…) et ses flux (`feed-ingenieur.xml`, `feed-ingenieur-en.xml`). Tout générer, en reprenant là où on s'est arrêté : `setsid nohup ./generer-parcours.sh ingenieur >/dev/null 2>&1 &` (journal `logs/parcours-ingenieur.log`) ; ou à la main : `course --parcours ingenieur --episodes 1-5`, `resume --parcours ingenieur --all`.
 
 **L'épisode de la semaine**, chaque dimanche soir, sur les papiers du lundi au dimanche (toute la semaine suivante pour l'écouter) :
 
@@ -13,7 +13,7 @@ Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupar
 3. télécharge leur texte intégral sur arXiv ;
 4. fait **choisir les exemples** par deux appels qui se concertent (un idéateur propose plusieurs analogies du quotidien par notion, un critique qui joue des auditeurs non développeurs retient les meilleures ; plan dans `output/scripts/<id>.plan.json`), puis écrire le **dialogue** en français, et l'**adapter** à l'oral en anglais ;
 5. génère l'audio dans les deux langues avec **Gradium Full-Duplex**, avec de vrais temps de respiration (voir « Voix ») ;
-6. publie : flux RSS (`feed.xml` en français, `feed-en.xml` en anglais), catalogue de la page, transcripts, et une fiche « L'essentiel » avec les liens vers chaque papier (arXiv et PDF).
+6. publie : flux RSS (`feed.xml` en français, `feed-en.xml` en anglais), catalogue de la page, transcripts, et « L'essentiel » avec les liens vers chaque papier (arXiv et PDF).
 
 Claude passe par le module commun **`claude-appel`** (dossier `claude-appel/`) : l'**API Anthropic** d'abord (crédits API du plan, quelques dizaines de centimes par épisode et par langue avec Sonnet 5.5), puis **`claude -p`** sur l'abonnement si l'API échoue. Sans le module, `claude -p` seul (`llm.backend: cli`).
 
@@ -50,9 +50,9 @@ which claude         # mets ce chemin dans config.yaml → llm.command
 .venv/bin/python -m podcast course --all --jobs 4 --script-only
 .venv/bin/python -m podcast course --all --audio-only
 
-# Fiches de révision des bases (web/revision/<id>.<lang>.html, à relire puis commiter)
-.venv/bin/python -m podcast revision --all --jobs 4
-.venv/bin/python -m podcast revision --episode 3 --force   # réécrit une fiche
+# Résumés des bases (web/revision/<id>.<lang>.json, à relire puis commiter)
+.venv/bin/python -m podcast resume --all --jobs 4
+.venv/bin/python -m podcast resume --episode 3 --force   # réécrit un résumé
 
 # Épisode de la semaine : les meilleurs papiers du lundi à aujourd'hui (selection.weekly_*)
 .venv/bin/python -m podcast weekly
@@ -65,7 +65,7 @@ which claude         # mets ce chemin dans config.yaml → llm.command
 
 `python -m podcast daily` (un épisode par jour) existe toujours mais n'est plus planifié : un épisode par semaine suffit.
 
-Fichiers publiés (dans `public/`) : `episodes/<id>.mp3` et `<id>.en.mp3`, `transcripts/<id>.<lang>.json` (répliques avec leur début estimé en secondes), `revision/<id>.<lang>.html` (fiches), `catalogue.json` (lu par la page), `programme.json` (page et widget), `feed.xml`, `feed-en.xml`.
+Fichiers publiés (dans `public/`) : `episodes/<id>.mp3` et `<id>.en.mp3`, `transcripts/<id>.<lang>.json` (répliques avec leur début estimé en secondes), `revision/<id>.<lang>.html` (résumés), `catalogue.json` (lu par la page), `programme.json` (page et widget), `feed.xml`, `feed-en.xml`.
 
 ## Planification, le dimanche
 
@@ -110,7 +110,7 @@ podcast.ton-domaine.fr {
 
 Puis, au choix :
 
-- **Navigateur** : `https://podcast.toam.tech/`, une page d'écoute (`web/index.html`, recopiée dans `public/` à chaque génération du flux) avec reprise, vitesse, raccourcis clavier et touches média ; pour chaque épisode, transcript (recherche, réplique suivie) et fiche de révision, en plein écran et à la taille de texte voulue, sur ordinateur comme sur téléphone.
+- **Navigateur** : `https://podcast.toam.tech/`, une page d'écoute (`web/index.html`, recopiée dans `public/` à chaque génération du flux) avec reprise, vitesse, raccourcis clavier et touches média ; pour chaque épisode, transcript (recherche, réplique suivie) et résumé, en plein écran et à la taille de texte voulue, sur ordinateur comme sur téléphone.
 - **Appli de podcast** : ajoute `https://podcast.toam.tech/feed.xml` (ou `feed-en.xml` pour l'anglais) (Podcasts d'Apple via « Suivre un podcast par URL », Pocket Casts, AntennaPod, gPodder…). Le widget de l'app Podcasts d'Apple lance la lecture d'un tap.
 - **Widget Claude sur iPhone** : voir `widget-iphone/`.
 
@@ -152,12 +152,14 @@ podcast/
   fetch.py    Hugging Face Daily Papers + PDF arXiv
   select.py   notation de pertinence par Claude
   script.py   concertation sur les exemples, dialogues (semaine et bases), adaptation anglaise
-  revision.py fiches de révision (bases) et « L'essentiel » (semaine)
+  resume.py   résumés (parcours) et « L'essentiel » (semaine)
+  scenes.py   catalogue des scènes animées : documentation pour Claude, contrôle, traduction
+  resume_kit/ mise en page et animation des scènes (resume.css, resume.js)
   tts.py      synthèse multi-voix + montage ffmpeg (tts_gradium.py : Gradium Full-Duplex)
   feed.py     état des épisodes, flux RSS fr/en, catalogue, programme, transcripts, copie du site
   llm.py      appel à Claude (module claude-appel, ou claude -p)
 claude-appel/   module commun d'appel à Claude : API, puis abonnement en secours
-web/            page d'écoute dans le navigateur ; web/revision/ : fiches des bases
+web/            page d'écoute dans le navigateur ; web/revision/ : contenu des résumés
 docs/           pédagogie du podcast (principes et sources)
 widget-iphone/  widget « Podcast IA » de l'app Claude (copie de référence)
 state/          notions connues, papiers traités, épisodes publiés

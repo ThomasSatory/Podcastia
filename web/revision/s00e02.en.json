@@ -1,0 +1,207 @@
+{
+  "essentiel": "A language model does just one thing: <strong>guess what comes next in a text</strong>, one word at a time. It can do that because it has seen a huge amount of text, like your phone's keyboard on a giant scale. It picks among several likely continuations with a little chance involved, so the same question doesn't always get the same answer. And its scores measure what is often written, not what is true.",
+  "scenes": [
+    {
+      "type": "probabilites",
+      "titre": "Why the same question gets two answers",
+      "debut": "It is very",
+      "choix": [
+        {
+          "mot": "hot",
+          "p": 0.4
+        },
+        {
+          "mot": "nice",
+          "p": 0.25
+        },
+        {
+          "mot": "cold",
+          "p": 0.15
+        },
+        {
+          "mot": "dark",
+          "p": 0.12
+        },
+        {
+          "mot": "late",
+          "p": 0.08
+        }
+      ],
+      "note": "The first three scores come from the episode, the other two are made up; a real model compares thousands. Temperature is the setting that controls how much chance is involved.",
+      "etapes": [
+        {
+          "texte": "You write “It is very…”. The model gives every possible next word a score."
+        },
+        {
+          "tire": 0,
+          "texte": "It picks according to those scores. Most of the time, “hot” comes out."
+        },
+        {
+          "tire": 2,
+          "texte": "But not always. This time it's “cold”, and the rest of the answer will change with it."
+        },
+        {
+          "temperature": 0.3,
+          "tire": 0,
+          "texte": "Less chance: the favourite wins almost every time."
+        },
+        {
+          "temperature": 1.8,
+          "tire": 4,
+          "texte": "More chance: the scores even out, and surprises get likelier."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "A whole answer, one word at a time",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Reread",
+          "detail": "the whole text"
+        },
+        {
+          "nom": "Score",
+          "detail": "possible next words"
+        },
+        {
+          "nom": "Pick",
+          "detail": "one word"
+        },
+        {
+          "nom": "Add it",
+          "detail": "to the text"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "“I look forward…”",
+          "texte": "The model reads everything written so far, your question included."
+        },
+        {
+          "actif": 1,
+          "objet": "to, with, and…",
+          "texte": "It looks for what usually follows those words."
+        },
+        {
+          "actif": 2,
+          "objet": "“to”",
+          "texte": "It chooses one, and only one."
+        },
+        {
+          "actif": 3,
+          "objet": "“…forward to”",
+          "texte": "The word joins the text."
+        },
+        {
+          "actif": 0,
+          "objet": "“I look forward to…”",
+          "texte": "Then it rereads everything to find the next word. There is no hidden plan: the conclusion gets written along the way."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Well written and wrong at the same time",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Summarise Monday's meeting with our client Dupont."
+        },
+        {
+          "role": "assistant",
+          "texte": "Dupont raised concerns about the deadlines, and the team suggested a new schedule."
+        },
+        {
+          "role": "moi",
+          "texte": "Here are the real minutes: “Dupont is happy with the deadlines. Wants a quote for two more licences.”"
+        },
+        {
+          "role": "assistant",
+          "texte": "Dupont is pleased with the deadlines and wants a quote for two extra licences."
+        }
+      ],
+      "note": "The minutes in the third message are made up for the example.",
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "The assistant wasn't at the meeting, and you gave it nothing."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "It still writes the most plausible text. A perfect sentence with nothing true in it."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Give it the material."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Now it rephrases instead of guessing. The risk of error is much lower, though never zero."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Language model",
+      "definition": "A program that guesses what comes next in a text because it has seen so many.",
+      "exemple": "The support agent who has handled 200,000 calls and knows by instinct how the conversation will go."
+    },
+    {
+      "terme": "Autocomplete",
+      "definition": "Suggesting what follows what you are typing.",
+      "exemple": "The three words your phone offers above the keyboard."
+    },
+    {
+      "terme": "Probability",
+      "definition": "A degree of confidence in a continuation, not a certainty.",
+      "exemple": "Like a forecast of 70% chance of rain, except that it measures what is plausible in a text."
+    },
+    {
+      "terme": "Parameters",
+      "definition": "The internal settings into which everything the model read has been diluted; it doesn't keep the texts.",
+      "exemple": "A general impression of its reading, not a library to look things up in."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What does a language model do, in one sentence?",
+      "reponse": "It guesses the most plausible continuation of a text, word by word, because it has seen a huge amount of text."
+    },
+    {
+      "question": "How can an answer be beautifully written and wrong?",
+      "reponse": "The model aims for what is often written, not for what is accurate. The style is polished either way."
+    },
+    {
+      "question": "Why does the same question get different answers?",
+      "reponse": "At each word it picks among several likely options. A different first word leads to a different rest."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "“It sounds sure, so it must be right.”",
+      "realite": "A high score means “this is often written”, not “this is true”."
+    },
+    {
+      "idee": "“When it makes things up, it's lying.”",
+      "realite": "It has no intention to deceive. It also has no inner way of telling itself “here, I don't know”."
+    },
+    {
+      "idee": "“It's just a parrot.”",
+      "realite": "It adapts to unexpected questions and solves new problems. It simply doesn't understand the way we do."
+    }
+  ],
+  "suite": "Recalls episode 1, “What is AI, really?”. Up next: episode 3, “Getting the most out of an AI assistant”."
+}

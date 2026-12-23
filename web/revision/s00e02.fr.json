@@ -1,0 +1,207 @@
+{
+  "essentiel": "Un modèle de langue fait une seule chose : <strong>deviner la suite d'un texte</strong>, un mot après l'autre. Il y arrive parce qu'il a vu énormément de textes, comme le clavier de ton téléphone, en version géante. Il pioche parmi plusieurs suites probables, avec un peu de hasard : la même question ne donne donc pas toujours la même réponse. Et ses scores mesurent ce qui s'écrit souvent, pas ce qui est vrai.",
+  "scenes": [
+    {
+      "type": "probabilites",
+      "titre": "Pourquoi la même question donne deux réponses",
+      "debut": "Il fait très",
+      "choix": [
+        {
+          "mot": "chaud",
+          "p": 0.4
+        },
+        {
+          "mot": "beau",
+          "p": 0.25
+        },
+        {
+          "mot": "froid",
+          "p": 0.15
+        },
+        {
+          "mot": "sombre",
+          "p": 0.12
+        },
+        {
+          "mot": "tard",
+          "p": 0.08
+        }
+      ],
+      "note": "Les trois premiers scores viennent de l'épisode, les deux autres sont inventés ; un vrai modèle en compare des milliers. La température est le réglage qui dose le hasard.",
+      "etapes": [
+        {
+          "texte": "Tu écris « Il fait très… ». Le modèle donne un score à chaque suite possible."
+        },
+        {
+          "tire": 0,
+          "texte": "Il pioche en suivant ces scores. Le plus souvent, « chaud » sort."
+        },
+        {
+          "tire": 2,
+          "texte": "Mais pas toujours. Cette fois c'est « froid », et toute la suite de la réponse changera avec lui."
+        },
+        {
+          "temperature": 0.3,
+          "tire": 0,
+          "texte": "Moins de hasard : le favori gagne presque à chaque fois."
+        },
+        {
+          "temperature": 1.8,
+          "tire": 4,
+          "texte": "Plus de hasard : les scores se rapprochent, les surprises aussi."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Une réponse entière, un mot à la fois",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Relire",
+          "detail": "tout le texte"
+        },
+        {
+          "nom": "Donner un score",
+          "detail": "aux suites possibles"
+        },
+        {
+          "nom": "Piocher",
+          "detail": "un mot"
+        },
+        {
+          "nom": "L'ajouter",
+          "detail": "au texte"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "« Je vous prie de… »",
+          "texte": "Le modèle lit tout ce qui est déjà écrit, ta question comprise."
+        },
+        {
+          "actif": 1,
+          "objet": "agréer, bien, croire…",
+          "texte": "Il cherche ce qui s'écrit d'habitude après ces mots-là."
+        },
+        {
+          "actif": 2,
+          "objet": "« bien »",
+          "texte": "Il en choisit un, et un seul."
+        },
+        {
+          "actif": 3,
+          "objet": "« …de bien »",
+          "texte": "Le mot rejoint le texte."
+        },
+        {
+          "actif": 0,
+          "objet": "« Je vous prie de bien… »",
+          "texte": "Et il relit tout depuis le début pour le mot suivant. Aucun plan caché : la conclusion s'écrit au fil de l'eau."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Bien écrit et faux à la fois",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Résume-moi la réunion de lundi avec le client Dupont."
+        },
+        {
+          "role": "assistant",
+          "texte": "Le client Dupont a exprimé ses inquiétudes concernant les délais, et l'équipe a proposé un nouveau calendrier."
+        },
+        {
+          "role": "moi",
+          "texte": "Voici le vrai compte rendu : « Dupont est satisfait des délais. Il demande un devis pour deux licences de plus. »"
+        },
+        {
+          "role": "assistant",
+          "texte": "Dupont est content des délais et veut un devis pour deux licences supplémentaires."
+        }
+      ],
+      "note": "Le compte rendu du troisième message est inventé pour l'exemple.",
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "L'assistant n'était pas à la réunion, et tu ne lui as rien donné."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Il écrit quand même la suite la plus plausible. Une phrase parfaite, et rien de vrai dedans."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Donne-lui la matière."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Il n'a plus à deviner, il reformule. Le risque d'erreur devient bien plus faible, sans disparaître."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Modèle de langue",
+      "definition": "Un programme qui devine la suite d'un texte parce qu'il en a vu énormément.",
+      "exemple": "Le conseiller qui a traité 200 000 appels et sait d'instinct comment la conversation va se dérouler."
+    },
+    {
+      "terme": "Autocomplétion",
+      "definition": "Proposer la suite de ce que tu es en train d'écrire.",
+      "exemple": "« Je suis en… » : route, réunion, retard."
+    },
+    {
+      "terme": "Probabilité",
+      "definition": "Un degré de confiance dans une suite, pas une certitude.",
+      "exemple": "Comme la météo qui annonce 70 % de pluie, sauf qu'ici on mesure ce qui est plausible dans un texte."
+    },
+    {
+      "terme": "Paramètres",
+      "definition": "Les réglages internes où tout ce que le modèle a lu s'est dilué ; il ne garde pas les textes.",
+      "exemple": "Une impression générale de ses lectures, pas une bibliothèque à consulter."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Que fait un modèle de langue, en une phrase ?",
+      "reponse": "Il devine la suite la plus plausible d'un texte, mot après mot, parce qu'il a vu énormément de textes."
+    },
+    {
+      "question": "Comment une réponse peut-elle être très bien écrite et fausse ?",
+      "reponse": "Le modèle vise ce qui s'écrit souvent, pas ce qui est exact. La forme est soignée dans les deux cas."
+    },
+    {
+      "question": "Pourquoi la même question donne-t-elle des réponses différentes ?",
+      "reponse": "À chaque mot, il pioche parmi plusieurs suites probables. Un premier mot différent entraîne une suite différente."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "« Il est sûr de lui, donc il a raison. »",
+      "realite": "Un score élevé veut dire « c'est souvent écrit ainsi », pas « c'est vrai »."
+    },
+    {
+      "idee": "« Quand il invente, il ment. »",
+      "realite": "Il n'a aucune intention de tromper. Il n'a pas non plus de moyen interne de se dire « là, je ne sais pas »."
+    },
+    {
+      "idee": "« Ce n'est qu'un perroquet. »",
+      "realite": "Il s'adapte à des questions imprévues et résout des problèmes nouveaux. Il ne comprend simplement pas comme nous."
+    }
+  ],
+  "suite": "Rappel de l'épisode 1, « L'IA, c'est quoi au juste ? ». À suivre : l'épisode 3, « Bien se servir d'un assistant IA au quotidien »."
+}

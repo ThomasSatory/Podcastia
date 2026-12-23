@@ -1,0 +1,198 @@
+{
+  "essentiel": "A success rate on its own says almost nothing: it hides <strong>which</strong> mistakes the model makes. There are two kinds, the false alarm and the wrong silence, and they don't cost the same. When what you're looking for is rare, even a very reliable test mostly produces false alarms. Before adopting a tool, try it on a few real cases from your own work.",
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "95% success by doing nothing",
+      "lignes": [
+        "Real emails",
+        "Ads, scams"
+      ],
+      "colonnes": [
+        "Let through",
+        "Blocked"
+      ],
+      "valeurs": [
+        [
+          95,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "A hundred emails arrive: 95 real, 5 unwanted. This filter is lazy and lets everything through."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ]
+          ],
+          "texte": "It is right about the 95 real emails. So its success rate is 95%."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              0
+            ]
+          ],
+          "texte": "And it misses every scam. The number looked great, the filter is useless."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "You can't win on both sides",
+      "unite": "emails",
+      "max": 50,
+      "barres": [
+        {
+          "nom": "Real emails blocked (false alarm)",
+          "valeur": 8
+        },
+        {
+          "nom": "Ads let through (wrong silence)",
+          "valeur": 12
+        }
+      ],
+      "note": "Made-up figures, per thousand emails received.",
+      "etapes": [
+        {
+          "texte": "A filter always makes two kinds of mistakes. Here is a middle setting."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            40,
+            2
+          ],
+          "texte": "Make it stricter. Hardly any ads left, but far more real emails lost."
+        },
+        {
+          "accent": [
+            1
+          ],
+          "valeurs": [
+            1,
+            45
+          ],
+          "texte": "Loosen it. The opposite: no quote request swallowed, and an inbox full of ads."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            2,
+            30
+          ],
+          "texte": "Where should the slider go? An ad costs two seconds, a lost client email can cost a sale. Here, looser is better."
+        }
+      ]
+    },
+    {
+      "type": "population",
+      "titre": "A 99% reliable test, and almost only false alarms",
+      "groupes": [
+        {
+          "nom": "ill, detected",
+          "n": 1
+        },
+        {
+          "nom": "false alarms",
+          "n": 10
+        },
+        {
+          "nom": "healthy, negative test",
+          "n": 989
+        }
+      ],
+      "note": "Simplified: we assume the test never misses anyone who is ill.",
+      "etapes": [
+        {
+          "montre": [],
+          "texte": "A thousand people take the test. The disease affects one in a thousand."
+        },
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Here they are. The test detects them."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "But it is also wrong about 1% of the other 999: around ten people get a false alarm."
+        },
+        {
+          "isole": [
+            0,
+            1
+          ],
+          "texte": "Eleven alerts, only one of them real. If your test is positive, you have about a one in eleven chance of being ill, not 99%."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Success rate",
+      "definition": "The share of cases the model got right, without saying where it goes wrong.",
+      "exemple": "An average of 14 out of 20: 14 everywhere, or 20 in sport and 8 in maths."
+    },
+    {
+      "terme": "False positive",
+      "definition": "A false alarm.",
+      "exemple": "A client's email that ends up in spam."
+    },
+    {
+      "terme": "False negative",
+      "definition": "A wrong silence.",
+      "exemple": "The watch ad that lands in your main inbox."
+    },
+    {
+      "terme": "Uncertainty",
+      "definition": "A probability is an estimate, judged over many cases.",
+      "exemple": "“70% chance of rain” is checked over all the days it was forecast, not just one."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Someone sells you a “95% reliable” tool. What do you ask?",
+      "reponse": "What the figure was measured on, and which mistakes it hides: false alarms or wrong silences, and how much each costs you."
+    },
+    {
+      "question": "How can a 99% reliable test be wrong in most of its alerts?",
+      "reponse": "If the disease is rare, 1% of errors over a crowd of healthy people adds up to more people than the truly ill."
+    },
+    {
+      "question": "How do you test a tool without being a developer?",
+      "reponse": "Take around twenty real cases from your work, including a few hard ones, and compare with good answers you already know."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "“Positive means good news.”",
+      "realite": "Positive means the model raised its hand. Always ask: positive for what?"
+    },
+    {
+      "idee": "“It says it's 90% sure, so it's right 9 times out of 10.”",
+      "realite": "Not necessarily: the confidence an AI displays is often poorly calibrated."
+    },
+    {
+      "idee": "“I tried twenty cases, we're fine.”",
+      "realite": "Twenty cases give you an idea, not a guarantee. Include the ones that hurt when they go wrong."
+    }
+  ],
+  "suite": "Recalls episodes 6, “Learning from examples: machine learning”, and 7, “Data decides everything: quality and bias”. Up next: episode 10, “Tokens: how a model chops up text”."
+}

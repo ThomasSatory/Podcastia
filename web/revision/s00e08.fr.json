@@ -1,0 +1,200 @@
+{
+  "essentiel": "Un réseau de neurones est un <strong>empilement de petits juges</strong>, chacun pesant des indices, avec des milliards de boutons de réglage. Personne n'y écrit de règle : tout son savoir est dans la position des boutons. On les règle par essais et corrections, un petit pas à la fois, dans le sens où l'erreur diminue. Comme la décision vient de tous ces réglages combinés, on ne peut pas la relire comme un règlement : on teste le réseau plutôt qu'on ne le lit.",
+  "scenes": [
+    {
+      "type": "reseau",
+      "titre": "Un CV entre, une erreur sort, les boutons tournent",
+      "couches": [
+        {
+          "nom": "Indices",
+          "n": 3
+        },
+        {
+          "nom": "Petits juges",
+          "n": 5
+        },
+        {
+          "nom": "Petits juges",
+          "n": 4
+        },
+        {
+          "nom": "Verdict",
+          "n": 2
+        }
+      ],
+      "entrees": [
+        "diplôme",
+        "expérience",
+        "mots clés"
+      ],
+      "sorties": [
+        "retenu",
+        "refusé"
+      ],
+      "note": "Pourcentages inventés pour l'exemple. Un vrai réseau a des milliards de traits et progresse sur des milliers de CV, pas en une fois.",
+      "etapes": [
+        {
+          "phase": "repos",
+          "texte": "Chaque trait est un bouton de réglage. Plus il est épais, plus l'indice pèse. Au départ, tout est au hasard."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.3,
+            0.7
+          ],
+          "texte": "On montre un CV que l'entreprise avait retenu. Le signal traverse les couches, et le réseau répond « refusé »."
+        },
+        {
+          "phase": "erreur",
+          "texte": "On compare avec le bon verdict : raté."
+        },
+        {
+          "phase": "retour",
+          "texte": "L'erreur repart en arrière. Pour chaque bouton, elle dit de quel côté le tourner."
+        },
+        {
+          "phase": "ajuste",
+          "texte": "On tourne chaque bouton, un tout petit peu."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.58,
+            0.42
+          ],
+          "texte": "Même CV : « retenu » passe devant. On recommence avec les dix mille autres, plusieurs fois."
+        }
+      ]
+    },
+    {
+      "type": "descente",
+      "titre": "Descendre dans le brouillard, sans courir",
+      "axe": "position d'un bouton",
+      "hauteur": "erreur",
+      "note": "Un seul bouton et une seule vallée, pour que ça tienne sur un dessin. Un vrai réseau en règle des milliards à la fois, et peut s'arrêter dans une cuvette correcte sans être la meilleure.",
+      "etapes": [
+        {
+          "texte": "Plus la bille est haute, plus le réseau se trompe. On ne voit pas le fond, on sent seulement la pente."
+        },
+        {
+          "pas": "petit",
+          "texte": "Des pas minuscules : on descend, mais on n'arrive pas."
+        },
+        {
+          "pas": "grand",
+          "texte": "Des pas de géant : on saute par-dessus la vallée et on remonte de l'autre côté. C'est le robinet de douche tourné trop fort."
+        },
+        {
+          "pas": "bon",
+          "texte": "Des pas mesurés : l'erreur fond en quelques corrections."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Pourquoi empiler des couches",
+      "noeuds": [
+        {
+          "nom": "Photo"
+        },
+        {
+          "nom": "Couche 1"
+        },
+        {
+          "nom": "Couche 2"
+        },
+        {
+          "nom": "Couche 3"
+        },
+        {
+          "nom": "Réponse"
+        }
+      ],
+      "note": "Cette progression est bien observée pour les images, beaucoup moins nette pour le texte.",
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "des points",
+          "texte": "Au départ, une photo n'est qu'une grille de points colorés."
+        },
+        {
+          "actif": 1,
+          "objet": "des contours",
+          "texte": "La première couche n'y voit que des bords."
+        },
+        {
+          "actif": 2,
+          "objet": "yeux, nez",
+          "texte": "La suivante assemble les contours en morceaux de visage."
+        },
+        {
+          "actif": 3,
+          "objet": "un visage",
+          "texte": "Une autre assemble les morceaux."
+        },
+        {
+          "actif": 4,
+          "objet": "Camille",
+          "texte": "Chaque couche travaille sur ce que la précédente a préparé. Beaucoup de couches : c'est le « profond » de deep learning."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Neurone artificiel",
+      "definition": "Il reçoit des informations, leur donne des importances différentes, additionne et sort une décision.",
+      "exemple": "Le collègue qui pèse l'ordre du jour, la présence du manager et son échéance avant d'aller en réunion."
+    },
+    {
+      "terme": "Poids",
+      "definition": "L'importance donnée à chaque indice ; tout le savoir du réseau est là.",
+      "exemple": "Les potentiomètres d'une table de mixage, sauf qu'aucun n'a de rôle lisible à lui seul."
+    },
+    {
+      "terme": "Descente de gradient",
+      "definition": "Tourner chaque bouton un peu, du côté où l'erreur diminue, et recommencer.",
+      "exemple": "Le randonneur dans le brouillard qui cherche le fond de la vallée avec ses pieds."
+    },
+    {
+      "terme": "Deep learning",
+      "definition": "Un réseau avec beaucoup de couches empilées.",
+      "exemple": "Une longue chaîne de spécialistes qui se passent le dossier, au lieu d'un seul agent."
+    },
+    {
+      "terme": "Boîte noire",
+      "definition": "On voit ce qui entre et ce qui sort, mais la décision est trop répartie pour être relue.",
+      "exemple": "Le candidat refusé qui demande pourquoi : impossible de pointer un critère."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Où est stocké ce que sait un réseau de neurones ?",
+      "reponse": "Dans la position de ses boutons, les poids. Aucune règle n'est écrite nulle part ; d'autres réglages en feraient un tout autre outil."
+    },
+    {
+      "question": "Pourquoi corriger par petits pas ?",
+      "reponse": "De trop grands pas dépassent le bon réglage et l'erreur repart. Des petits pas sont plus lents, mais ils arrivent."
+    },
+    {
+      "question": "Un candidat refusé demande pourquoi. Que peut-on lui répondre ?",
+      "reponse": "Pas grand-chose de précis : la décision vient de millions de réglages combinés. On peut tester l'outil sur des profils variés, et il faut garder un humain dans la boucle."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "« Plus il y a de couches, plus c'est intelligent. »",
+      "realite": "La profondeur est une possibilité, pas une garantie : elle demande énormément de données et de calcul."
+    },
+    {
+      "idee": "« Boîte noire, donc magique. »",
+      "realite": "Le fonctionnement est parfaitement défini, simplement trop complexe à lire."
+    },
+    {
+      "idee": "« Une machine est neutre. »",
+      "realite": "Si les anciens recrutements étaient biaisés, le réseau reproduit ces biais."
+    }
+  ],
+  "suite": "Rappel de l'épisode 6, « Apprendre à partir d'exemples : le machine learning ». À suivre : l'épisode 9, « Un modèle est-il bon ? Erreurs, probabilités et mesures »."
+}
