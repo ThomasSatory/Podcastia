@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from typing import Any
 
 # Quand choisir chaque type, et un exemple complet et valide (vérifié par les tests).
@@ -31,7 +32,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                 "etapes": [{"vue": "texte", "texte": "Toi, tu lis une phrase."}, {"vue": "decoupe", "texte": "Le modèle, lui, la coupe en morceaux."},
                            {"vue": "decoupe", "surligne": [2, 3], "texte": "Un mot moins courant est coupé en plusieurs morceaux."},
                            {"vue": "nombres", "texte": "Chaque morceau devient un numéro : c'est tout ce que le modèle voit."}]}),
-    "probabilites": ("Le choix du mot suivant, avec un curseur de température et un tirage que le lecteur essaie. « choix » : 3 à 6 "
+    "probabilites": ("Le choix du mot suivant, avec un curseur de température et un tirage que le lecteur essaie. « debut » : 20 mots au plus. « choix » : 3 à 6 "
                      "mots dont les probabilités « p » font 1. « temperature » : 0.1 à 2 (1 par défaut ; les p donnés valent pour 1). "
                      "« tire » : numéro du mot qui tombe dans la phrase.",
                      {"type": "probabilites", "titre": "Deviner le mot suivant", "debut": "Le chat dort sur le",
@@ -42,7 +43,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                                  {"temperature": 0.2, "tire": 0, "texte": "Température basse : le favori écrase les autres."},
                                  {"temperature": 1.8, "tire": 3, "texte": "Température haute : même « frigo » a sa chance."}]}),
     "carte": ("Une carte du sens (embeddings, recherche, recommandation). 5 à 14 points, x et y de 0 à 100, bien écartés ; proches = "
-              "sens proche. « groupe » : numéro dans « groupes » (3 au plus). Par étape : « montre » (points visibles, tous par "
+              "sens proche. « nom » de 4 mots au plus. « groupe » : numéro dans « groupes » (3 au plus). Par étape : « montre » (points visibles, tous par "
               "défaut), « cible » et « voisins » (reliés à la cible), « fleches » ([départ, arrivée]).",
               {"type": "carte", "titre": "Chercher par le sens", "groupes": ["Vacances", "Bureau"],
                "points": [{"nom": "plage", "x": 20, "y": 75, "groupe": 0}, {"nom": "sable", "x": 34, "y": 88, "groupe": 0}, {"nom": "vagues", "x": 14, "y": 55, "groupe": 0},
@@ -55,7 +56,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                    "etapes": [{"texte": "« Souris » : l'animal ou l'accessoire ? Seul, le mot ne le dit pas."},
                               {"de": 1, "poids": [0.05, 0.2, 0.1, 0.45, 0.02, 0.15, 0.03], "texte": "Le mot regarde ses voisins. « Fil » pèse le plus lourd : c'est l'accessoire."},
                               {"de": 5, "poids": [0.03, 0.5, 0.03, 0.12, 0.14, 0.1, 0.08], "texte": "« Marche » regarde « souris » : ici, il veut dire fonctionner."}]}),
-    "reseau": ("Un réseau de neurones. « couches » : 2 à 5, n neurones chacune (6 au plus). « entrees » et « sorties » : un nom par neurone "
+    "reseau": ("Un réseau de neurones. « couches » : 2 à 5, n neurones chacune (6 au plus), « nom » de 4 mots au plus. « entrees » et « sorties » : un nom par neurone "
                "de la première et de la dernière couche (facultatif, courts). « phase » : repos, avant (le signal avance), erreur, retour "
                "(l'erreur remonte), ajuste (les poids changent). « scores » : un nombre par sortie, somme 1.",
                {"type": "reseau", "titre": "Un tour d'entraînement", "couches": [{"nom": "Entrée", "n": 3}, {"nom": "Couche cachée", "n": 5}, {"nom": "Sortie", "n": 2}],
@@ -63,7 +64,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                 "etapes": [{"phase": "repos", "texte": "Chaque trait est un réglage, au hasard au départ."}, {"phase": "avant", "scores": [0.3, 0.7], "texte": "On montre un chat. Le signal avance, et le réseau répond « chien »."},
                            {"phase": "erreur", "texte": "On compare avec la bonne réponse : c'est raté."}, {"phase": "retour", "texte": "L'erreur remonte : quels réglages ont poussé vers « chien » ?"},
                            {"phase": "ajuste", "texte": "On tourne un peu chaque réglage."}, {"phase": "avant", "scores": [0.6, 0.4], "texte": "Même photo : cette fois, « chat » passe devant."}]}),
-    "courbe": ("Une évolution. 1 à 3 séries, points triés par x (4 à 20 chacun). « log »: true sur un axe en échelle logarithmique (valeurs > 0). "
+    "courbe": ("Une évolution. 1 à 3 séries, noms de séries et d'axes de 8 mots au plus, points triés par x (4 à 20 chacun). « log »: true sur un axe en échelle logarithmique (valeurs > 0). "
                "« illustratif »: true si la forme compte et pas les valeurs (affiché). Par étape : « jusqua » (x où s'arrête le tracé), "
                "« series » (numéros visibles), « repere » (trait vertical nommé, 5 mots au plus).",
                {"type": "courbe", "titre": "Quand le modèle apprend par coeur", "illustratif": True, "x": {"nom": "tours d'entraînement"}, "y": {"nom": "erreur"},
@@ -71,11 +72,11 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                            {"nom": "exemples nouveaux", "points": [[0, 1.02], [5, 0.62], [10, 0.43], [20, 0.36], [30, 0.44], [40, 0.6]]}],
                 "etapes": [{"series": [0], "texte": "Sur les exemples déjà vus, l'erreur baisse sans arrêt."}, {"jusqua": 20, "texte": "Sur des exemples nouveaux, elle baisse aussi, au début."},
                            {"texte": "Puis elle remonte : le modèle récite au lieu de comprendre."}, {"repere": {"x": 20, "nom": "s'arrêter ici"}, "texte": "Le bon moment pour arrêter est au creux."}]}),
-    "barres": ("Comparer des grandeurs. 2 à 7 barres, une seule unité (« unite »). « log »: true si les écarts dépassent 100 fois. « max » "
+    "barres": ("Comparer des grandeurs. 2 à 7 barres, noms de 9 mots au plus, une seule unité (« unite »). « log »: true si les écarts dépassent 100 fois. « max » "
                "facultatif (100 pour des pourcentages). Par étape : « montre », « accent » (numéros), « valeurs » (une par barre, pour les faire changer).",
                {"type": "barres", "titre": "Ce que ça coûte de tout relire", "unite": "tokens", "barres": [{"nom": "Une question courte", "valeur": 30}, {"nom": "Un mail", "valeur": 400}, {"nom": "Un rapport de 20 pages", "valeur": 13000}],
                 "etapes": [{"montre": [0, 1], "texte": "Une question ou un mail : presque rien."}, {"accent": [2], "texte": "Un rapport joint compte des dizaines de fois plus."}]}),
-    "population": ("Voir une proportion : un point par cas (100 à 1000 en tout). « groupes » : 2 à 4, avec « n » exact. Par étape : « montre » (groupes "
+    "population": ("Voir une proportion : un point par cas (100 à 1000 en tout). « groupes » : 2 à 4, « nom » de 8 mots au plus, « n » exact. Par étape : « montre » (groupes "
                    "colorés), « trie » (range par groupe), « isole » (ne garde que ces groupes, en grand et côte à côte).",
                    {"type": "population", "titre": "Un test juste à 99 %, une alerte sur deux fausse",
                     "groupes": [{"nom": "malades détectés", "n": 10}, {"nom": "fausses alertes", "n": 10}, {"nom": "personnes saines, test négatif", "n": 980}],
@@ -97,7 +98,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                  "libelles": [["bien vu", "raté"], ["fausse alerte", "bien vu"]],
                  "etapes": [{"texte": "Mille mails, et ce que le filtre en a fait."}, {"cellules": [[0, 0], [1, 1]], "texte": "Ici, il a raison."},
                             {"cellules": [[1, 0]], "texte": "Deux vrais mails partis aux spams : c'est l'erreur qui coûte le plus."}]}),
-    "chronologie": ("Des dates. 3 à 7 repères, « nom » de 12 mots au plus ; « actif » : numéro du repère.",
+    "chronologie": ("Des dates. 3 à 7 repères, « date » de 4 mots au plus (une année, une période), « nom » de 12 mots au plus ; « actif » : numéro du repère.",
                     {"type": "chronologie", "titre": "Soixante-dix ans en trois dates", "reperes": [{"date": "1956", "nom": "le mot « intelligence artificielle » naît à Dartmouth"},
                                                                                              {"date": "2012", "nom": "AlexNet gagne le concours ImageNet"}, {"date": "2022", "nom": "ChatGPT ouvre au public"}],
                      "etapes": [{"actif": 0, "texte": "Un nom, et beaucoup d'espoir."}, {"actif": 1, "texte": "Des images en masse et des puces rapides : l'apprentissage profond décolle."}, {"actif": 2, "texte": "Tout le monde peut essayer."}]}),
@@ -106,7 +107,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                 {"type": "echange", "titre": "La même demande, avec du contexte", "messages": [{"role": "moi", "texte": "Écris un mail pour décaler la réunion."}, {"role": "assistant", "texte": "Bonjour, je souhaite reporter notre réunion. Cordialement."},
                                                                                             {"role": "moi", "texte": "C'est pour Sonia, une cliente que je tutoie. Propose mardi 10 h, en trois phrases."}, {"role": "assistant", "texte": "Salut Sonia, un imprévu m'oblige à décaler. Mardi 10 h t'irait ? Désolé du dérangement."}],
                  "etapes": [{"jusqua": 2, "texte": "Demande vague, réponse passe-partout."}, {"jusqua": 3, "surligne": [2], "texte": "On ajoute à qui, quoi, et sous quelle forme."}, {"jusqua": 4, "surligne": [3], "texte": "La réponse devient utilisable."}]}),
-    "tri": ("Ranger des cas dans des catégories. 2 ou 3 « bacs », 4 à 9 « objets » courts avec le numéro de leur bac. « range » : objets rangés à cette étape ; "
+    "tri": ("Ranger des cas dans des catégories. 2 ou 3 « bacs », 4 à 9 « objets » de 6 mots au plus avec le numéro de leur bac. « range » : objets rangés à cette étape ; "
             "à la fin, tous sont rangés.",
             {"type": "tri", "titre": "IA ou simple programme ?", "bacs": ["Règles écrites", "Appris d'exemples"],
              "objets": [{"nom": "calculatrice", "bac": 0}, {"nom": "filtre anti-spam", "bac": 1}, {"nom": "minuteur", "bac": 0}, {"nom": "suggestion de films", "bac": 1}],
@@ -142,7 +143,9 @@ def _nombre(v: Any) -> bool:
 
 def _texte(v: Any, ou: str, mots: int = 60) -> None:
     _exige(isinstance(v, str) and v.strip(), f"{ou} : texte manquant")
-    _exige(len(v.split()) <= mots, f"{ou} : {len(v.split())} mots, {mots} au plus")
+    # La limite annoncée à Claude est un objectif : le dessin supporte un léger dépassement, qui ne vaut pas un nouvel appel.
+    n = len(re.findall(r"\w+(?:[.,'’-]\w+)*", v))
+    _exige(n <= mots + max(3, mots // 2), f"{ou} : {n} mots, {mots} au plus")
 
 
 def _liste(d: dict, cle: str, mini: int, maxi: int) -> list:

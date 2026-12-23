@@ -41,6 +41,17 @@ def test_defauts_signales(nom, defaut):
     assert S.probleme(d)
 
 
+def test_longueurs_tolerantes():
+    d = copy.deepcopy(S.EXEMPLES["chronologie"][1])
+    d["reperes"][0]["date"] = "Été 1956, à Dartmouth College"
+    assert S.probleme(d) is None
+    d["reperes"][0]["date"] = "Pendant tout l'été de l'année 1956, sur le campus de Dartmouth"
+    assert "4 au plus" in S.probleme(d)
+    f = copy.deepcopy(S.EXEMPLES["flux"][1])
+    f["etapes"][0]["objet"] = "un deux trois quatre cinq six sept huit neuf"
+    assert S.probleme(f) is None
+
+
 def test_scene_mal_formee():
     for x in (None, [], {}, {"type": []}, {"type": "flux"}, {"type": "inconnu"}):
         assert S.probleme(x)

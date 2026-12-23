@@ -44,9 +44,10 @@ Les scènes sont le coeur du résumé : elles montrent ce que l'audio ne peut pa
 - Chaque scène raconte une petite histoire en 3 à 6 étapes : la situation, ce qui se passe, la conséquence. À chaque étape,
   une seule chose change à l'écran, et le texte (une ou deux phrases, 25 mots au plus) dit ce qu'on voit et pourquoi ça compte.
 - Pars du cas concret de l'épisode (mêmes exemples, mêmes personnages), avec de vraies données plausibles, pas « A, B, C ».
-- Le titre dit ce qu'on va comprendre, pas le nom de la notion (« Pourquoi il se trompe avec aplomb », pas « Les hallucinations »).
+- Le titre (14 mots au plus) dit ce qu'on va comprendre, pas le nom de la notion (« Pourquoi il se trompe avec aplomb », pas « Les hallucinations »).
 - Exactitude : chiffres de l'épisode ou calculs justes. Si les valeurs sont inventées pour l'exemple ou le mécanisme
   simplifié, dis-le dans le champ facultatif « note » de la scène (une phrase).
+- Respecte les longueurs indiquées dans le catalogue : ces textes tiennent dans de petites boîtes.
 - Les numéros (noeuds, mots, points, barres…) commencent à 0.
 
 Style :
@@ -137,7 +138,7 @@ Renvoie le JSON complet corrigé, même structure.
 """
 
 
-def _demander(prompt: str, cfg: dict[str, Any], essais: int = 3) -> dict:
+def _demander(prompt: str, cfg: dict[str, Any], essais: int = 4) -> dict:
     """Appel à Claude, contrôle, et nouveaux essais qui signalent les manquements."""
     suite, err = "", []
     for _ in range(essais):
