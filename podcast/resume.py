@@ -32,7 +32,7 @@ KIT = Path(__file__).resolve().parent / "resume_kit"
 
 EXIGENCES = """Contenu du résumé (JSON) :
 {"essentiel": "L'essentiel de l'épisode en 3 à 5 phrases.",
- "scenes": [ 2 ou 3 scènes animées du catalogue ci-dessous, dans l'ordre où l'épisode aborde les notions ],
+ "scenes": [ 2 ou 3 scènes animées (4 au plus) du catalogue ci-dessous, dans l'ordre où l'épisode aborde les notions ],
  "notions": [{"terme": "...", "definition": "une phrase", "exemple": "l'exemple du quotidien de l'épisode, une phrase"}],   (4 à 6)
  "questions": [{"question": "...", "reponse": "une à trois phrases"}],   (3, 4 au plus, alignées sur les objectifs d'apprentissage)
  "pieges": [{"idee": "l'idée reçue, telle qu'on l'entend", "realite": "ce qu'il en est, une ou deux phrases"}],   (2 ou 3)
@@ -50,7 +50,7 @@ Les scènes sont le coeur du résumé : elles montrent ce que l'audio ne peut pa
 - Les numéros (noeuds, mots, points, barres…) commencent à 0.
 
 Style :
-- 450 à 700 mots en tout, dense, sans remplissage ni répétition entre les parties. Pas d'emoji.
+- 500 à 750 mots en tout, dense, sans remplissage ni répétition entre les parties. Pas d'emoji.
 - Dans essentiel, definition, exemple, reponse, realite et le « texte » des étapes, seules balises permises : <strong>, <em>,
   <code>, <sub>, <sup>. Partout ailleurs, du texte simple.
 - Langage clair pour un public non développeur, sans jargon non expliqué, fidèle au contenu de l'épisode."""
@@ -122,7 +122,7 @@ def problemes(r: Any) -> list[str]:
         elif any(not isinstance(x, dict) or any(not isinstance(x.get(c), str) or not x[c].strip() for c in champs) for x in v):
             p.append(f"« {k} » : chaque élément a besoin de {', '.join(champs)}")
     if not p and (n := _mots(r)) > MAX_MOTS:
-        p.append(f"trop long : {n} mots, 700 au plus")
+        p.append(f"trop long : {n} mots, 750 au plus")
     return p
 
 
@@ -249,6 +249,17 @@ def _kit() -> tuple[str, str]:
     return (KIT / "resume.css").read_text(encoding="utf-8"), js
 
 
+def _typo(v: Any, lang: str) -> Any:
+    """Espaces insécables du français (« mot », 99 %, pourquoi ?), pour qu'un signe ne parte pas seul à la ligne."""
+    if lang != "fr":
+        return v
+    if isinstance(v, dict):
+        return {k: w if k in ("morceaux", "mots") else _typo(w, lang) for k, w in v.items()}
+    if isinstance(v, list):
+        return [_typo(w, lang) for w in v]
+    return re.sub(r" (?=[?!:;»%])|(?<=«) ", "\u00a0", v) if isinstance(v, str) else v
+
+
 def _render_scene(s: dict, T: dict) -> str:
     etapes = "".join(f"<li>{riche(e['texte'])}</li>" for e in s["etapes"])
     # Les données partent dans la page sans les textes d'étapes (déjà dans la liste) ; « < » échappé : pas de </script> possible.
@@ -268,6 +279,7 @@ def render_resume(r: dict, lang: str) -> str:
     """Document HTML autonome d'un résumé."""
     T = TITRES.get(lang, TITRES["en"])
     css, js = _kit()
+    r, T = _typo(r, lang), _typo(T, lang)
     nl = "\n"
     notions = nl.join(f'<div><dt>{html.escape(n["terme"])}</dt><dd>{riche(n["definition"])}</dd><dd class="ex">{riche(n["exemple"])}</dd></div>' for n in r["notions"])
     questions = nl.join(f"<details><summary>{riche(q['question'])}</summary><p>{riche(q['reponse'])}</p></details>" for q in r["questions"])

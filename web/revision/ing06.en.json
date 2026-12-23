@@ -1,0 +1,285 @@
+{
+  "essentiel": "A token's embedding is the same whatever its neighbours. Attention lets it fetch what it's missing from the others: a <strong>fuzzy HashMap</strong>, where each query is compared with every key and returns a blend of the values. The whole computation fits on one line: <code>softmax(QK<sup>T</sup> / √d<sub>k</sub>) V</code>, where Q is the queries, K the keys, V the values and d<sub>k</sub> the key dimension. Several heads do this in parallel with different criteria. The price: n × n scores.",
+  "scenes": [
+    {
+      "type": "attention",
+      "titre": "How “it” finds out what it refers to",
+      "mots": [
+        "The",
+        "truck",
+        "can't",
+        "enter",
+        "the",
+        "port",
+        "because",
+        "it",
+        "is",
+        "too",
+        "wide"
+      ],
+      "note": "Illustrative weights for a single head. This text-understanding view lets a token look in both directions; a GPT only looks at earlier tokens.",
+      "etapes": [
+        {
+          "texte": "On input, the vector for “it” is the same in every sentence. It has to fetch the missing information from the other tokens."
+        },
+        {
+          "de": 7,
+          "poids": [
+            0,
+            0.54,
+            0.02,
+            0.02,
+            0.01,
+            0.17,
+            0.02,
+            0.1,
+            0.02,
+            0.02,
+            0.08
+          ],
+          "texte": "Its query matches the key of “truck” best: it mostly absorbs that value."
+        },
+        {
+          "de": 7,
+          "poids": [
+            0,
+            0.17,
+            0.02,
+            0.02,
+            0.01,
+            0.54,
+            0.02,
+            0.1,
+            0.02,
+            0.02,
+            0.08
+          ],
+          "texte": "If the sentence ended with “narrow”, “port” would win. Nobody writes that rule: it lives in the learned matrices."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "The full computation, with three tokens",
+      "noeuds": [
+        {
+          "nom": "Query",
+          "detail": "q = (1, 2)"
+        },
+        {
+          "nom": "Scores",
+          "detail": "q · k, then ÷ √dₖ"
+        },
+        {
+          "nom": "Softmax",
+          "detail": "weights summing to 1"
+        },
+        {
+          "nom": "Blend",
+          "detail": "weighted sum of the v"
+        }
+      ],
+      "note": "Keys: (2, 1), (−1, 0), and a third whose score is given. Values: (1, 0), (0, 1), (1, 1). As in the episode, we keep the raw scores, without the division.",
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "(1, 2)",
+          "texte": "The token we care about sends out its query."
+        },
+        {
+          "actif": 1,
+          "objet": "4; −1; 2",
+          "texte": "Dot product with each key: 1×2 + 2×1 = 4, then 1×(−1) + 2×0 = −1. The third score is 2."
+        },
+        {
+          "actif": 2,
+          "objet": "0.875; 0.006; 0.119",
+          "texte": "Exponentials: 54.6, 0.37 and 7.4. Divide each by their sum, 62.4."
+        },
+        {
+          "actif": 3,
+          "objet": "(0.994; 0.125)",
+          "texte": "Use these weights to mix the values: almost all of the first, a pinch of the third."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Why divide by √dₖ",
+      "unite": "%",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "Token 1",
+          "valeur": 87.5
+        },
+        {
+          "nom": "Token 2",
+          "valeur": 0.6
+        },
+        {
+          "nom": "Token 3",
+          "valeur": 11.9
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Each token's weight for scores 4, −1 and 2. The first dominates, the third still counts."
+        },
+        {
+          "valeurs": [
+            49.5,
+            49.5,
+            0.9
+          ],
+          "texte": "With two tied scores (4, 4, 0), the weight is shared. The mechanism can hesitate."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            100,
+            0,
+            0
+          ],
+          "texte": "In dimension 64, the scores' standard deviation is about √64 = 8. Scores 8 times larger (32, −8, 16) crush everything."
+        },
+        {
+          "valeurs": [
+            87.5,
+            0.6,
+            11.9
+          ],
+          "texte": "The softmax is saturated and its gradient almost zero: learning stalls. Dividing by 8 brings it back to its useful range."
+        }
+      ]
+    },
+    {
+      "type": "courbe",
+      "titre": "Ten times the context, a hundred times the scores",
+      "x": {
+        "nom": "tokens in the context",
+        "log": true
+      },
+      "y": {
+        "nom": "scores to compute, per head and per layer",
+        "log": true
+      },
+      "series": [
+        {
+          "nom": "whole context (n²)",
+          "points": [
+            [
+              100,
+              10000.0
+            ],
+            [
+              1000,
+              1000000.0
+            ],
+            [
+              10000,
+              100000000.0
+            ],
+            [
+              100000,
+              10000000000.0
+            ]
+          ]
+        },
+        {
+          "nom": "one new token, with KV cache (n)",
+          "points": [
+            [
+              100,
+              100
+            ],
+            [
+              1000,
+              1000
+            ],
+            [
+              10000,
+              10000
+            ],
+            [
+              100000,
+              100000
+            ]
+          ]
+        }
+      ],
+      "note": "Both axes are logarithmic: a straight line here hides an explosion.",
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "jusqua": 1000,
+          "texte": "Every token is compared with all the others. At a thousand tokens: one million scores."
+        },
+        {
+          "series": [
+            0
+          ],
+          "texte": "At a hundred thousand tokens: ten billion. The cost follows the square of the length."
+        },
+        {
+          "texte": "To generate, past keys and values are kept in the KV cache. A new token only computes n scores, but the cache takes up VRAM."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Query, key, value",
+      "definition": "Three learned linear projections of the same embedding: what I'm looking for, how I can be found, what I bring.",
+      "exemple": "In semantic search, the index vector is not the document you end up reading."
+    },
+    {
+      "terme": "Softmax",
+      "definition": "A softened argmax, so it is differentiable: you can learn through it.",
+      "exemple": "A three-point gap between two scores multiplies the weight by e<sup>3</sup>, about 20."
+    },
+    {
+      "terme": "Multi-head",
+      "definition": "Several attentions in parallel on smaller vectors, concatenated then recombined by an output matrix.",
+      "exemple": "12 heads of 64 dimensions for a 768-dimension model: the cost of one big head. The same table joined under several aliases."
+    },
+    {
+      "terme": "KV cache",
+      "definition": "The keys and values of past tokens, kept in memory during generation.",
+      "exemple": "A CI build cache: you don't recompile what hasn't changed."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Walk through attention for one token, from query to output.",
+      "reponse": "Dot product with every key, division by √d<sub>k</sub>, softmax, then the sum of the values weighted by the result."
+    },
+    {
+      "question": "What happens without dividing by √d<sub>k</sub>?",
+      "reponse": "Scores spread out with the dimension, the softmax saturates on a single token and its gradient becomes almost zero."
+    },
+    {
+      "question": "Why is a long context so expensive?",
+      "reponse": "The score matrix is n × n: ten times the tokens means a hundred times the scores, multiplied again by heads and layers."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "“A weight of 0.875 means 87.5% certainty.”",
+      "realite": "It's a mixing dose. Everything is deterministic, and every token contributes."
+    },
+    {
+      "idee": "“Attention finds a definition in a closed file.”",
+      "realite": "It only connects what is already in the context. Fetching from elsewhere is retrieval (RAG)."
+    },
+    {
+      "idee": "“FlashAttention removes the quadratic cost.”",
+      "realite": "Memory becomes linear, the number of operations stays n²."
+    }
+  ],
+  "suite": "Recalls episode 5, “Embeddings: meaning as coordinates”. Up next: episode 7, “The Transformer block: the piece you stack”."
+}

@@ -1,0 +1,200 @@
+{
+  "essentiel": "A neural network is a <strong>stack of tiny judges</strong>, each weighing clues, with billions of knobs to adjust. Nobody writes a rule in it: everything it knows is in the position of the knobs. They are set by trial and correction, one small step at a time, in the direction that reduces the error. Because a decision comes from all those settings combined, you can't read it like a rulebook: you test the network rather than read it.",
+  "scenes": [
+    {
+      "type": "reseau",
+      "titre": "A CV goes in, an error comes out, the knobs turn",
+      "couches": [
+        {
+          "nom": "Clues",
+          "n": 3
+        },
+        {
+          "nom": "Tiny judges",
+          "n": 5
+        },
+        {
+          "nom": "Tiny judges",
+          "n": 4
+        },
+        {
+          "nom": "Verdict",
+          "n": 2
+        }
+      ],
+      "entrees": [
+        "degree",
+        "experience",
+        "keywords"
+      ],
+      "sorties": [
+        "shortlisted",
+        "rejected"
+      ],
+      "note": "Percentages made up for the example. A real network has billions of lines and improves over thousands of CVs, not in one go.",
+      "etapes": [
+        {
+          "phase": "repos",
+          "texte": "Each line is a knob. The thicker it is, the more the clue weighs. At first, everything is random."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.3,
+            0.7
+          ],
+          "texte": "We show a CV the company had shortlisted. The signal crosses the layers, and the network answers “rejected”."
+        },
+        {
+          "phase": "erreur",
+          "texte": "We compare with the right verdict: wrong."
+        },
+        {
+          "phase": "retour",
+          "texte": "The error travels backwards. For each knob, it says which way to turn."
+        },
+        {
+          "phase": "ajuste",
+          "texte": "We turn every knob, just a little."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.58,
+            0.42
+          ],
+          "texte": "Same CV: “shortlisted” is now ahead. We repeat with the other ten thousand, several times over."
+        }
+      ]
+    },
+    {
+      "type": "descente",
+      "titre": "Walking down in the fog, without running",
+      "axe": "position of one knob",
+      "hauteur": "error",
+      "note": "One knob and one valley, so that it fits in a drawing. A real network adjusts billions at once, and may settle in a decent hollow that isn't the best one.",
+      "etapes": [
+        {
+          "texte": "The higher the ball, the more the network is wrong. You can't see the bottom, you can only feel the slope."
+        },
+        {
+          "pas": "petit",
+          "texte": "Tiny steps: you go down, but you never get there."
+        },
+        {
+          "pas": "grand",
+          "texte": "Giant steps: you leap over the valley and climb the other side. It's the shower tap turned too far."
+        },
+        {
+          "pas": "bon",
+          "texte": "Measured steps: the error melts away in a few corrections."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Why stack layers",
+      "noeuds": [
+        {
+          "nom": "Photo"
+        },
+        {
+          "nom": "Layer 1"
+        },
+        {
+          "nom": "Layer 2"
+        },
+        {
+          "nom": "Layer 3"
+        },
+        {
+          "nom": "Answer"
+        }
+      ],
+      "note": "This progression is well documented for images, much less clear for text.",
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "dots",
+          "texte": "At first, a photo is just a grid of coloured dots."
+        },
+        {
+          "actif": 1,
+          "objet": "outlines",
+          "texte": "The first layer only sees edges."
+        },
+        {
+          "actif": 2,
+          "objet": "eyes, nose",
+          "texte": "The next one assembles the edges into parts of a face."
+        },
+        {
+          "actif": 3,
+          "objet": "a face",
+          "texte": "Another one assembles the parts."
+        },
+        {
+          "actif": 4,
+          "objet": "Camille",
+          "texte": "Each layer works on what the previous one prepared. Many layers: that's the “deep” in deep learning."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Artificial neuron",
+      "definition": "It receives information, gives each piece a different importance, adds it up and outputs a decision.",
+      "exemple": "The colleague who weighs the agenda, whether the manager will be there and their own deadline before going to a meeting."
+    },
+    {
+      "terme": "Weights",
+      "definition": "The importance given to each clue; everything the network knows is there.",
+      "exemple": "The sliders on a mixing desk, except that none has a readable role on its own."
+    },
+    {
+      "terme": "Gradient descent",
+      "definition": "Turn each knob a little in the direction that reduces the error, then repeat.",
+      "exemple": "The hiker in the fog feeling for the bottom of the valley with their feet."
+    },
+    {
+      "terme": "Deep learning",
+      "definition": "A network with many stacked layers.",
+      "exemple": "A long chain of specialists passing a file along, instead of a single agent."
+    },
+    {
+      "terme": "Black box",
+      "definition": "You see what goes in and what comes out, but the decision is too spread out to be read.",
+      "exemple": "The rejected candidate who asks why: no single criterion can be pointed to."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Where is a neural network's knowledge stored?",
+      "reponse": "In the position of its knobs, the weights. No rule is written anywhere; other settings would make it a completely different tool."
+    },
+    {
+      "question": "Why correct in small steps?",
+      "reponse": "Steps that are too big overshoot the right setting and the error grows again. Small steps are slower, but they get there."
+    },
+    {
+      "question": "A rejected candidate asks why. What can you say?",
+      "reponse": "Nothing very precise: the decision comes from millions of settings combined. You can test the tool on varied profiles, and you should keep a human in the loop."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "“More layers means more intelligence.”",
+      "realite": "Depth is a possibility, not a guarantee: it takes huge amounts of data and computation."
+    },
+    {
+      "idee": "“A black box, so it's magic.”",
+      "realite": "How it works is perfectly defined, just too complex to read."
+    },
+    {
+      "idee": "“A machine is neutral.”",
+      "realite": "If past hiring was biased, the network reproduces those biases."
+    }
+  ],
+  "suite": "Recalls episode 6, “Learning from examples: machine learning”. Up next: episode 9, “Is a model any good? Errors, probabilities and metrics”."
+}

@@ -259,7 +259,7 @@ def _courbe(d, et):
     for a in "xy":
         _exige(isinstance(d.get(a), dict), f"« {a} » : un objet avec « nom »")
         _texte(d[a].get("nom"), f"« {a} ».nom", 8)
-    se = _noms(d, "series", 1, 3)
+    se = _noms(d, "series", 1, 3, 8)
     for i, v in enumerate(se):
         p = v.get("points")
         _exige(isinstance(p, list) and 2 <= len(p) <= 40 and all(isinstance(q, list) and len(q) == 2 and all(map(_nombre, q)) for q in p),

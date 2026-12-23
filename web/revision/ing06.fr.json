@@ -1,0 +1,291 @@
+{
+  "essentiel": "L'embedding d'un token est le même quel que soit son voisinage. L'attention lui permet d'aller chercher chez les autres ce qui lui manque : une <strong>HashMap floue</strong>, où chaque requête est comparée à toutes les clés et renvoie un mélange des valeurs. Le calcul tient en une ligne : <code>softmax(QK<sup>T</sup> / √d<sub>k</sub>) V</code>, avec Q les requêtes, K les clés, V les valeurs et d<sub>k</sub> la dimension des clés. Plusieurs têtes le font en parallèle avec des critères différents. Prix à payer : n × n scores.",
+  "scenes": [
+    {
+      "type": "attention",
+      "titre": "Comment « il » trouve de qui on parle",
+      "mots": [
+        "Le",
+        "camion",
+        "ne",
+        "passe",
+        "pas",
+        "dans",
+        "le",
+        "port",
+        "parce qu'",
+        "il",
+        "est",
+        "trop",
+        "large"
+      ],
+      "note": "Poids illustratifs, pour une seule tête. Ici un token regarde des deux côtés ; dans un GPT, il ne regarde que les tokens qui le précèdent.",
+      "etapes": [
+        {
+          "texte": "En entrée, le vecteur de « il » est le même dans toutes les phrases. L'information manquante est chez les autres tokens."
+        },
+        {
+          "de": 9,
+          "poids": [
+            0,
+            0.52,
+            0.01,
+            0.02,
+            0.01,
+            0.01,
+            0.01,
+            0.17,
+            0.03,
+            0.1,
+            0.02,
+            0.02,
+            0.08
+          ],
+          "texte": "Sa requête ressemble surtout à la clé de « camion » : il absorbe surtout sa valeur."
+        },
+        {
+          "de": 9,
+          "poids": [
+            0,
+            0.17,
+            0.01,
+            0.02,
+            0.01,
+            0.01,
+            0.01,
+            0.52,
+            0.03,
+            0.1,
+            0.02,
+            0.02,
+            0.08
+          ],
+          "texte": "Si la phrase finissait par « étroit », c'est « port » qui gagnerait. Personne n'écrit cette règle, elle se loge dans les matrices apprises."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Le calcul complet, avec trois tokens",
+      "noeuds": [
+        {
+          "nom": "Requête",
+          "detail": "q = (1, 2)"
+        },
+        {
+          "nom": "Scores",
+          "detail": "q · k, puis ÷ √dₖ"
+        },
+        {
+          "nom": "Softmax",
+          "detail": "poids de somme 1"
+        },
+        {
+          "nom": "Mélange",
+          "detail": "somme pondérée des v"
+        }
+      ],
+      "note": "Clés : (2, 1), (−1, 0), et une troisième dont le score est donné. Valeurs : (1, 0), (0, 1), (1, 1). Comme dans l'épisode, on garde les scores bruts, sans la division.",
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "(1, 2)",
+          "texte": "Le token qui nous intéresse émet sa requête."
+        },
+        {
+          "actif": 1,
+          "objet": "4 ; −1 ; 2",
+          "texte": "Produit scalaire avec chaque clé : 1×2 + 2×1 = 4, puis 1×(−1) + 2×0 = −1. Le troisième score vaut 2."
+        },
+        {
+          "actif": 2,
+          "objet": "0,875 ; 0,006 ; 0,119",
+          "texte": "Exponentielles : 54,6, 0,37 et 7,4. On divise chacune par leur somme, 62,4."
+        },
+        {
+          "actif": 3,
+          "objet": "(0,994 ; 0,125)",
+          "texte": "On dose les valeurs par ces poids : presque toute la première, une pincée de la troisième."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi diviser par √dₖ",
+      "unite": "%",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "Token 1",
+          "valeur": 87.5
+        },
+        {
+          "nom": "Token 2",
+          "valeur": 0.6
+        },
+        {
+          "nom": "Token 3",
+          "valeur": 11.9
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Le poids de chaque token pour les scores 4, −1 et 2. Le premier domine, le troisième compte encore."
+        },
+        {
+          "valeurs": [
+            49.5,
+            49.5,
+            0.9
+          ],
+          "texte": "Avec deux scores à égalité (4, 4, 0), les poids se partagent. Le mécanisme sait hésiter."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            100,
+            0,
+            0
+          ],
+          "texte": "En dimension 64, l'écart-type des scores est d'environ √64 = 8. Des scores 8 fois plus grands (32, −8, 16) écrasent tout."
+        },
+        {
+          "valeurs": [
+            87.5,
+            0.6,
+            11.9
+          ],
+          "texte": "Le softmax est saturé, son gradient quasi nul : l'apprentissage cale. Diviser par 8 le ramène dans sa zone utile."
+        }
+      ]
+    },
+    {
+      "type": "courbe",
+      "titre": "Dix fois plus de contexte, cent fois plus de scores",
+      "x": {
+        "nom": "tokens dans le contexte",
+        "log": true
+      },
+      "y": {
+        "nom": "scores à calculer, par tête et par couche",
+        "log": true
+      },
+      "series": [
+        {
+          "nom": "tout le contexte (n²)",
+          "points": [
+            [
+              100,
+              10000.0
+            ],
+            [
+              1000,
+              1000000.0
+            ],
+            [
+              10000,
+              100000000.0
+            ],
+            [
+              100000,
+              10000000000.0
+            ]
+          ]
+        },
+        {
+          "nom": "un nouveau token, avec KV cache (n)",
+          "points": [
+            [
+              100,
+              100
+            ],
+            [
+              1000,
+              1000
+            ],
+            [
+              10000,
+              10000
+            ],
+            [
+              100000,
+              100000
+            ]
+          ]
+        }
+      ],
+      "note": "Les deux axes sont logarithmiques : une droite y cache une explosion.",
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "jusqua": 1000,
+          "texte": "Chaque token est comparé à tous les autres. À mille tokens : un million de scores."
+        },
+        {
+          "series": [
+            0
+          ],
+          "texte": "À cent mille tokens : dix milliards. Le coût suit le carré de la longueur."
+        },
+        {
+          "texte": "Pour générer, on garde les clés et valeurs passées dans le KV cache. Un nouveau token ne calcule plus que n scores, mais le cache occupe la VRAM."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Requête, clé, valeur",
+      "definition": "Trois projections linéaires apprises du même embedding : ce que je cherche, sur quoi on me trouve, ce que j'apporte.",
+      "exemple": "Dans une recherche sémantique, le vecteur d'index n'est pas le document qu'on lit."
+    },
+    {
+      "terme": "Softmax",
+      "definition": "Un argmax adouci, donc dérivable : on peut apprendre à travers lui.",
+      "exemple": "Trois points d'écart entre deux scores multiplient le poids par e<sup>3</sup>, environ 20."
+    },
+    {
+      "terme": "Multi-têtes",
+      "definition": "Plusieurs attentions en parallèle, sur des vecteurs plus petits, concaténées puis recombinées par une matrice de sortie.",
+      "exemple": "12 têtes de 64 dimensions pour un modèle de 768 : le coût d'une seule grande tête. Une même table jointe sous plusieurs alias."
+    },
+    {
+      "terme": "KV cache",
+      "definition": "Les clés et valeurs des tokens passés, gardées en mémoire pendant la génération.",
+      "exemple": "Un cache de build en CI : on ne recompile pas ce qui n'a pas bougé."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Déroule l'attention pour un token, de la requête à la sortie.",
+      "reponse": "Produit scalaire avec toutes les clés, division par √d<sub>k</sub>, softmax, puis somme des valeurs pondérée par ces poids."
+    },
+    {
+      "question": "Que se passe-t-il sans la division par √d<sub>k</sub> ?",
+      "reponse": "Les scores s'étalent avec la dimension, le softmax sature sur un seul token et son gradient devient quasi nul."
+    },
+    {
+      "question": "Pourquoi un long contexte coûte-t-il si cher ?",
+      "reponse": "La matrice de scores fait n × n : dix fois plus de tokens, cent fois plus de scores, à multiplier par les têtes et les couches."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "« Un poids de 0,875, c'est 87,5 % de certitude. »",
+      "realite": "C'est une dose de mélange. Tout est déterministe, et tout le monde contribue."
+    },
+    {
+      "idee": "« L'attention retrouve une définition dans un fichier fermé. »",
+      "realite": "Elle ne relie que ce qui est dans le contexte. Aller chercher ailleurs, c'est de la récupération (RAG)."
+    },
+    {
+      "idee": "« FlashAttention supprime le coût quadratique. »",
+      "realite": "La mémoire devient linéaire, le nombre d'opérations reste en n²."
+    }
+  ],
+  "suite": "Rappel de l'épisode 5, « Les embeddings : le sens en coordonnées ». À suivre : l'épisode 7, « Le bloc Transformer : la pièce qu'on empile »."
+}

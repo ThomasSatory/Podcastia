@@ -51,13 +51,16 @@ const SCENES = {
 
   /* Des boîtes reliées par des flèches ; un objet passe de l'une à l'autre. En ligne, en colonne, ou en boucle. */
   flux(vue, d, x) {
-    const n = d.noeuds.length, W = x.W, r = rem(), boucle = !!d.boucle, ligne = !boucle && W / n >= 8.6 * r;
+    const n = d.noeuds.length, W = x.W, r = rem(), boucle = !!d.boucle, lw = (W - (n - 1) * 2.4 * r) / n,
+      motLong = Math.max(...[...d.noeuds.flatMap(o => [o.nom, o.detail || ""]), ...d.etapes.map(e => e.objet || "")].flatMap(t => t.split(" ")).map(m => large(m, .95 * r, true))),
+      ligne = !boucle && W / n >= 7.2 * r && motLong + 2.2 * r <= lw;
     const cadre = h("div", { class: "flux", style: "position:relative" }), g = svg(W, 10); g.style.cssText = "position:absolute;inset:0;overflow:visible";
     const paquet = h("div", { class: "paquet" });
-    const largeur = boucle ? Math.min(12 * r, W * (n > 4 ? .36 : .4)) : ligne ? (W - (n - 1) * 2.4 * r) / n : Math.min(W, 24 * r);
+    const rangee = !boucle && !ligne && W >= 24 * r; // en colonne, l'objet se pose à droite du nom
+    const largeur = boucle ? Math.min(12 * r, W * (n > 4 ? .36 : .4)) : ligne ? lw : Math.min(W, 30 * r);
     const nds = d.noeuds.map((o, i) => {
       const objs = d.etapes.map(e => e.actif === i && e.objet || "");
-      return h("div", { class: "nd", style: `width:${largeur}px` }, h("b", {}, o.nom), o.detail && h("small", {}, o.detail),
+      return h("div", { class: "nd" + (rangee ? " rangee" : ""), style: `width:${largeur}px` }, h("div", {}, h("b", {}, o.nom), o.detail && h("small", {}, o.detail)),
         objs.some(Boolean) && h("div", { class: "objets" }, objs.map(t => h("span", {}, t))));
     });
     cadre.append(g, ...nds, paquet); vue.append(cadre);
@@ -214,8 +217,10 @@ const SCENES = {
   reseau(vue, d, x) {
     const W = x.W, r = rem(), C = d.couches, nm = Math.max(...C.map(c => c.n)), pas = borne(17 * r / nm, 1.8 * r, 3.4 * r), haut = 2.9 * r, H = haut + nm * pas + .4 * r, g = svg(W, H), al = hasard(7);
     const sor = d.sorties || [], ent = d.entrees || [], t = .86 * r;
-    const mg = ent.length ? Math.min(W * .27, Math.max(...ent.map(v => large(v, t))) + 1.4 * r) : 1.8 * r;
-    const md = sor.length ? Math.min(W * .33, Math.max(...sor.map(v => large(v + " 100 %", t))) + 1.6 * r) : 1.8 * r;
+    // Étroit : les noms passent au-dessus des neurones, et le score dessous, pour laisser toute la largeur au réseau.
+    const serre = W < 27 * r && ent.length + sor.length > 0;
+    const mg = ent.length && !serre ? Math.min(W * .27, Math.max(...ent.map(v => large(v, t))) + 1.4 * r) : 1.8 * r;
+    const md = sor.length && !serre ? Math.min(W * .4, Math.max(...sor.map(v => large(v + " 100 %", t, true))) + 1.7 * r) : 1.8 * r;
     const X = i => mg + i * (W - mg - md) / (C.length - 1), Y = (i, k) => haut + (nm - C[i].n) * pas / 2 + (k + .5) * pas;
     const act = C.map(c => Array.from({ length: c.n }, () => .25 + .75 * al())), liens = [];
     const gl = s("g"), gp = s("g"), gn = s("g"); g.append(gl, gp, gn);
@@ -226,8 +231,8 @@ const SCENES = {
     const cs = C.map((c, i) => Array.from({ length: c.n }, (_, k) => { const e = s("circle", { cx: X(i), cy: Y(i, k), r: Math.min(.62 * r, pas * .36), fill: "var(--carte)", stroke: "var(--encre-2)", "stroke-width": 1.5 }); gn.append(e); return e; }));
     const lc = (W - mg - md) / (C.length - 1) - 6;
     C.forEach((c, i) => { const ls = lignes(c.nom, Math.max(lc, 4 * r), .8 * r); g.append(texte(borne(X(i), Math.max(...ls.map(l => large(l, .8 * r))) / 2, W - Math.max(...ls.map(l => large(l, .8 * r))) / 2), .85 * r, ls, { class: "pt", "text-anchor": "middle" }, 1 * r)); });
-    ent.forEach((v, k) => g.append(s("text", { class: "nm", x: X(0) - r, y: Y(0, k) + t * .35, "text-anchor": "end" }, v)));
-    const out = sor.map((v, k) => { const e = s("text", { class: "nm", x: X(C.length - 1) + r, y: Y(C.length - 1, k) + t * .35 }, v); g.append(e); return e; });
+    ent.forEach((v, k) => g.append(s("text", serre ? { class: "nm halo", x: X(0) - .7 * r, y: Y(0, k) - .95 * r } : { class: "nm", x: X(0) - r, y: Y(0, k) + t * .35, "text-anchor": "end" }, v)));
+    const out = sor.map((v, k) => { const e = s("text", serre ? { class: "nm halo", x: X(C.length - 1) + .7 * r, y: Y(C.length - 1, k) - .95 * r, "text-anchor": "end" } : { class: "nm", x: X(C.length - 1) + r, y: Y(C.length - 1, k) + t * .35 }, v); g.append(e); return e; });
     vue.append(g);
     const poids = t => liens.forEach(l => { const v = l.p + (l.q - l.p) * t; l.e.setAttribute("stroke-width", .4 + 2.6 * v); l.e.setAttribute("stroke-opacity", .12 + .38 * v); });
     const neurones = (av, coul) => cs.forEach((c, i) => c.forEach((e, k) => { const f = borne(av - i, 0, 1) * act[i][k]; e.style.fill = f > 0 ? `color-mix(in srgb,var(${coul}) ${Math.round(f * 100)}%,var(--carte))` : "var(--carte)"; }));
@@ -237,7 +242,7 @@ const SCENES = {
       const e = d.etapes[i], ph = e.phase, N = C.length - 1; let aj = d.etapes.slice(0, i).some(v => v.phase === "ajuste") ? 1 : 0;
       gp.replaceChildren(); if (ph !== "ajuste") poids(aj);
       const dernier = d.etapes.slice(0, i + 1).filter(v => v.scores).pop(), scores = dernier && ph !== "repos" ? dernier.scores : null;
-      const ecrire = ok => out.forEach((o, k) => { o.replaceChildren(sor[k], scores && ok ? s("tspan", { "font-weight": 700, dx: 5 }, pct(scores[k])) : ""); o.style.fill = ok && scores && scores[k] === Math.max(...scores) ? "var(--encre)" : "var(--encre-2)"; });
+      const ecrire = ok => out.forEach((o, k) => { o.replaceChildren(sor[k], scores && ok ? s("tspan", { "font-weight": 700, ...(serre ? { x: X(C.length - 1) - .95 * r, dy: 1.25 * r } : { dx: 5 }) }, pct(scores[k])) : ""); o.style.fill = ok && scores && scores[k] === Math.max(...scores) ? "var(--encre)" : "var(--encre-2)"; });
       if (ph === "avant") { ecrire(false); x.anime(anime ? 650 * N : 0, t => { neurones(t * N + (t >= 1 ? 1 : 0), "--c1"); pulser(t * N, "--c1"); if (t >= 1) ecrire(true); }, true); }
       else if (ph === "retour") { ecrire(true); neurones(N + 1, "--c1"); x.anime(anime ? 650 * N : 0, t => { pulser(N - t * N - .0001, "--c2"); cs.forEach((c, j) => c.forEach(o => o.style.stroke = j >= N - t * N - .01 ? "var(--c2)" : "")); }, true); }
       else { ecrire(true); neurones(ph === "repos" ? -1 : N + 1, "--c1"); if (ph === "ajuste") x.anime(anime ? 1300 : 0, t => poids(t)); }
@@ -337,7 +342,9 @@ const SCENES = {
     let P = null, coul = null;
     const rgb = v => { const n = parseInt(v.slice(1).length === 3 ? v.slice(1).replace(/./g, "$&$&") : v.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
     return { montrer(i, anime) {
-      const e = d.etapes[i], on = new Set(e.montre || e.isole || []), B = but(e), A = anime && P ? P.map(p => p.slice()) : B, C = couleurs(), F = fond(), c1 = pts.map(g => rgb(on.has(g) ? C[Math.min(g, 3)] : F)), c0 = anime && coul ? coul.map(v => v.slice()) : c1;
+      const e = d.etapes[i], on = new Set(e.montre || e.isole || []), B = but(e);
+      if (!e.isole?.length) pts.forEach((g, j) => { if (on.has(g) && d.groupes[g].n < N * .02) B[j][2] = Math.max(B[j][2] * 1.8, 4); }); // un groupe rare reste visible
+      const A = anime && P ? P.map(p => p.slice()) : B, C = couleurs(), F = fond(), c1 = pts.map(g => rgb(on.has(g) ? C[Math.min(g, 3)] : F)), c0 = anime && coul ? coul.map(v => v.slice()) : c1;
       [...leg.children].forEach((o, j) => o.style.opacity = on.has(j) ? 1 : .3);
       x.anime(anime ? 1200 : 0, t => { k.clearRect(0, 0, W, H); P = B.map((b, j) => b.map((v, q) => A[j][q] + (v - A[j][q]) * t)); coul = c1.map((v, j) => v.map((w, q) => c0[j][q] + (w - c0[j][q]) * t));
         P.forEach((p, j) => { if (p[2] < .2) return; k.fillStyle = `rgb(${coul[j].map(Math.round)})`; k.beginPath(); k.arc(p[0], p[1], p[2], 0, 7); k.fill(); }); });
