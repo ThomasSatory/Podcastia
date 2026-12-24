@@ -1,0 +1,186 @@
+{
+  "essentiel": "Une IA qui génère des images a appris à <strong>enlever du bruit</strong> : on a abîmé des millions de photos avec de la neige, puis elle a appris le chemin inverse. Pour créer, elle part d'une neige tirée au hasard et la nettoie en dizaines d'étapes, des masses floues aux détails. Votre texte la guide à chaque étape, mais de façon statistique : nombres, positions et négations sont souvent ratés. La vidéo suit le même principe, avec la difficulté de garder les images cohérentes. Le réalisme progresse vite : on ne peut plus se fier à l'apparence seule.",
+  "scenes": [
+    {
+      "type": "bruit",
+      "titre": "Comment une photo sort d'un écran de neige",
+      "image": "chat",
+      "etapes": [
+        {
+          "bruit": 1,
+          "texte": "Départ : une neige de télé, des points au hasard. Aucune image n'est cachée dedans."
+        },
+        {
+          "bruit": 0.8,
+          "texte": "Première passe : un peu de bruit est retiré. Une grande tache orange sur fond bleu s'annonce."
+        },
+        {
+          "bruit": 0.5,
+          "texte": "Les masses prennent forme : un chat et un canapé, encore flous. Le texte oriente chaque choix."
+        },
+        {
+          "bruit": 0.2,
+          "texte": "Les oreilles et les moustaches apparaissent : on passe aux détails fins."
+        },
+        {
+          "bruit": 0,
+          "texte": "Après dix à cinquante étapes, la photo est nette. Une autre neige donnerait un autre chat."
+        }
+      ],
+      "note": "Le nombre d'étapes varie selon l'outil ; l'ordre grandes masses puis détails est celui de l'épisode."
+    },
+    {
+      "type": "flux",
+      "titre": "Pourquoi votre phrase change l'image produite",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Neige",
+          "detail": "points au hasard"
+        },
+        {
+          "nom": "Nettoyer",
+          "detail": "un peu de bruit"
+        },
+        {
+          "nom": "Consulter",
+          "detail": "le texte demandé"
+        },
+        {
+          "nom": "Image plus nette"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "neige tirée au hasard",
+          "texte": "On part d'une neige tirée au sort : c'est pourquoi chaque essai est différent."
+        },
+        {
+          "actif": 1,
+          "objet": "plusieurs versions possibles",
+          "texte": "L'IA envisage plusieurs façons plausibles de nettoyer cette neige."
+        },
+        {
+          "actif": 2,
+          "objet": "un chat roux sur un canapé bleu",
+          "texte": "Elle compare à la consigne et choisit la version qui s'en rapproche, comme un taxi à chaque carrefour."
+        },
+        {
+          "actif": 3,
+          "objet": "tache orange sur fond bleu",
+          "texte": "Résultat : une image un peu moins bruitée, plus proche du texte."
+        },
+        {
+          "actif": 1,
+          "objet": "nouveau tour",
+          "texte": "On recommence avec cette image : des dizaines de tours, jusqu'à la photo finale."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Une vidéo, c'est un carnet de pages qui doivent se ressembler",
+      "noeuds": [
+        {
+          "nom": "Page 1",
+          "detail": "voiture rouge"
+        },
+        {
+          "nom": "Page 2",
+          "detail": "doit rester rouge"
+        },
+        {
+          "nom": "Pages 3 à 240"
+        },
+        {
+          "nom": "Clip de 10 s",
+          "detail": "240 images"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "voiture rouge",
+          "texte": "Une vidéo, c'est environ 24 images par seconde, comme un flip-book."
+        },
+        {
+          "actif": 1,
+          "objet": "toujours rouge ?",
+          "texte": "Le vrai défi : la page suivante doit ressembler à la précédente, sinon la voiture change de couleur."
+        },
+        {
+          "actif": 2,
+          "objet": "visage, ombres, objets",
+          "texte": "Tout doit rester cohérent sur des centaines de pages, sans plan préétabli."
+        },
+        {
+          "actif": 3,
+          "objet": "240 pages calculées",
+          "texte": "Dix secondes font 240 images à calculer : les clips sont courts et coûteux."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Diffusion",
+      "definition": "Technique où l'IA apprend à enlever du bruit d'une image, puis s'en sert pour en créer une.",
+      "exemple": "Rejouer à l'envers la dilution d'une goutte d'encre dans un verre d'eau."
+    },
+    {
+      "terme": "Bruit",
+      "definition": "Des points au hasard sans information : le point de départ de la génération.",
+      "exemple": "La neige d'un vieux téléviseur sans signal."
+    },
+    {
+      "terme": "Débruiter pas à pas",
+      "definition": "Nettoyer le bruit en dizaines de petites étapes, des grandes masses floues aux détails fins.",
+      "exemple": "Le sculpteur dégrossit la silhouette avant de tailler les cils."
+    },
+    {
+      "terme": "Guidage par le texte",
+      "definition": "À chaque étape, l'IA choisit la version la plus proche de la consigne écrite.",
+      "exemple": "Le taxi à qui l'on dit « emmenez-moi à la gare » : chaque carrefour devient un choix orienté."
+    },
+    {
+      "terme": "Deepfake",
+      "definition": "Voix, visage ou vidéo générés pour imiter quelqu'un de façon convaincante.",
+      "exemple": "Un faux appel vidéo du patron qui réclame un virement urgent."
+    },
+    {
+      "terme": "Filigrane",
+      "definition": "Marque, parfois invisible, qui signale l'origine d'une image ou son caractère généré.",
+      "exemple": "Le logo en travers d'une photo de banque d'images."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Comment l'IA apprend-elle à générer des images, et pourquoi chaque tirage est-il différent ?",
+      "reponse": "Elle apprend à enlever du bruit : on a abîmé des photos avec de la neige, et elle apprend le chemin inverse. Elle part d'une neige tirée au hasard, donc chaque essai donne une image différente."
+    },
+    {
+      "question": "Comment le texte guide-t-il l'image produite, et que rate-t-il facilement ?",
+      "reponse": "À chaque étape de nettoyage, l'IA choisit la version qui se rapproche de votre texte. Mais c'est statistique : nombres, positions et négations (« sans oignons ») sont souvent oubliés."
+    },
+    {
+      "question": "Quels indices trahissent une image générée, et pourquoi ne suffisent-ils pas ?",
+      "reponse": "Mains aux doigts en trop, texte illisible sur une enseigne, reflets bizarres. Mais ces défauts diminuent à chaque version. Un filigrane, lui, disparaît avec un recadrage ou une capture d'écran."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "L'IA retrouve l'image cachée dans la neige.",
+      "realite": "Il n'y a rien de caché : tout vient de ce qu'elle a appris. Elle produit une image plausible, jamais une image retrouvée."
+    },
+    {
+      "idee": "Une image sans filigrane est forcément authentique.",
+      "realite": "Un filigrane se recadre ou disparaît, et l'absence de certificat ne prouve rien. On vérifie par un autre canal."
+    },
+    {
+      "idee": "Un texte précis garantit l'image demandée.",
+      "realite": "Une demande précise aide, mais nombres, positions et négations restent mal respectés, et deux essais identiques donnent deux images."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 6 (Apprendre à partir d'exemples : le machine learning) et l'épisode 11 (Les embeddings : le sens devient une carte), et se prolonge avec l'épisode 19 (Voir, écouter, parler : l'IA multimodale)."
+}

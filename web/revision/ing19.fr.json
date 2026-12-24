@@ -1,0 +1,221 @@
+{
+  "essentiel": "Un <strong>appel d'outil</strong> n'est pas une exécution : le modèle génère un bloc de texte structuré (nom de l'outil, arguments JSON) suivi d'un marqueur de fin de tour. Le <strong>harnais</strong>, le programme hôte, exécute, applique les permissions et renvoie le résultat comme nouveau message. Un agent est une boucle <code>while</code> autour du modèle ; MCP standardise seulement le branchement des outils. Le modèle ne garde rien entre deux appels : tout l'état est l'historique renvoyé, d'où l'enjeu de la gestion du contexte. Le décodage contraint garantit la forme des sorties, pas leur exactitude.",
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Le modèle écrit une demande, le harnais l'exécute",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Combien de lignes dans main.py ?"
+        },
+        {
+          "role": "assistant",
+          "nom": "modèle",
+          "texte": "{\"name\":\"bash\",\"input\":{\"command\":\"wc -l main.py\"}} puis marqueur de fin de tour. La génération s'arrête."
+        },
+        {
+          "role": "outil",
+          "nom": "harnais",
+          "texte": "142 main.py"
+        },
+        {
+          "role": "assistant",
+          "nom": "modèle",
+          "texte": "Le fichier fait 142 lignes."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "Tu poses ta question. Le harnais l'envoie au modèle, qui ne fait que générer des tokens."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Le modèle génère un bloc JSON, pas une exécution. Le marqueur de fin de tour arrête la génération."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Le harnais détecte le bloc, lance wc -l (ou demande confirmation, ou refuse) et ajoute la sortie à l'historique."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "On rappelle le modèle avec ce message en plus : il rédige la réponse finale."
+        }
+      ],
+      "note": "Simplifié : le modèle peut émettre du texte libre avant le bloc, ou plusieurs appels en parallèle."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment un agent corrige un test sans qu'on intervienne",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Modèle",
+          "detail": "génère la suite"
+        },
+        {
+          "nom": "Appel d'outil ?",
+          "detail": "sinon on s'arrête"
+        },
+        {
+          "nom": "Harnais exécute",
+          "detail": "permissions, validation"
+        },
+        {
+          "nom": "Historique",
+          "detail": "résultat ajouté"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "bash pytest",
+          "texte": "Pour « corrige le test », le modèle demande de lancer pytest."
+        },
+        {
+          "actif": 1,
+          "objet": "appel détecté",
+          "texte": "La réponse contient un appel d'outil : la boucle continue. Sans appel, elle s'arrêterait."
+        },
+        {
+          "actif": 2,
+          "objet": "échec ligne 40",
+          "texte": "Le harnais exécute pytest et récupère la trace d'une assertion qui échoue ligne 40."
+        },
+        {
+          "actif": 3,
+          "objet": "trace ajoutée",
+          "texte": "La trace rejoint l'historique, renvoyé en entier au modèle au tour suivant."
+        },
+        {
+          "actif": 0,
+          "objet": "lire, éditer, relancer",
+          "texte": "Lecture, édition, nouveau pytest : chaque tour dépend de l'observation précédente, jusqu'au vert."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi charger les skills à la demande change tout",
+      "unite": "tokens en contexte",
+      "barres": [
+        {
+          "nom": "Index des 40 skills (permanent)",
+          "valeur": 2000
+        },
+        {
+          "nom": "Index + 1 skill chargée",
+          "valeur": 5000
+        },
+        {
+          "nom": "Tout charger au démarrage",
+          "valeur": 120000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Seul l'index est en contexte : 40 descriptions de 50 tokens, soit 2 000 tokens en permanence."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Le modèle juge une skill pertinente et lit son corps (3 000 tokens) : 2 000 + 3 000 = 5 000."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Tout charger coûterait 40 × 3 000 = 120 000 tokens avant la première question, sur ~200 000 de fenêtre."
+        }
+      ],
+      "note": "Ordres de grandeur illustratifs, donnés dans l'épisode."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Harnais",
+      "definition": "Le programme hôte autour du modèle : il détecte les appels d'outil, exécute, valide, gère les permissions.",
+      "exemple": "Claude Code lance <code>wc -l main.py</code> et ajoute « 142 main.py » à la conversation."
+    },
+    {
+      "terme": "Schéma d'outil",
+      "definition": "Fiche JSON injectée dans le contexte (nom, description, paramètres typés) : tout ce que le modèle sait de l'outil.",
+      "exemple": "50 outils à ~200 tokens font 10 000 tokens de préambule par requête, d'où le prompt caching."
+    },
+    {
+      "terme": "Boucle agentique",
+      "definition": "Boucle <code>while</code> : appeler le modèle, exécuter l'outil demandé, ajouter le résultat, recommencer jusqu'à une réponse sans appel.",
+      "exemple": "20 000 tokens relus 15 fois font 300 000 tokens d'entrée."
+    },
+    {
+      "terme": "MCP",
+      "definition": "Model Context Protocol : protocole standard client/serveurs d'outils, M+N intégrations au lieu de M×N, comme le LSP.",
+      "exemple": "Le client envoie <code>tools/list</code>, injecte les schémas, relaie chaque appel via <code>tools/call</code>."
+    },
+    {
+      "terme": "Compaction",
+      "definition": "Résumer ou tronquer l'historique près de la limite de la fenêtre, comme une éviction de cache : on perd du détail.",
+      "exemple": "Fenêtre d'environ 200 000 tokens saturée de logs pytest : on résume l'historique et on repart de là."
+    },
+    {
+      "terme": "Décodage contraint",
+      "definition": "Masquer à chaque pas les tokens qui violent une grammaire, puis renormaliser le softmax.",
+      "exemple": "true 40 %, True 35 %, oui 25 % : on masque les deux derniers, true passe à 100 %."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quand Claude Code « exécute » wc -l main.py, qui fait quoi ?",
+      "reponse": "Le modèle génère un bloc JSON puis un marqueur de fin de tour. Le harnais détecte le bloc, exécute, applique les permissions et renvoie la sortie comme nouveau message."
+    },
+    {
+      "question": "Décris la boucle d'un agent et dis où se place MCP.",
+      "reponse": "On appelle le modèle avec l'historique ; sans appel d'outil on s'arrête, sinon on exécute, on ajoute le résultat et on reboucle. MCP est côté harnais : il standardise <code>tools/list</code> et <code>tools/call</code>."
+    },
+    {
+      "question": "Pourquoi la gestion du contexte est-elle le nerf de la guerre d'un agent ?",
+      "reponse": "Tout s'accumule dans une fenêtre fixe relue à chaque tour : c'est coûteux et moins fiable en contexte long. Skills à la demande, compaction et sous-agents la gardent courte."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le modèle exécute les commandes sur ma machine.",
+      "realite": "Il ne fait que générer du texte. Exécution, validation et permissions relèvent du harnais, déterministe."
+    },
+    {
+      "idee": "Le prompt caching règle le problème des gros préambules d'outils.",
+      "realite": "Il réduit prix et temps de calcul du préfixe répété, pas la place occupée dans la fenêtre ; changer un caractère du préfixe invalide le cache."
+    },
+    {
+      "idee": "Avec le décodage contraint, la sortie est correcte.",
+      "realite": "La garantie porte sur la forme (JSON valide), pas sur le fond : une valeur peut rester fausse."
+    }
+  ],
+  "suite": "Cet épisode réutilise les tokens spéciaux de l'épisode 4 (La tokenisation : du texte aux entiers), le format de conversation de l'épisode 11 (Le post-entraînement : du modèle brut à l'assistant) et la fenêtre de contexte de l'épisode 12 (Plus grand, plus long : mixture of experts et contexte long) ; il se prolonge avec l'épisode 20, Évaluer un système LLM."
+}

@@ -1,0 +1,166 @@
+{
+  "essentiel": "La <strong>diffusion</strong> apprend à retrouver le bruit ajouté à de vraies images : une formule fermée bruite l'image, le réseau prédit le bruit injecté, l'étiquette est gratuite. Pour générer, on part de bruit pur et on débruite en 20 à 50 appels du réseau. Le texte guide chaque pas par <em>cross-attention</em>, et la <em>classifier-free guidance</em> amplifie l'apport du prompt. Tout se passe dans un espace latent 48 fois plus petit que les pixels (VAE), décodé une seule fois à la fin.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment le bruit saute directement au pas t",
+      "noeuds": [
+        {
+          "nom": "Pixel x0",
+          "detail": "0,8 (échelle −1 à 1)"
+        },
+        {
+          "nom": "Calendrier",
+          "detail": "ᾱ_t = 0,25"
+        },
+        {
+          "nom": "Bruit ε",
+          "detail": "tiré : −1"
+        },
+        {
+          "nom": "Pixel x_t"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "x0 = 0,8",
+          "texte": "On part d'un pixel d'une vraie image, mis à l'échelle entre −1 et 1."
+        },
+        {
+          "actif": 1,
+          "objet": "√ᾱ_t = 0,5",
+          "texte": "Au pas voulu, ᾱ_t = 0,25 : le signal est multiplié par √0,25 = 0,5, soit 0,5 × 0,8 = 0,4."
+        },
+        {
+          "actif": 2,
+          "objet": "0,866 × (−1)",
+          "texte": "On tire ε = −1, pondéré par √(1−ᾱ_t) = √0,75 ≈ 0,866 : environ −0,866."
+        },
+        {
+          "actif": 3,
+          "objet": "x_t ≈ −0,47",
+          "texte": "x_t = √ᾱ_t·x0 + √(1−ᾱ_t)·ε = 0,4 − 0,866 ≈ −0,47. Aucun pas intermédiaire n'est rejoué."
+        }
+      ],
+      "note": "Les valeurs (0,8 ; 0,25 ; −1) sont choisies pour l'exemple. Le calcul se répète sur les 786 432 valeurs d'une image 512×512×3, avec un ε indépendant par valeur."
+    },
+    {
+      "type": "bruit",
+      "titre": "Générer, c'est rejouer le bruitage à l'envers",
+      "image": "paysage",
+      "etapes": [
+        {
+          "bruit": 1,
+          "texte": "Départ : bruit gaussien pur x_T, facile à tirer."
+        },
+        {
+          "bruit": 0.7,
+          "texte": "Le réseau estime le bruit, on en retire une fraction. Les grandes masses se dessinent d'abord."
+        },
+        {
+          "bruit": 0.3,
+          "texte": "Le prompt oriente chaque pas par cross-attention ; les textures arrivent en dernier."
+        },
+        {
+          "bruit": 0,
+          "texte": "Après 20 à 50 pas (DDIM, DPM-Solver), contre ~1000 pour le DDPM, on décode le latent."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi diffuser dans le latent plutôt que sur les pixels",
+      "unite": "valeurs",
+      "barres": [
+        {
+          "nom": "Image en pixels (512×512×3)",
+          "valeur": 786432
+        },
+        {
+          "nom": "Latent du VAE (64×64×4)",
+          "valeur": 16384
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Sur les pixels, chaque pas traiterait 786 432 valeurs, et il faut 20 à 50 pas par image."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Le VAE (facteur 8 par côté) donne 16 384 valeurs : 48 fois moins, et 4 096 positions d'attention au lieu de 262 144."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Processus direct",
+      "definition": "Ajout de bruit gaussien en un saut : <code>x<sub>t</sub> = √ᾱ<sub>t</sub>·x0 + √(1−ᾱ<sub>t</sub>)·ε</code>, où ᾱ<sub>t</sub> vient du calendrier de bruit et ε est le bruit tiré.",
+      "exemple": "Un pixel à 0,8 avec ᾱ<sub>t</sub> = 0,25 et ε = −1 devient ≈ −0,47."
+    },
+    {
+      "terme": "Prédiction du bruit",
+      "definition": "Le réseau reçoit x<sub>t</sub> et t, prédit ε ; perte : <code>‖ε − ε<sub>θ</sub>(x<sub>t</sub>, t)‖²</code>.",
+      "exemple": "Un test unitaire généré à la volée : ε est connu, on vient de le tirer."
+    },
+    {
+      "terme": "Cross-attention",
+      "definition": "Q vient des positions de l'image, K et V des tokens du prompt encodé (CLIP ou T5).",
+      "exemple": "4 096 positions interrogent 77 tokens de 768 dimensions."
+    },
+    {
+      "terme": "Diffusion latente",
+      "definition": "Un VAE compresse l'image ; débruitage et texte opèrent dans ce latent, décodé à la fin.",
+      "exemple": "512×512×3 devient 64×64×4, soit 48 fois moins de valeurs."
+    },
+    {
+      "terme": "Classifier-free guidance",
+      "definition": "On amplifie l'écart avec/sans texte : <code>ε = ε<sub>sans</sub> + s·(ε<sub>avec</sub> − ε<sub>sans</sub>)</code>, où s est l'échelle de guidance.",
+      "exemple": "0,10 + 7,5 × 0,20 = 1,60, au prix de deux prédictions par pas."
+    },
+    {
+      "terme": "DiT",
+      "definition": "Transformer de diffusion sur patchs du latent ; t et texte sont injectés par adaLN ou cross-attention.",
+      "exemple": "Latent 64×64 en patchs 2×2 : 1 024 tokens continus."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quel est le principe de la diffusion, à l'entraînement et à la génération ?",
+      "reponse": "À l'entraînement, on bruite une vraie image par la formule fermée et le réseau prédit le bruit injecté (régression quadratique, étiquettes gratuites). À la génération, on part de bruit pur et on applique le réseau 20 à 50 fois, en retirant à chaque pas une fraction du bruit estimé."
+    },
+    {
+      "question": "Comment le texte guide-t-il la génération ?",
+      "reponse": "L'encodeur de texte produit des vecteurs, calculés une seule fois. À chaque pas, la cross-attention laisse chaque zone de l'image les interroger (Q côté image, K et V côté texte). La guidance amplifie l'écart entre prédictions avec et sans texte."
+    },
+    {
+      "question": "Pourquoi diffuser dans un espace latent plutôt que sur les pixels ?",
+      "reponse": "Le coût se paie à chaque pas : le VAE ramène 786 432 valeurs à 16 384 (48 fois moins) et l'attention passe de 262 144 à 4 096 positions. On ne décode qu'une fois, à la fin."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Pour bruiter au pas t, il faut rejouer les t étapes.",
+      "realite": "Une somme de gaussiennes indépendantes reste gaussienne : la formule fermée saute au pas t. C'est une équivalence exacte, pas une approximation."
+    },
+    {
+      "idee": "Plus la guidance est forte, mieux l'image colle au prompt.",
+      "realite": "Au-delà de 10 à 15, on extrapole hors de la zone d'entraînement : sursaturation, artefacts. Elle double aussi le calcul par pas."
+    },
+    {
+      "idee": "Une image floue ou au texte illisible est forcément la faute de la diffusion.",
+      "realite": "Le VAE est avec perte : textes minuscules et petits visages sont dégradés au décodage. Ce plafond de qualité ne vient pas du modèle de diffusion."
+    }
+  ],
+  "suite": "L'épisode reprend la cross-attention de l'épisode 8 (Encodeur, décodeur : BERT, GPT et T5), les patchs de l'épisode 13 (La vision : des convolutions aux Vision Transformers) et les encodeurs de l'épisode 14 (CLIP : texte et images dans le même espace) ; l'épisode 18, « Une RAG de bout en bout », cherche où un pipeline déraille."
+}

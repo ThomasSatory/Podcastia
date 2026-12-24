@@ -1,0 +1,214 @@
+{
+  "essentiel": "An AI assistant guesses what comes next based on what you write: your request makes all the difference. A good request states the <strong>goal</strong>, gives the <strong>context</strong> it can't possibly know, shows two or three <strong>examples</strong> and specifies the <strong>format</strong>. The first answer is a draft: you refine it over two or three exchanges, and you break big tasks into steps you review. The assistant is a stand-in who has read a lot but knows nothing about you: it saves you time when you can judge the result, and costs you time when you can't.",
+  "suite": "This episode builds on episode 2, \"How does a chatbot work? Guessing what comes next\", and continues in episode 4, \"Checking an answer: hallucinations and critical thinking\".",
+  "notions": [
+    {
+      "terme": "Clear instruction",
+      "definition": "A request that states the precise goal outright, without leaving the assistant to guess.",
+      "exemple": "\"Tell me in three lines whether we'll make Friday and what's blocking us\" rather than \"Give me an update\"."
+    },
+    {
+      "terme": "Context",
+      "definition": "The details of the situation that the assistant can't know and that you have to write down.",
+      "exemple": "Big account, third outage this month, possible commercial gesture."
+    },
+    {
+      "terme": "Example",
+      "definition": "A model you show to set the style; two or three varied ones work better than a single one, which gets copied too closely.",
+      "exemple": "Two emails already sent, along with \"like these\"."
+    },
+    {
+      "terme": "Expected format",
+      "definition": "The shape you want the answer to take: length, structure, tone, depending on its final use.",
+      "exemple": "A list of decisions with an owner and a date, not a long paragraph."
+    },
+    {
+      "terme": "Iterate",
+      "definition": "Improve an answer through precise tweaks rather than starting over.",
+      "exemple": "Like at the hairdresser's: \"a bit shorter\", then \"a little more off the sides\"."
+    },
+    {
+      "terme": "Break a task down",
+      "definition": "Split a big job into steps reviewed one by one, restating the decisions already made.",
+      "exemple": "Client meeting: summarize the file, list the objections, draft the agenda."
+    }
+  ],
+  "questions": [
+    {
+      "question": "You need the assistant to reply to an unhappy customer. What do you put in your request?",
+      "reponse": "A goal (keep the customer), context, examples (two of your past replies) and a format (three paragraphs, under 150 words). Without them, it produces the most common email, hence a bland one."
+    },
+    {
+      "question": "The assistant gives you an email that's too distant. What do you do, and when do you start over with a new request?",
+      "reponse": "You name the flaw precisely and tweak over two or three exchanges. If the conversation gets muddled after many tweaks, you start over with a clean request that includes everything."
+    },
+    {
+      "question": "For which tasks does the assistant save time, and for which does it cost time?",
+      "reponse": "It saves time when you can judge the result at a glance. It costs time when the context to write is huge or you can't verify the result."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "If the answer is disappointing, you have to start over.",
+      "realite": "The first answer is a draft. Two or three precise tweaks are often enough, unless the conversation has drifted."
+    },
+    {
+      "idee": "The assistant already knows my company and my habits, like a colleague.",
+      "realite": "It knows nothing about you: without memory enabled, every conversation starts from a blank page, and it may invent a plausible detail. You have to proofread."
+    },
+    {
+      "idee": "Asking for \"more precise\" fixes a wrong answer.",
+      "realite": "If the assistant makes up a figure, it may simply make up a more precise one. Checking is a separate step."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Why \"write me a reply\" gives a bland email",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Write me a reply to this customer."
+        },
+        {
+          "role": "assistant",
+          "texte": "We take your feedback very seriously and ask that you accept our apologies. Sincerely."
+        },
+        {
+          "role": "moi",
+          "texte": "Big account, third outage this month, I can offer a free month. Three short paragraphs, under 150 words, like my two attached emails."
+        },
+        {
+          "role": "assistant",
+          "texte": "Hello, I understand your frustration: this is the third outage this month, and that is not acceptable. We are offering you a free month and I will call you back on Thursday."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "texte": "Vague request: the assistant knows nothing about the customer and replies with a generic email."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "We add the goal, context, style examples and the expected format."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Same assistant, better request: the email acknowledges the repeated outage and offers the gesture."
+        }
+      ],
+      "note": "The assistant's replies are illustrative examples, not real tool output."
+    },
+    {
+      "type": "flux",
+      "titre": "Improving a disappointing answer without starting over",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Ask",
+          "detail": "with context"
+        },
+        {
+          "nom": "Read",
+          "detail": "the draft"
+        },
+        {
+          "nom": "Name",
+          "detail": "what's off"
+        },
+        {
+          "nom": "Tweak",
+          "detail": "one instruction"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "email to angry customer",
+          "texte": "You send your complete request: goal, context, examples, format."
+        },
+        {
+          "actif": 1,
+          "objet": "first draft",
+          "texte": "The answer arrives: it's a draft, not a verdict."
+        },
+        {
+          "actif": 2,
+          "objet": "too distant",
+          "texte": "You say precisely what's wrong: \"too distant\", not \"meh\"."
+        },
+        {
+          "actif": 3,
+          "objet": "warmer",
+          "texte": "A targeted tweak: \"less curt, start with the good news\"."
+        },
+        {
+          "actif": 1,
+          "objet": "second draft",
+          "texte": "You read it again. Two or three rounds are often enough, without starting over."
+        }
+      ]
+    },
+    {
+      "type": "tri",
+      "titre": "When the assistant saves time, and when it costs time",
+      "bacs": [
+        "Saves time",
+        "Costs time"
+      ],
+      "objets": [
+        {
+          "nom": "Rewording a sentence",
+          "bac": 0
+        },
+        {
+          "nom": "Summarizing a known text",
+          "bac": 0
+        },
+        {
+          "nom": "First draft of an outline",
+          "bac": 0
+        },
+        {
+          "nom": "Huge context to write",
+          "bac": 1
+        },
+        {
+          "nom": "Unverifiable figures",
+          "bac": 1
+        },
+        {
+          "nom": "Unreviewed customer commitment",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "The test: can you explain the task in two sentences and judge the result at a glance?"
+        },
+        {
+          "range": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Yes: you recognize a good result, so the assistant saves you time."
+        },
+        {
+          "range": [
+            3,
+            4,
+            5
+          ],
+          "texte": "No: too much context to write or nothing to check against, so you lose time or take a risk."
+        }
+      ]
+    }
+  ]
+}

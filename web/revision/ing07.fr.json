@@ -1,0 +1,159 @@
+{
+  "essentiel": "L'attention seule traite ses entrées comme un <code>set</code> : sans position, « le chien mord l'homme » et « l'homme mord le chien » donnent les mêmes scores. <strong>RoPE</strong> tourne requêtes et clés d'un angle proportionnel à la position, donc le score ne dépend que de l'écart. Un bloc alterne <em>communiquer</em> (attention) et <em>calculer</em> (MLP local), chaque sous-couche lisant et écrivant dans un <strong>flux résiduel</strong> <code>x = x + f(Norm(x))</code> qui garde le gradient vivant. On empile ce bloc environ 32 fois (poids différents), puis une tête de sortie projette le dernier vecteur vers V logits, transformés en probabilités par softmax.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Un token traverse un bloc : lire le flux, y écrire un diff",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Embedding",
+          "detail": "x, 4096 valeurs"
+        },
+        {
+          "nom": "Norm + Attention",
+          "detail": "communiquer"
+        },
+        {
+          "nom": "Norm + MLP",
+          "detail": "calculer"
+        },
+        {
+          "nom": "Bloc suivant",
+          "detail": "x32"
+        },
+        {
+          "nom": "Tête de sortie",
+          "detail": "V logits"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "vecteur du token",
+          "texte": "Le token entre dans le flux résiduel sous forme d'embedding. Ce vecteur n'est jamais écrasé ensuite."
+        },
+        {
+          "actif": 1,
+          "objet": "x + attn(Norm(x))",
+          "texte": "On normalise l'entrée, l'attention lit les autres tokens et ajoute sa contribution, avec RoPE sur q et k."
+        },
+        {
+          "actif": 2,
+          "objet": "x + mlp(Norm(x))",
+          "texte": "Même schéma : le MLP traite ce token seul (4096 vers 16 384 puis retour) et ajoute son diff."
+        },
+        {
+          "actif": 3,
+          "objet": "flux enrichi",
+          "texte": "Le flux, somme de toutes les contributions, passe au bloc suivant : même structure, autres poids."
+        },
+        {
+          "actif": 4,
+          "objet": "logits",
+          "texte": "Après la dernière normalisation, une matrice 4096 × V donne un score par token du vocabulaire."
+        }
+      ]
+    },
+    {
+      "type": "probabilites",
+      "titre": "De trois logits à une distribution, et ce que fait la température",
+      "debut": "Logits du dernier token : 2, 1, 0 pour trois candidats",
+      "choix": [
+        {
+          "mot": "token A",
+          "p": 0.665
+        },
+        {
+          "mot": "token B",
+          "p": 0.245
+        },
+        {
+          "mot": "token C",
+          "p": 0.09
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Logits (2, 1, 0) : exponentielles 7,4 ; 2,7 ; 1, somme 11,1. Après softmax : 0,665 ; 0,245 ; 0,090."
+        },
+        {
+          "tire": 0,
+          "texte": "On tire selon ces probabilités : A sort le plus souvent, mais pas toujours."
+        },
+        {
+          "temperature": 0.5,
+          "tire": 0,
+          "texte": "T = 0,5 : logits (4, 2, 0), soit environ (0,87 ; 0,12 ; 0,02). La distribution se resserre."
+        },
+        {
+          "temperature": 1.8,
+          "tire": 2,
+          "texte": "T élevée : écarts écrasés, la distribution s'aplatit, C a sa chance."
+        }
+      ],
+      "note": "Valeurs à T = 1 tirées de l'épisode ; les autres températures sont calculées par le curseur."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "RoPE",
+      "definition": "Encodage de position par rotation de q et k (pas de v) ; le produit scalaire ne dépend que de l'écart de positions.",
+      "exemple": "q = (1, 0) en position 3 tourne de 90°, k = (1, 0) en position 1 de 30° : score cos(60°) = 0,5, identique si on décale les deux de 100."
+    },
+    {
+      "terme": "Feed-forward (MLP)",
+      "definition": "Deux projections avec non-linéarité (GELU, SwiGLU), appliquées à chaque token séparément ; là se loge l'essentiel de la capacité de stockage.",
+      "exemple": "4096 vers 16 384 vers 4096 : environ 134 M de paramètres, contre environ 67 M pour les quatre matrices d'attention."
+    },
+    {
+      "terme": "Connexion résiduelle",
+      "definition": "Sortie de sous-couche additionnée à l'entrée, <code>x = x + f(x)</code> ; la dérivée <code>1 + f'(x)</code> garantit un chemin de gradient de facteur 1.",
+      "exemple": "Sur 80 couches avec f' = 0,01, le gradient tombe à 10<sup>-160</sup> sans résiduel, reste de l'ordre de 2 avec."
+    },
+    {
+      "terme": "RMSNorm / LayerNorm",
+      "definition": "LayerNorm recentre puis met à variance 1 ; RMSNorm divise seulement par la racine de la moyenne des carrés. Un gain appris suit.",
+      "exemple": "Sur (2, 4, 6, 8) : LayerNorm donne environ (-1,34, -0,45, 0,45, 1,34), RMSNorm (0,37, 0,73, 1,10, 1,46)."
+    },
+    {
+      "terme": "Pré-norm",
+      "definition": "Normalisation à l'entrée de la sous-couche, <code>x + f(Norm(x))</code>, qui laisse l'autoroute résiduelle intacte ; le post-norm <code>Norm(x + f(x))</code> la coupe.",
+      "exemple": "Le péage sur la bretelle plutôt que sur l'autoroute."
+    },
+    {
+      "terme": "Logits",
+      "definition": "Scores bruts, un par token du vocabulaire, produits par la tête de sortie avant le softmax.",
+      "exemple": "Matrice 4096 × V avec V ≈ 128 000 : environ 524 M de paramètres pour cette seule matrice."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Pourquoi l'attention seule ignore-t-elle l'ordre des mots, et comment RoPE y remédie-t-il ?",
+      "reponse": "Les scores ne dépendent que du contenu des tokens, comme un <code>set</code>. RoPE tourne requêtes et clés selon leur position : le produit scalaire ne dépend plus que de l'écart."
+    },
+    {
+      "question": "Quel rôle jouent les connexions résiduelles et la pré-normalisation pour entraîner 80 couches ?",
+      "reponse": "Avec <code>x + f(x)</code>, la dérivée vaut <code>1 + f'(x)</code> : un chemin de facteur 1 empêche le gradient de s'éteindre. La pré-norm normalise l'entrée des sous-couches sans toucher à cette autoroute."
+    },
+    {
+      "question": "Suis un token de l'embedding aux logits ; combien de paramètres par bloc à d = 4096 ?",
+      "reponse": "Embedding, puis par bloc : Norm, attention, ajout ; Norm, MLP, ajout ; 32 fois ; Norm finale, matrice 4096 × V, logits. Un bloc coûte environ 12·d² (4d² + 8d²), soit environ 200 M."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un GPT, c'est de l'attention et rien d'autre.",
+      "realite": "L'attention n'est qu'une moitié du bloc. Le MLP porte deux tiers des paramètres, et sans résiduel ni normalisation un réseau profond ne s'entraîne pas."
+    },
+    {
+      "idee": "RoPE ajoute un vecteur de position à l'embedding.",
+      "realite": "RoPE ne stocke rien : il tourne q et k (jamais v), et la relativité vient de l'algèbre des rotations."
+    },
+    {
+      "idee": "Une température élevée rend le modèle plus créatif ou plus précis.",
+      "realite": "Elle divise les logits avant le softmax et déplace seulement de la masse de probabilité. Les logprobs ne sont pas forcément calibrés."
+    }
+  ],
+  "suite": "Cet épisode rappelle l'épisode 6 (L'attention : requêtes, clés et valeurs) ; l'épisode 8, « Encodeur, décodeur : BERT, GPT et T5 », explique pourquoi GPT n'a gardé que la moitié de l'architecture d'origine."
+}

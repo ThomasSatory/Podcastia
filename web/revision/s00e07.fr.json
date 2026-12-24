@@ -1,0 +1,190 @@
+{
+  "essentiel": "Un modèle n'apprend que ce que contiennent ses exemples : des données brouillonnes, peu <strong>représentatives</strong> ou étiquetées avec de simples avis donnent un outil qui reproduit ces défauts, avec aplomb et à grande échelle. Un <strong>biais</strong> n'a pas besoin d'être programmé : l'outil de tri de CV d'Amazon a recopié dix ans d'embauches surtout masculines. Le modèle ne repère que des <strong>corrélations</strong>, jamais des causes : il trouve un motif, pas une raison. Face à un outil d'IA, le bon réflexe est de questionner l'origine des données.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment le passé d'Amazon est devenu une règle automatique",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "CV passés",
+          "detail": "dix ans, surtout des hommes"
+        },
+        {
+          "nom": "Étiquettes",
+          "detail": "embauché ou non"
+        },
+        {
+          "nom": "Modèle",
+          "detail": "cherche ce qui distingue"
+        },
+        {
+          "nom": "Signal",
+          "detail": "mots liés au genre"
+        },
+        {
+          "nom": "Nouveaux CV",
+          "detail": "notés en masse"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "dix ans de CV",
+          "texte": "Point de départ : dix ans de CV d'une tech très masculine. Les femmes y sont peu présentes."
+        },
+        {
+          "actif": 1,
+          "objet": "jugements de recruteurs",
+          "texte": "Chaque CV porte une étiquette : embauché ou non. Ce n'est pas une vérité, c'est l'avis de recruteurs."
+        },
+        {
+          "actif": 2,
+          "objet": "ce qui distingue",
+          "texte": "Le modèle cherche ce qui sépare les embauchés des autres. Il ne se demande jamais pourquoi."
+        },
+        {
+          "actif": 3,
+          "objet": "« club de femmes »",
+          "texte": "Il fait de la mention d'un club de femmes un signal négatif : corrélé au passé, sans lien avec la compétence."
+        },
+        {
+          "actif": 4,
+          "objet": "des milliers de CV notés",
+          "texte": "Il applique la règle à tous les nouveaux CV, sans doute ni fatigue. Amazon finit par abandonner l'outil."
+        }
+      ]
+    },
+    {
+      "type": "population",
+      "titre": "Pourquoi un modèle connaît mal ceux qu'il a peu vus",
+      "groupes": [
+        {
+          "nom": "voix à accent standard",
+          "n": 900
+        },
+        {
+          "nom": "autres accents (marseillais, québécois, africains)",
+          "n": 100
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [],
+          "texte": "Mille enregistrements servent à entraîner un assistant vocal. Personne n'a voulu exclure qui que ce soit."
+        },
+        {
+          "montre": [
+            0
+          ],
+          "texte": "900 voix ont un accent standard : le modèle les entend tout le temps et les comprend très bien."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Seules 100 voix ont d'autres accents : trop peu d'exemples, donc « Appelle maman » passe moins bien."
+        },
+        {
+          "isole": [
+            1
+          ],
+          "texte": "Ce groupe peu présent est mal connu du modèle. Chez Amazon, les femmes de la tech étaient rares dans les CV : même défaut."
+        }
+      ],
+      "note": "Les 900 et 100 enregistrements sont inventés pour illustrer le mécanisme."
+    },
+    {
+      "type": "echange",
+      "titre": "Pourquoi un motif dans les données n'est pas une raison",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "En juillet, les ventes de glaces montent. Les noyades aussi. Faut-il interdire les glaces ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Non : la chaleur explique les deux. Les courbes montent ensemble sans que l'une cause l'autre."
+        },
+        {
+          "role": "moi",
+          "texte": "Et si l'outil de recrutement voit que « football » sur un CV va avec plus d'embauches ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Il en fait un critère de réussite. Mais cela reflète peut-être qui était recruté avant : un motif, pas une raison."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Deux courbes qui montent ensemble : une cause cachée, la chaleur, explique les deux."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Le modèle ne repère que des corrélations. Il fait du football un critère, alors qu'aucune raison ne le justifie."
+        }
+      ],
+      "note": "L'exemple du football est illustratif, pas un cas documenté."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Qualité des données",
+      "definition": "Des exemples propres, complets et cohérents ; sinon le modèle apprend le brouillon (« déchets en entrée, déchets en sortie »).",
+      "exemple": "Dans un tableur, « Dupont SA » et « DUPONT S.A. » comptent pour deux clients : l'outil calcule faux sans broncher."
+    },
+    {
+      "terme": "Données représentatives",
+      "definition": "Des exemples qui reflètent la diversité des personnes qui utiliseront l'outil.",
+      "exemple": "Un assistant vocal conçu surtout avec un accent standard peine avec les accents marseillais ou québécois."
+    },
+    {
+      "terme": "Biais hérité",
+      "definition": "Une inégalité du passé, présente dans les exemples, que le modèle recopie sans qu'on l'ait programmée.",
+      "exemple": "L'outil d'Amazon, formé sur des CV d'embauchés surtout masculins, pénalisait les CV mentionnant un club de femmes."
+    },
+    {
+      "terme": "Étiquetage humain",
+      "definition": "La réponse associée à chaque exemple, donnée par des personnes : un avis, pas une vérité.",
+      "exemple": "Dix collègues classant des tickets « urgent » ou non divergent sur environ un ticket sur quatre."
+    },
+    {
+      "terme": "Corrélation",
+      "definition": "Deux choses qui varient ensemble, sans que l'une cause forcément l'autre.",
+      "exemple": "Glaces et noyades augmentent en été : c'est la chaleur qui explique les deux."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Comment un biais présent dans les données se retrouve-t-il dans les décisions du modèle ? Prenez le cas d'Amazon.",
+      "reponse": "Le modèle cherche ce qui distingue les candidats embauchés des autres. Les embauchés étant surtout des hommes, il a fait de « ressembler à un homme » un signal de bon profil, sans que personne ne l'ait programmé."
+    },
+    {
+      "question": "Vous devez adopter un outil d'IA dans votre équipe. Quelles questions posez-vous sur ses données ?",
+      "reponse": "Sur quelles données a-t-il appris ? Représentent-elles les gens concernés ? Qui a posé les étiquettes, avec quelles consignes ? A-t-il été testé par groupe ? Un humain vérifie-t-il, et peut-on contester ?"
+    },
+    {
+      "question": "Les CV mentionnant le football mènent plus souvent à l'embauche. Pourquoi n'en conclut-on pas que le football est un critère de réussite ?",
+      "reponse": "C'est une corrélation apprise : elle reflète peut-être simplement qui était recruté avant. Le modèle a trouvé un motif, pas une raison ; les données seules ne prouvent pas une cause."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "L'IA est neutre, elle ne fait que calculer.",
+      "realite": "Elle calcule sur des exemples issus d'humains et du passé : leurs inégalités, leurs avis et leurs absences se retrouvent dans ses résultats, en plus automatisés."
+    },
+    {
+      "idee": "Pour supprimer un biais, il suffit de retirer les mots sensibles.",
+      "realite": "Chez Amazon, retirer les mots les plus évidents n'a pas suffi : le modèle a trouvé d'autres indices plus discrets. Le biais est dans les données."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 6, « Apprendre à partir d'exemples : le machine learning », et se poursuit avec l'épisode 8, « Les réseaux de neurones, sans équations »."
+}

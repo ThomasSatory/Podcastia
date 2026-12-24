@@ -1,0 +1,258 @@
+{
+  "essentiel": "Un <strong>neurone</strong> calcule une somme pondérée des entrées, ajoute un biais, puis applique une activation. Sans <strong>non-linéarité</strong> (ReLU), empiler des couches revient à une seule fonction linéaire. Une <strong>fonction de perte</strong> réduit l'erreur à un nombre ; pour classer, on passe les logits dans un <strong>softmax</strong> et on mesure l'<strong>entropie croisée</strong>. La <strong>rétropropagation</strong> applique la règle de la chaîne à l'envers pour obtenir le gradient de chaque poids, corrigé d'un petit pas : l'apprentissage, c'est cette boucle.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment un neurone décide : muffin ou chihuahua",
+      "noeuds": [
+        {
+          "nom": "Entrées",
+          "detail": "luminosité, bords"
+        },
+        {
+          "nom": "Poids",
+          "detail": "2 et -3"
+        },
+        {
+          "nom": "Somme + biais",
+          "detail": "z = 1,5"
+        },
+        {
+          "nom": "Décision",
+          "detail": "signe de z"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "x1 = 0,8 ; x2 = 0,2",
+          "texte": "La photo est réduite à deux nombres : luminosité 0,8 et netteté des bords 0,2."
+        },
+        {
+          "actif": 1,
+          "objet": "w1 = 2 ; w2 = -3",
+          "texte": "Chaque entrée a un poids. Celui de la netteté est négatif : des bords nets éloignent de « muffin »."
+        },
+        {
+          "actif": 2,
+          "objet": "2×0,8 - 3×0,2 + 0,5",
+          "texte": "On additionne 1,6 et -0,6, soit 1, puis le biais 0,5 : z = 1,5."
+        },
+        {
+          "actif": 3,
+          "objet": "z > 0 : muffin",
+          "texte": "z est positif : le perceptron répond « muffin »."
+        }
+      ],
+      "note": "Poids choisis à la main ici ; dans un vrai réseau, l'entraînement les apprend."
+    },
+    {
+      "type": "courbe",
+      "titre": "Pourquoi sans activation, la profondeur ne sert à rien",
+      "x": {
+        "nom": "entrée x"
+      },
+      "y": {
+        "nom": "sortie"
+      },
+      "series": [
+        {
+          "nom": "deux couches linéaires : 6x - 1",
+          "points": [
+            [
+              -2,
+              -13
+            ],
+            [
+              -1,
+              -7
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              11
+            ]
+          ]
+        },
+        {
+          "nom": "avec ReLU entre les deux",
+          "points": [
+            [
+              -2,
+              -4
+            ],
+            [
+              -1,
+              -4
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              11
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "Deux couches linéaires, 3·(2x + 1) - 4, se simplifient en 6x - 1 : une seule droite."
+        },
+        {
+          "series": [
+            0,
+            1
+          ],
+          "jusqua": 0,
+          "texte": "Avec ReLU : pour x = -2, la première couche donne -3, ramené à 0 ; la sortie vaut -4, contre -13 pour la droite."
+        },
+        {
+          "series": [
+            0,
+            1
+          ],
+          "texte": "Pour x = 2 : 5 puis 11, comme la droite. À gauche, la courbe plie : elle a un coude."
+        }
+      ],
+      "note": "Valeurs exactes de l'exemple, tracées sur les x entiers."
+    },
+    {
+      "type": "reseau",
+      "titre": "Comment l'erreur remonte et corrige les poids",
+      "couches": [
+        {
+          "nom": "Entrées",
+          "n": 2
+        },
+        {
+          "nom": "Couche cachée",
+          "n": 4
+        },
+        {
+          "nom": "Sortie",
+          "n": 2
+        }
+      ],
+      "entrees": [
+        "luminosité",
+        "bords"
+      ],
+      "sorties": [
+        "muffin",
+        "chihuahua"
+      ],
+      "etapes": [
+        {
+          "phase": "repos",
+          "texte": "Chaque trait est un poids, au départ réglé au hasard."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.27,
+            0.73
+          ],
+          "texte": "Passe avant sur un muffin : le softmax répond à tort « chihuahua » à 73 %."
+        },
+        {
+          "phase": "erreur",
+          "texte": "L'entropie croisée mesure l'écart avec la vérité : un seul nombre, la perte."
+        },
+        {
+          "phase": "retour",
+          "texte": "Le gradient remonte couche par couche, en réutilisant les valeurs mémorisées."
+        },
+        {
+          "phase": "ajuste",
+          "texte": "Chaque poids bouge d'un petit pas, dans le sens qui fait baisser la perte."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.6,
+            0.4
+          ],
+          "texte": "Même photo : « muffin » passe devant. Répéter des millions de fois, c'est entraîner."
+        }
+      ],
+      "note": "Scores illustratifs : seul le principe de la boucle compte."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Perceptron",
+      "definition": "Un neurone artificiel : somme pondérée des entrées plus un biais, puis une décision.",
+      "exemple": "z = 2×0,8 - 3×0,2 + 0,5 = 1,5 > 0 : « muffin »."
+    },
+    {
+      "terme": "Fonction d'activation",
+      "definition": "Fonction non linéaire appliquée à la sortie d'un neurone, qui empêche les couches de fusionner en une seule.",
+      "exemple": "ReLU entre deux couches : x = -2 donne -4, x = 2 donne 11."
+    },
+    {
+      "terme": "Fonction de perte",
+      "definition": "Nombre mesurant l'erreur du modèle, moyenné sur un batch ; entraîner, c'est le faire descendre.",
+      "exemple": "Vérité 1, prédiction 0,1 : erreur au carré 0,81 ; prédiction 0,9 : 0,01."
+    },
+    {
+      "terme": "Softmax et entropie croisée",
+      "definition": "Le softmax transforme les logits en probabilités ; l'entropie croisée vaut -ln(p) pour la vraie classe.",
+      "exemple": "Logits [2 ; 1] : 0,73 et 0,27 ; perte ≈ 0,31, mais ≈ 2,3 si le bon label n'a que 0,10."
+    },
+    {
+      "terme": "Gradient",
+      "definition": "Dérivée de la perte par rapport à un poids : sa pente, qui indique dans quel sens corriger.",
+      "exemple": "Avec y = w·x, x = 2, w = 0,5, t = 3 : dL/dw = -8."
+    },
+    {
+      "terme": "Rétropropagation",
+      "definition": "Règle de la chaîne appliquée à l'envers sur le graphe du calcul pour obtenir tous les gradients.",
+      "exemple": "<code>loss.backward()</code> rejoue la passe avant à l'envers avec les valeurs mémorisées, comme un cache."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Écris le calcul d'un neurone et dis à quoi sert la non-linéarité.",
+      "reponse": "<code>y = f(Σ w<sub>i</sub>·x<sub>i</sub> + b)</code> : entrées <code>x<sub>i</sub></code>, poids <code>w<sub>i</sub></code>, biais <code>b</code>, activation <code>f</code>. Sans non-linéarité, les couches empilées se réduisent à une seule transformation linéaire."
+    },
+    {
+      "question": "Pourquoi l'entropie croisée pour classer ?",
+      "reponse": "Elle vaut -ln(p) pour la vraie classe : elle punit fort les certitudes fausses et donne de bons gradients même loin de la bonne réponse."
+    },
+    {
+      "question": "Déroule la rétropropagation sur y = w·x avec x = 2, w = 0,5, t = 3.",
+      "reponse": "Passe avant : y = 1, L = (y - t)² = 4. Arrière : dL/dy = 2(y - t) = -4, dy/dw = x = 2, donc dL/dw = -8. Avec un pas de 0,1, w passe à 1,3 et L tombe à 0,16."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Plus il y a de couches, plus le réseau est expressif, quoi qu'il arrive.",
+      "realite": "Sans activation non linéaire, cent couches valent une seule couche linéaire."
+    },
+    {
+      "idee": "Le framework dérive les formules pour calculer les gradients.",
+      "realite": "Il fait de la différentiation automatique : il enregistre le graphe pendant la passe avant et produit des valeurs numériques, pas des expressions symboliques."
+    },
+    {
+      "idee": "Un softmax à 0,73 veut dire que le modèle a raison trois fois sur quatre.",
+      "realite": "Ce sont des sorties du modèle, pas forcément calibrées : pas des fréquences observées de réussite."
+    }
+  ],
+  "suite": "Cet épisode (1 sur 26) ouvre le parcours, sans prérequis ; l'épisode 2, « Entraîner en pratique : optimiseurs, hyperparamètres, surapprentissage », prolonge la rétropropagation en réglant le pas et les optimiseurs."
+}

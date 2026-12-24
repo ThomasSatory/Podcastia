@@ -1,0 +1,266 @@
+{
+  "essentiel": "A tokenizer produces integers that are mere labels. The <strong>embedding table</strong>, a V × d matrix read by index, turns them into vectors the network can compute on. Its values start out random, are learned by gradient descent, then frozen. <strong>Cosine similarity</strong> compares directions: 1 for the same one, 0 for orthogonal vectors. The word \"embedding\" covers two different objects: the token of an LLM (static, then contextualized by attention) and the sentence of an embedding model, used for search.",
+  "suite": "This episode builds on episode 3 (Everything is a tensor: matrices, GPUs and frameworks) and episode 4 (Tokenization: from text to integers); it continues with episode 6, Attention: queries, keys and values.",
+  "notions": [
+    {
+      "terme": "Embedding table",
+      "definition": "A V × d matrix whose rows are token vectors, read by index and learned like a parameter.",
+      "exemple": "\"def foo\" gives rows 2 and 4 of the table."
+    },
+    {
+      "terme": "Dense vector",
+      "definition": "A vector of hundreds of numbers, all non-zero, where meaning is spread out with no interpretable axis.",
+      "exemple": "1,536 dimensions in float32 = 6 KB per document, versus 50,000 mostly-zero columns in bag-of-words."
+    },
+    {
+      "terme": "Cosine similarity",
+      "definition": "The dot product divided by the product of the norms: the angle between two vectors, regardless of their length.",
+      "exemple": "a=(1,2), b=(2,4): cos = 1; a and c=(2,−1): cos = 0."
+    },
+    {
+      "terme": "Token embedding",
+      "definition": "The table row tied to an id, identical whatever the context, then contextualized by attention.",
+      "exemple": "\"bank\" always has the same row, river or money."
+    },
+    {
+      "terme": "Sentence embedding",
+      "definition": "A fixed-size vector obtained by aggregating an encoder's outputs (mean pooling).",
+      "exemple": "(1,0), (3,2), (2,4) give (2, 2), whether the sentence has 5 or 500 tokens."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is an embedding table, and how are its values obtained?",
+      "reponse": "A V × d matrix from which the row of each token id is read. Its values start random and are adjusted by backpropagation while training to predict the next token, then frozen."
+    },
+    {
+      "question": "Compute the cosine of a = (1, 2) and c = (2, −1). What do you conclude?",
+      "reponse": "a·c = 1×2 + 2×(−1) = 0, so cos = 0: orthogonal. With b = (2, 4), collinear with a, you would get 1 despite the difference in length."
+    },
+    {
+      "question": "How does an LLM token embedding differ from the sentence embedding of an embedding model?",
+      "reponse": "The former is a static table row, then contextualized by attention. The latter is computed over the whole text by an encoder trained with contrastive learning, then aggregated into a fixed-size vector."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Coordinate 12 of an embedding represents a specific concept, like \"Git\".",
+      "realite": "The axes of a dense vector are not named concepts: meaning is spread out. You compare vectors, you don't read them."
+    },
+    {
+      "idee": "A high cosine guarantees the passage is relevant.",
+      "realite": "It measures similarity of direction, not truth. An exact code like ERR-742 is better found by BM25, hence hybrid search with a reranker."
+    },
+    {
+      "idee": "The model adjusts its embedding table as you use it.",
+      "realite": "At inference, the weights are frozen; what adapts comes from the context."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "How \"def foo\" becomes a matrix of numbers",
+      "lignes": [
+        "id 0",
+        "id 1",
+        "id 2",
+        "id 3",
+        "id 4"
+      ],
+      "colonnes": [
+        "dim 0",
+        "dim 1",
+        "dim 2"
+      ],
+      "valeurs": [
+        [
+          0.2,
+          0.9,
+          -0.1
+        ],
+        [
+          -0.6,
+          0.3,
+          0.8
+        ],
+        [
+          0.1,
+          -0.3,
+          0.5
+        ],
+        [
+          0.4,
+          0.4,
+          0.4
+        ],
+        [
+          0.7,
+          0.2,
+          -0.4
+        ]
+      ],
+      "format": "nombre",
+      "etapes": [
+        {
+          "texte": "A table of 5 tokens in dimension 3, one row per id. At real scale: 100,000 × 4,096, about 0.8 GB in bf16."
+        },
+        {
+          "lignes": [
+            2,
+            4
+          ],
+          "texte": "The tokenizer turns \"def foo\" into ids [2, 4]. Only these two rows are read."
+        },
+        {
+          "cellules": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "texte": "Row 2, (0.1, −0.3, 0.5), is read by index: a memory access, no multiplication."
+        },
+        {
+          "lignes": [
+            2,
+            4
+          ],
+          "texte": "Stacked in text order, rows 2 and 4 form a 2 × 3 matrix: the input to the first transformer block."
+        }
+      ],
+      "note": "Table values are made up for the example; only ids 2 and 4 and their two rows come from the episode."
+    },
+    {
+      "type": "flux",
+      "titre": "Computing the cosine: length doesn't matter, direction does",
+      "noeuds": [
+        {
+          "nom": "Dot product",
+          "detail": "a·b"
+        },
+        {
+          "nom": "Norms",
+          "detail": "||a|| and ||b||"
+        },
+        {
+          "nom": "Division",
+          "detail": "a·b / (||a||·||b||)"
+        },
+        {
+          "nom": "Cosine",
+          "detail": "between −1 and 1"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "a=(1,2), b=(2,4)",
+          "texte": "a·b = 1×2 + 2×4 = 10. Multiply coordinate by coordinate, then add."
+        },
+        {
+          "actif": 1,
+          "objet": "√5 and √20",
+          "texte": "||a|| = √5 and ||b|| = √20. Their product is √100 = 10."
+        },
+        {
+          "actif": 2,
+          "objet": "10 / 10",
+          "texte": "10 / 10 = 1: same direction, even though b is twice as long as a."
+        },
+        {
+          "actif": 3,
+          "objet": "cos(a,c) = 0",
+          "texte": "With c=(2,−1): a·c = 1×2 + 2×(−1) = 0. The vectors are orthogonal, unrelated."
+        }
+      ]
+    },
+    {
+      "type": "carte",
+      "titre": "Finding \"roll back\" with no words in common",
+      "groupes": [
+        "Undo",
+        "Branches",
+        "Versions"
+      ],
+      "points": [
+        {
+          "nom": "undo a commit",
+          "x": 22,
+          "y": 70,
+          "groupe": 0
+        },
+        {
+          "nom": "return to the previous state",
+          "x": 34,
+          "y": 62,
+          "groupe": 0
+        },
+        {
+          "nom": "git revert",
+          "x": 16,
+          "y": 52,
+          "groupe": 0
+        },
+        {
+          "nom": "create a branch",
+          "x": 78,
+          "y": 76,
+          "groupe": 1
+        },
+        {
+          "nom": "merge a branch",
+          "x": 88,
+          "y": 58,
+          "groupe": 1
+        },
+        {
+          "nom": "version number",
+          "x": 55,
+          "y": 12,
+          "groupe": 2
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "texte": "Each doc chunk is vectorized and placed: close meaning, close position."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "cible": 0,
+          "texte": "The query \"undo a commit\" is vectorized by the same model, same version, and takes its place."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1,
+            2
+          ],
+          "texte": "Its nearest neighbors: \"return to the previous state\", with no word in common, and \"git revert\"."
+        }
+      ],
+      "note": "Schematic 2D map: real vectors have 768 to 1,536 dimensions."
+    }
+  ]
+}

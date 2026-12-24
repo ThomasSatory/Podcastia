@@ -1,0 +1,195 @@
+{
+  "essentiel": "A reasoning model doesn't answer in one shot: it first writes a draft, the <strong>chain of thought</strong>, where it breaks the problem down step by step, and then gives its answer. This habit is learned through training on <strong>verifiable problems</strong> (math, code, puzzles): methods that lead to the right answer are rewarded. It helps most when several constraints combine and a mistake is costly, but it makes you wait and uses more computation. And a well-presented line of reasoning is never proof: always reread the conclusion.",
+  "suite": "The notions of next-word prediction come from episode 2 (How does a chatbot work? Guessing what comes next) and fine-tuning from episode 14 (From raw model to assistant); episode 16 (Giving your documents to the AI: context and RAG) builds on this one.",
+  "notions": [
+    {
+      "terme": "Step-by-step reasoning",
+      "definition": "Breaking a problem into small chained steps instead of guessing the final answer in one go.",
+      "exemple": "Like at the supermarket checkout, you add up line by line instead of guessing the total by looking at the cart."
+    },
+    {
+      "terme": "Chain of thought",
+      "definition": "The intermediate working text the model produces before its final answer, like a draft.",
+      "exemple": "Your notes and crossings-out before sending the email: the customer sees none of it."
+    },
+    {
+      "terme": "Thinking longer",
+      "definition": "Letting the model write a long draft before answering, which lengthens the wait.",
+      "exemple": "The thirty seconds of waiting are worth your twenty minutes of proofreading, or the slow-cooked stew versus the dish of the day."
+    },
+    {
+      "terme": "Verifiable problem",
+      "definition": "A question whose answer can be checked automatically, which makes it possible to train the model at scale.",
+      "exemple": "A sudoku is right or wrong, no debate, and the answer key comes back right away."
+    },
+    {
+      "terme": "Reasoning model",
+      "definition": "A model trained to break problems down and recheck itself before answering, slower and more expensive than a fast model.",
+      "exemple": "Thinking mode to untangle the dispute with three problems, fast mode for the opening hours."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What does letting a model \"think\" concretely change before its answer?",
+      "reponse": "It first writes a draft, the chain of thought: it breaks the problem down and can spot an inconsistency to correct itself, instead of guessing the final answer in one go."
+    },
+    {
+      "question": "One customer asks for your opening hours, another disputes an invoice mixing three possible errors. Which model should you pick for each, and why?",
+      "reponse": "A fast model for the opening hours: an instant answer is enough. A reasoning model for the dispute: several facts to cross-check and a costly mistake. Otherwise, you pay in waiting and computation for nothing."
+    },
+    {
+      "question": "The model displays very clear reasoning and a confident conclusion. Can you trust it?",
+      "reponse": "No, not automatically. The displayed reasoning may start from a wrong assumption or be merely a plausible explanation. You need to reread the conclusion, especially when the stakes are high."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "A model that thinks longer is necessarily more knowledgeable.",
+      "realite": "It adds no knowledge: it makes better use of what it already knows. If the information is missing, waiting longer changes nothing."
+    },
+    {
+      "idee": "If the displayed reasoning is logical, the answer is right.",
+      "realite": "Reasoning can look flawless and rest on a wrong assumption. It's the overconfident colleague: convincing, but wrong."
+    },
+    {
+      "idee": "It is always better to turn on thinking mode.",
+      "realite": "Each step costs computation, energy, money and time. For a simple task, it's like wrapping old newspapers as if they were porcelain."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Why breaking it down makes a better email to an unhappy customer",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Facts",
+          "detail": "what happened"
+        },
+        {
+          "nom": "Request",
+          "detail": "what the customer wants"
+        },
+        {
+          "nom": "Offer",
+          "detail": "what we can offer"
+        },
+        {
+          "nom": "Writing",
+          "detail": "the final email"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "2nd delivery delay",
+          "texte": "The customer writes in, furious. We start by laying out the facts: dates, delays, who did what."
+        },
+        {
+          "actif": 1,
+          "objet": "a refund",
+          "texte": "Second step: identify what they are really asking for. Each step stays easy to get right."
+        },
+        {
+          "actif": 2,
+          "objet": "an approved gesture",
+          "texte": "Third step: choose what we are allowed to offer, not whatever slips out in the heat of the moment."
+        },
+        {
+          "actif": 3,
+          "objet": "email proofread",
+          "texte": "Only then do we write. It is the chain of small steps that creates the quality, for a human as for a model."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "What the draft reveals before the final answer",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "The customer ordered twice, used an expired promo code and received a partial parcel. What should we offer?"
+        },
+        {
+          "role": "assistant",
+          "nom": "Draft (chain of thought)",
+          "texte": "Facts: double order, expired code, incomplete parcel. Idea: refund one order? No, only one was shipped. I correct myself: the 2nd one must be cancelled."
+        },
+        {
+          "role": "assistant",
+          "nom": "Final answer",
+          "texte": "We are cancelling the second order, shipping the rest of the parcel and applying the regular price."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "A case where several facts intersect: exactly where thinking is worth the effort."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The model first writes its draft: it lays out the facts, tries an idea, spots an inconsistency and corrects itself."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Only the clean answer is delivered. The draft served as working memory, and is no guarantee of correctness."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Why a model that thinks for a long time costs more",
+      "unite": "seconds of waiting (illustrative values)",
+      "barres": [
+        {
+          "nom": "Opening hours, fast mode",
+          "valeur": 2
+        },
+        {
+          "nom": "Complex dispute, fast mode",
+          "valeur": 4
+        },
+        {
+          "nom": "Complex dispute, thinking mode",
+          "valeur": 30
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "A simple question gets an almost instant answer: no reflection is needed."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Fast mode answers the dispute just as quickly, but risks missing a fact or a constraint."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Thinking mode writes a long draft: more waiting, more computation and more billed tokens. The taxi meter is running."
+        }
+      ],
+      "note": "Only the wait of about thirty seconds comes from the episode; the other two durations are made up for the example."
+    }
+  ]
+}

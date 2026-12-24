@@ -1,0 +1,260 @@
+{
+  "essentiel": "Un <strong>tenseur</strong> est un tableau typé à N axes. Une couche dense calcule <code>y = Wx + b</code> (W : poids, b : biais), puis une non-linéarité. Le <strong>batch</strong> ajoute un axe : W n'est lue qu'une fois pour tous les exemples. Un GPU excelle car chaque case du résultat est un produit scalaire indépendant, mais le goulot est souvent la bande passante mémoire : génération <em>memory-bound</em>, entraînement <em>compute-bound</em>. Le <strong>bfloat16</strong> garde la plage du float32 au prix de la précision, d'où les copies maîtres en float32. Enfin <code>backward()</code> remonte le graphe enregistré et dépose les gradients dans <code>.grad</code>.",
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "Une couche, c'est des perceptrons empilés dans une matrice",
+      "lignes": [
+        "neurone 0",
+        "neurone 1",
+        "neurone 2"
+      ],
+      "colonnes": [
+        "poids x₁",
+        "poids x₂",
+        "biais"
+      ],
+      "valeurs": [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "libelles": [
+        [
+          "3·1",
+          "0·2",
+          "+0"
+        ],
+        [
+          "1·1",
+          "4·2",
+          "+1"
+        ],
+        [
+          "2·1",
+          "1·2",
+          "+0"
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "W a 3 lignes (un neurone chacune) et 2 colonnes ; la 3e colonne montre le biais b = [0, 1, 0]. Entrée : x = [1, 2]."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "texte": "Neurone 0 : 3×1 + 0×2 + 0 = 3. Somme pondérée plus biais : un perceptron."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "texte": "Neurone 1 : 1×1 + 4×2 + 1 = 10. Chaque ligne se calcule indépendamment."
+        },
+        {
+          "cellules": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "texte": "Neurone 2 : 2×1 + 1×2 + 0 = 4. Donc y = [3, 10, 4], soit <code>W @ x + b</code>."
+        }
+      ],
+      "note": "Petites valeurs pour le calcul à la main ; nn.Linear(768, 3072) fait la même chose avec ~2,4 millions de poids."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi générer un token est limité par la mémoire, pas le calcul",
+      "unite": "ms par token",
+      "barres": [
+        {
+          "nom": "Lire 140 Go de poids (3 To/s)",
+          "valeur": 47
+        },
+        {
+          "nom": "Calcul pur (~140 GFLOP à ~1 PFLOPS)",
+          "valeur": 0.14
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Modèle de 70 milliards de paramètres en bfloat16 : 140 Go à relire par token. À 3 To/s : environ 47 ms."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Le calcul ne prend que 0,14 ms : les unités attendent les données. C'est le régime memory-bound."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "texte": "Un gros batch réutilise les poids lus pour de nombreux exemples : on tend vers compute-bound. C'est le continuous batching."
+        }
+      ],
+      "note": "Ordres de grandeur : ~2 FLOP par paramètre et par token, ~1 PFLOPS en bfloat16."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment backward remonte le calcul et remplit w.grad",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "a = w·x",
+          "detail": "6"
+        },
+        {
+          "nom": "c = a + b",
+          "detail": "7"
+        },
+        {
+          "nom": "y = c²",
+          "detail": "49"
+        },
+        {
+          "nom": "dy/dc",
+          "detail": "14"
+        },
+        {
+          "nom": "w.grad",
+          "detail": "28"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "w=3, x=2",
+          "texte": "Passe avant : a = 3×2 = 6. PyTorch note l'opération dans le graphe pendant qu'elle s'exécute."
+        },
+        {
+          "actif": 1,
+          "objet": "b=1",
+          "texte": "On ajoute b = 1 : c = 7. Chaque opération est enregistrée avec ses entrées."
+        },
+        {
+          "actif": 2,
+          "objet": "y = 49",
+          "texte": "On met au carré : y = 49. Le graphe est complet."
+        },
+        {
+          "actif": 3,
+          "objet": "2c = 14",
+          "texte": "<code>y.backward()</code> part de la fin : dy/dc = 2c = 14. Comme c = a + b, dy/db = 14 aussi."
+        },
+        {
+          "actif": 4,
+          "objet": "14 × 2 = 28",
+          "texte": "Règle de la chaîne : dy/dw = dy/dc × x = 14 × 2 = 28, déposé dans <code>w.grad</code>."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Tenseur",
+      "definition": "Tableau de nombres à N axes, d'un seul dtype, indexé par entiers, sans noms d'axes ni NULL.",
+      "exemple": "Un lot de séquences de shape (32, 2048, 768), environ 50 millions de nombres."
+    },
+    {
+      "terme": "Couche dense",
+      "definition": "Produit matriciel <code>y = Wx + b</code> : chaque ligne de W est un neurone.",
+      "exemple": "<code>nn.Linear(768, 3072)</code> : environ 2,4 millions de paramètres."
+    },
+    {
+      "terme": "Compute-bound / memory-bound",
+      "definition": "Calcul limité soit par la puissance de calcul, soit par la lecture des poids en mémoire.",
+      "exemple": "140 Go lus à 3 To/s : au moins 47 ms par token."
+    },
+    {
+      "terme": "bfloat16",
+      "definition": "Format 16 bits : 8 bits d'exposant (plage du float32), 7 de mantisse (2-3 chiffres significatifs).",
+      "exemple": "En bfloat16, 1 + 0,003 = 1,0 (espacement ~0,0078 près de 1)."
+    },
+    {
+      "terme": "Autograd",
+      "definition": "Enregistre la passe avant puis applique la règle de la chaîne en sens inverse lors de <code>backward()</code>.",
+      "exemple": "Pour y = (w·x + b)² : <code>w.grad</code> = 28, <code>b.grad</code> = 14."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Avec x = [1, 2], W = [[3,0],[1,4],[2,1]], b = [0,1,0], que vaut y ? Quelle shape si on empile 4 vecteurs dans X ?",
+      "reponse": "y = [3, 10, 4]. X est 2×4 et W @ X donne 3×4 : quatre sorties, W lue une seule fois."
+    },
+    {
+      "question": "Pourquoi un GPU multiplie-t-il des matrices bien plus vite qu'un CPU, et pourquoi cela ne suffit-il pas toujours ?",
+      "reponse": "Des milliers de cœurs et les Tensor Cores calculent en parallèle (~10<sup>15</sup> FLOPS en bfloat16). Mais en génération token par token, relire les poids depuis la HBM (~3 To/s) est le goulot."
+    },
+    {
+      "question": "Que fait PyTorch quand on appelle y.backward(), et où lit-on le résultat ?",
+      "reponse": "Il remonte le graphe enregistré avec la règle de la chaîne et dépose chaque gradient dans <code>.grad</code>. Ils s'accumulent, d'où <code>zero_grad()</code> à chaque pas."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un tenseur, c'est un objet mathématique compliqué.",
+      "realite": "En deep learning, c'est un tableau multidimensionnel typé, comme un ndarray NumPy. Les axes sans noms causent des bugs de shape silencieux."
+    },
+    {
+      "idee": "Un GPU est rapide parce qu'il calcule plus vite.",
+      "realite": "Il calcule en parallèle, mais en génération le goulot est la bande passante mémoire. Le batch amortit la lecture des poids."
+    },
+    {
+      "idee": "Tout se fait en bfloat16.",
+      "realite": "Les petits incréments y disparaissent : copies maîtres des poids et accumulation des gradients restent en float32 (précision mixte)."
+    }
+  ],
+  "suite": "Les couches et activations viennent de l'épisode 1 (Du perceptron au réseau profond), le taux d'apprentissage et Adam de l'épisode 2 (Entraîner en pratique : optimiseurs, hyperparamètres, surapprentissage) ; l'épisode 4, La tokenisation : du texte aux entiers, montre comment le texte devient les entiers que ces tenseurs reçoivent."
+}

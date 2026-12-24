@@ -1,0 +1,166 @@
+{
+  "essentiel": "<strong>Diffusion</strong> learns to recover the noise that was added to real images: a closed-form formula noises the image, the network predicts the injected noise, and the label comes for free. To generate, you start from pure noise and denoise it in 20 to 50 network calls. The text guides every step through <em>cross-attention</em>, and <em>classifier-free guidance</em> amplifies the prompt's contribution. Everything happens in a latent space 48 times smaller than pixel space (VAE), decoded only once at the end.",
+  "suite": "This episode builds on the cross-attention from episode 8 (Encoder, decoder: BERT, GPT and T5), the patches from episode 13 (Vision: from convolutions to Vision Transformers) and the encoders from episode 14 (CLIP: text and images in the same space); episode 18, \"An end-to-end RAG\", looks at where a pipeline goes wrong.",
+  "notions": [
+    {
+      "terme": "Forward process",
+      "definition": "Adding Gaussian noise in a single jump: <code>x<sub>t</sub> = √ᾱ<sub>t</sub>·x0 + √(1−ᾱ<sub>t</sub>)·ε</code>, where ᾱ<sub>t</sub> comes from the noise schedule and ε is the sampled noise.",
+      "exemple": "A pixel at 0.8 with ᾱ<sub>t</sub> = 0.25 and ε = −1 becomes ≈ −0.47."
+    },
+    {
+      "terme": "Noise prediction",
+      "definition": "The network receives x<sub>t</sub> and t, and predicts ε; loss: <code>‖ε − ε<sub>θ</sub>(x<sub>t</sub>, t)‖²</code>.",
+      "exemple": "A unit test generated on the fly: ε is known, since we just sampled it."
+    },
+    {
+      "terme": "Cross-attention",
+      "definition": "Q comes from the image positions, K and V from the tokens of the encoded prompt (CLIP or T5).",
+      "exemple": "4,096 positions query 77 tokens of 768 dimensions."
+    },
+    {
+      "terme": "Latent diffusion",
+      "definition": "A VAE compresses the image; denoising and text conditioning operate in this latent space, which is decoded at the end.",
+      "exemple": "512×512×3 becomes 64×64×4, i.e. 48 times fewer values."
+    },
+    {
+      "terme": "Classifier-free guidance",
+      "definition": "We amplify the gap between with-text and without-text predictions: <code>ε = ε<sub>uncond</sub> + s·(ε<sub>cond</sub> − ε<sub>uncond</sub>)</code>, where s is the guidance scale.",
+      "exemple": "0.10 + 7.5 × 0.20 = 1.60, at the cost of two predictions per step."
+    },
+    {
+      "terme": "DiT",
+      "definition": "A diffusion Transformer working on patches of the latent; t and the text are injected via adaLN or cross-attention.",
+      "exemple": "A 64×64 latent in 2×2 patches: 1,024 continuous tokens."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is the principle of diffusion, in training and in generation?",
+      "reponse": "In training, a real image is noised with the closed-form formula and the network predicts the injected noise (quadratic regression, free labels). In generation, you start from pure noise and apply the network 20 to 50 times, removing a fraction of the estimated noise at each step."
+    },
+    {
+      "question": "How does the text guide generation?",
+      "reponse": "The text encoder produces vectors, computed only once. At each step, cross-attention lets every region of the image query them (Q on the image side, K and V on the text side). Guidance amplifies the gap between predictions with and without text."
+    },
+    {
+      "question": "Why diffuse in a latent space rather than on pixels?",
+      "reponse": "The cost is paid at every step: the VAE reduces 786,432 values to 16,384 (48 times fewer) and attention drops from 262,144 to 4,096 positions. Decoding happens only once, at the end."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "To noise an image to step t, you have to replay all t steps.",
+      "realite": "A sum of independent Gaussians stays Gaussian: the closed-form formula jumps straight to step t. This is an exact equivalence, not an approximation."
+    },
+    {
+      "idee": "The stronger the guidance, the better the image matches the prompt.",
+      "realite": "Beyond 10 to 15, you extrapolate outside the training range: oversaturation, artifacts. It also doubles the computation per step."
+    },
+    {
+      "idee": "A blurry image or unreadable text is necessarily the diffusion model's fault.",
+      "realite": "The VAE is lossy: tiny text and small faces are degraded at decoding. This quality ceiling does not come from the diffusion model."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How noise jumps straight to step t",
+      "noeuds": [
+        {
+          "nom": "Pixel x0",
+          "detail": "0.8 (scale −1 to 1)"
+        },
+        {
+          "nom": "Schedule",
+          "detail": "ᾱ_t = 0.25"
+        },
+        {
+          "nom": "Noise ε",
+          "detail": "sampled: −1"
+        },
+        {
+          "nom": "Pixel x_t"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "x0 = 0.8",
+          "texte": "We start from one pixel of a real image, scaled to between −1 and 1."
+        },
+        {
+          "actif": 1,
+          "objet": "√ᾱ_t = 0.5",
+          "texte": "At the chosen step, ᾱ_t = 0.25: the signal is multiplied by √0.25 = 0.5, giving 0.5 × 0.8 = 0.4."
+        },
+        {
+          "actif": 2,
+          "objet": "0.866 × (−1)",
+          "texte": "We sample ε = −1, weighted by √(1−ᾱ_t) = √0.75 ≈ 0.866: about −0.866."
+        },
+        {
+          "actif": 3,
+          "objet": "x_t ≈ −0.47",
+          "texte": "x_t = √ᾱ_t·x0 + √(1−ᾱ_t)·ε = 0.4 − 0.866 ≈ −0.47. No intermediate step is replayed."
+        }
+      ],
+      "note": "The values (0.8; 0.25; −1) are chosen for the example. The computation is repeated over the 786,432 values of a 512×512×3 image, with an independent ε for each value."
+    },
+    {
+      "type": "bruit",
+      "titre": "Generating means replaying the noising in reverse",
+      "image": "paysage",
+      "etapes": [
+        {
+          "bruit": 1,
+          "texte": "Start: pure Gaussian noise x_T, easy to sample."
+        },
+        {
+          "bruit": 0.7,
+          "texte": "The network estimates the noise, and a fraction of it is removed. The large masses take shape first."
+        },
+        {
+          "bruit": 0.3,
+          "texte": "The prompt steers each step through cross-attention; textures arrive last."
+        },
+        {
+          "bruit": 0,
+          "texte": "After 20 to 50 steps (DDIM, DPM-Solver), versus ~1000 for DDPM, the latent is decoded."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Why diffuse in latent space rather than on pixels",
+      "unite": "values",
+      "barres": [
+        {
+          "nom": "Image in pixels (512×512×3)",
+          "valeur": 786432
+        },
+        {
+          "nom": "VAE latent (64×64×4)",
+          "valeur": 16384
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "On pixels, each step would process 786,432 values, and each image needs 20 to 50 steps."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "The VAE (factor 8 per side) gives 16,384 values: 48 times fewer, and 4,096 attention positions instead of 262,144."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+{
+  "essentiel": "A <strong>tensor</strong> is a typed array with N axes. A dense layer computes <code>y = Wx + b</code> (W: weights, b: bias), then applies a non-linearity. The <strong>batch</strong> adds an axis: W is read only once for all the examples. A GPU excels because each cell of the result is an independent dot product, but the bottleneck is often memory bandwidth: generation is <em>memory-bound</em>, training is <em>compute-bound</em>. <strong>bfloat16</strong> keeps float32's range at the cost of precision, hence the float32 master copies. Finally, <code>backward()</code> walks back up the recorded graph and deposits the gradients in <code>.grad</code>.",
+  "suite": "Layers and activations come from episode 1 (From the perceptron to the deep network), the learning rate and Adam from episode 2 (Training in practice: optimizers, hyperparameters, overfitting); episode 4, Tokenization: from text to integers, shows how text becomes the integers that these tensors receive.",
+  "notions": [
+    {
+      "terme": "Tensor",
+      "definition": "Array of numbers with N axes, a single dtype, indexed by integers, with no axis names and no NULL.",
+      "exemple": "A batch of sequences of shape (32, 2048, 768), about 50 million numbers."
+    },
+    {
+      "terme": "Dense layer",
+      "definition": "Matrix product <code>y = Wx + b</code>: each row of W is a neuron.",
+      "exemple": "<code>nn.Linear(768, 3072)</code>: about 2.4 million parameters."
+    },
+    {
+      "terme": "Compute-bound / memory-bound",
+      "definition": "Computation limited either by processing power or by reading the weights from memory.",
+      "exemple": "140 GB read at 3 TB/s: at least 47 ms per token."
+    },
+    {
+      "terme": "bfloat16",
+      "definition": "16-bit format: 8 exponent bits (float32's range), 7 mantissa bits (2-3 significant digits).",
+      "exemple": "In bfloat16, 1 + 0.003 = 1.0 (spacing ~0.0078 near 1)."
+    },
+    {
+      "terme": "Autograd",
+      "definition": "Records the forward pass, then applies the chain rule in reverse during <code>backward()</code>.",
+      "exemple": "For y = (w·x + b)²: <code>w.grad</code> = 28, <code>b.grad</code> = 14."
+    }
+  ],
+  "questions": [
+    {
+      "question": "With x = [1, 2], W = [[3,0],[1,4],[2,1]], b = [0,1,0], what is y? What shape do we get if we stack 4 vectors in X?",
+      "reponse": "y = [3, 10, 4]. X is 2×4 and W @ X gives 3×4: four outputs, with W read only once."
+    },
+    {
+      "question": "Why does a GPU multiply matrices much faster than a CPU, and why isn't that always enough?",
+      "reponse": "Thousands of cores and the Tensor Cores compute in parallel (~10<sup>15</sup> FLOPS in bfloat16). But in token-by-token generation, re-reading the weights from HBM (~3 TB/s) is the bottleneck."
+    },
+    {
+      "question": "What does PyTorch do when you call y.backward(), and where do you read the result?",
+      "reponse": "It walks back up the recorded graph using the chain rule and deposits each gradient in <code>.grad</code>. They accumulate, hence <code>zero_grad()</code> at every step."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "A tensor is a complicated mathematical object.",
+      "realite": "In deep learning, it is a typed multidimensional array, like a NumPy ndarray. Unnamed axes cause silent shape bugs."
+    },
+    {
+      "idee": "A GPU is fast because it computes faster.",
+      "realite": "It computes in parallel, but in generation the bottleneck is memory bandwidth. Batching amortizes the cost of reading the weights."
+    },
+    {
+      "idee": "Everything is done in bfloat16.",
+      "realite": "Small increments vanish there: master copies of the weights and gradient accumulation stay in float32 (mixed precision)."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "A layer is perceptrons stacked in a matrix",
+      "lignes": [
+        "neuron 0",
+        "neuron 1",
+        "neuron 2"
+      ],
+      "colonnes": [
+        "weight x₁",
+        "weight x₂",
+        "bias"
+      ],
+      "valeurs": [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "libelles": [
+        [
+          "3·1",
+          "0·2",
+          "+0"
+        ],
+        [
+          "1·1",
+          "4·2",
+          "+1"
+        ],
+        [
+          "2·1",
+          "1·2",
+          "+0"
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "W has 3 rows (one neuron each) and 2 columns; the 3rd column shows the bias b = [0, 1, 0]. Input: x = [1, 2]."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "texte": "Neuron 0: 3×1 + 0×2 + 0 = 3. Weighted sum plus bias: a perceptron."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "texte": "Neuron 1: 1×1 + 4×2 + 1 = 10. Each row is computed independently."
+        },
+        {
+          "cellules": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "texte": "Neuron 2: 2×1 + 1×2 + 0 = 4. So y = [3, 10, 4], i.e. <code>W @ x + b</code>."
+        }
+      ],
+      "note": "Small values for working by hand; nn.Linear(768, 3072) does the same thing with ~2.4 million weights."
+    },
+    {
+      "type": "barres",
+      "titre": "Why generating a token is limited by memory, not compute",
+      "unite": "ms per token",
+      "barres": [
+        {
+          "nom": "Read 140 GB of weights (3 TB/s)",
+          "valeur": 47
+        },
+        {
+          "nom": "Pure compute (~140 GFLOP at ~1 PFLOPS)",
+          "valeur": 0.14
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "A 70-billion-parameter model in bfloat16: 140 GB to re-read for every token. At 3 TB/s: about 47 ms."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Compute takes only 0.14 ms: the units sit waiting for data. This is the memory-bound regime."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "texte": "A large batch reuses the weights it has read for many examples: we move toward compute-bound. This is continuous batching."
+        }
+      ],
+      "note": "Orders of magnitude: ~2 FLOP per parameter per token, ~1 PFLOPS in bfloat16."
+    },
+    {
+      "type": "flux",
+      "titre": "How backward walks back up the computation and fills w.grad",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "a = w·x",
+          "detail": "6"
+        },
+        {
+          "nom": "c = a + b",
+          "detail": "7"
+        },
+        {
+          "nom": "y = c²",
+          "detail": "49"
+        },
+        {
+          "nom": "dy/dc",
+          "detail": "14"
+        },
+        {
+          "nom": "w.grad",
+          "detail": "28"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "w=3, x=2",
+          "texte": "Forward pass: a = 3×2 = 6. PyTorch records the operation in the graph as it runs."
+        },
+        {
+          "actif": 1,
+          "objet": "b=1",
+          "texte": "We add b = 1: c = 7. Each operation is recorded along with its inputs."
+        },
+        {
+          "actif": 2,
+          "objet": "y = 49",
+          "texte": "We square it: y = 49. The graph is complete."
+        },
+        {
+          "actif": 3,
+          "objet": "2c = 14",
+          "texte": "<code>y.backward()</code> starts from the end: dy/dc = 2c = 14. Since c = a + b, dy/db = 14 too."
+        },
+        {
+          "actif": 4,
+          "objet": "14 × 2 = 28",
+          "texte": "Chain rule: dy/dw = dy/dc × x = 14 × 2 = 28, deposited in <code>w.grad</code>."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "essentiel": "A model has never seen your internal documents. Instead of admitting its ignorance, it makes a plausible guess. There are two ways to give them to it: <strong>paste them into the conversation</strong> (limited by the context window, forgotten once you close it) or go through <strong>RAG</strong>, where a search tool finds the right passages before the model writes its answer. Citations make the answer verifiable, provided you actually go and check the page. RAG fails mostly when the document is out of date or when you need to find everything.",
+  "suite": "The notions recalled come from episodes 4 (Checking an answer: hallucinations and critical thinking), 11 (Embeddings: meaning becomes a map) and 12 (Attention: how the model links words together); next is episode 17, Agents: when AI takes action.",
+  "notions": [
+    {
+      "terme": "Context",
+      "definition": "The text the model has in front of it during the conversation: your question and the documents you add.",
+      "exemple": "Sliding a sheet under the well-read friend's nose: \"Here, read this, then answer me.\""
+    },
+    {
+      "terme": "Context window",
+      "definition": "The maximum amount of text, measured in tokens, that the model can read at once. Beyond that, the tool refuses or cuts.",
+      "exemple": "The friend has only a limited desk: a few dozen pages, not the whole filing cabinet."
+    },
+    {
+      "terme": "RAG",
+      "definition": "Retrieval-augmented generation: you first find the right passages, then the model answers using them.",
+      "exemple": "The librarian brings back two or three pages, then an expert reads them and answers."
+    },
+    {
+      "terme": "Find, then answer",
+      "definition": "The two steps of RAG. If the search picks the wrong passage, the writing will be fluent but off topic.",
+      "exemple": "The first agent pulls the wrong file, the second writes a fine answer on the wrong subject."
+    },
+    {
+      "terme": "Citation",
+      "definition": "The pointer to the source page or article, which lets you check the answer quickly without proving it is right.",
+      "exemple": "\"According to the purchasing procedure, article 4, two quotes are required\": you can check it in ten seconds."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Why doesn't a model know your documents, and what are the two ways to give them to it?",
+      "reponse": "Your documents were not part of its training, and it guesses rather than admitting it. You can paste them into the conversation, within the limit of the context window, or go through RAG, where a search tool chooses the passages."
+    },
+    {
+      "question": "Describe RAG in two steps. What happens if the first one gets it wrong?",
+      "reponse": "First find the right passages, then the model answers based on them. If the search brings back the wrong passage, the answer will be well written but about the wrong subject."
+    },
+    {
+      "question": "How do you check an answer using its citations, and what are two typical RAG failures?",
+      "reponse": "You open the cited page, especially if the stakes matter: a displayed citation is not proof. Typical failures: the wrong document (an old version) and an incomplete answer presented as complete."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The assistant has read everything, so it surely knows my company's rules.",
+      "realite": "It has never seen your procedures. Without a document, it fills in with the usual, and its answer sounds sure when it is guessed."
+    },
+    {
+      "idee": "With RAG, the answer is cited, so it must be accurate.",
+      "realite": "A citation makes checking quick, it doesn't replace it: an imprecise reference, an out-of-date document or an incomplete answer are still possible."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Why it answers with confidence without knowing your company",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Who signs an amendment at our company?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Usually it's the legal director or the managing director."
+        },
+        {
+          "role": "moi",
+          "texte": "Here is our procedure: article 7, the amendment is signed by the head of the department concerned. Who signs?"
+        },
+        {
+          "role": "assistant",
+          "texte": "According to article 7, which you provided, it's the head of the department concerned."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "texte": "Without a document, the model fills the gap with what usually happens: plausible, but guessed."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "You slide the sheet under its nose: the procedure enters the conversation. That is the context."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "It relies on the text provided and says so. Close the conversation: it will keep nothing."
+        }
+      ],
+      "note": "Imagined conversation to illustrate the mechanism."
+    },
+    {
+      "type": "barres",
+      "titre": "Why pasting everything doesn't work: the desk is limited",
+      "unite": "pages",
+      "barres": [
+        {
+          "nom": "The desk (context window)",
+          "valeur": 40
+        },
+        {
+          "nom": "The company's procedures",
+          "valeur": 300
+        },
+        {
+          "nom": "The three RAG excerpts",
+          "valeur": 3
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "The friend's desk only holds a few dozen pages. Beyond that, the tool may refuse or cut silently."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Three hundred pages don't fit. Even what fits costs time and money."
+        },
+        {
+          "accent": [
+            2
+          ],
+          "texte": "RAG puts only what's useful on the desk: a huge library, a small context."
+        }
+      ],
+      "note": "Illustrative values: the actual size of a context window varies by model and is measured in tokens."
+    },
+    {
+      "type": "flux",
+      "titre": "How RAG first finds, then answers",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Question",
+          "detail": "asked by you"
+        },
+        {
+          "nom": "Search",
+          "detail": "the archivist"
+        },
+        {
+          "nom": "Excerpts",
+          "detail": "three chosen passages"
+        },
+        {
+          "nom": "Writing",
+          "detail": "the model answers"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "quotes for 12,000 euros?",
+          "texte": "You ask how many quotes are needed for a twelve-thousand-euro purchase."
+        },
+        {
+          "actif": 1,
+          "objet": "300 pages compared",
+          "texte": "The tool compares the question to the passages in the 300 pages, by similarity of meaning, as on the embeddings map."
+        },
+        {
+          "actif": 2,
+          "objet": "purchasing, thresholds, suppliers",
+          "texte": "It brings back three excerpts: purchasing procedure, approval thresholds, approved suppliers."
+        },
+        {
+          "actif": 3,
+          "objet": "two quotes, page 142",
+          "texte": "The model sees only these excerpts, writes and cites: two quotes above ten thousand euros."
+        }
+      ],
+      "note": "Example from the episode: threshold, excerpts and page number are illustrative."
+    }
+  ]
+}

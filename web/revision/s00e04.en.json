@@ -1,0 +1,207 @@
+{
+  "essentiel": "A language model predicts the most plausible continuation: recalling a true fact or making up a false one is, for it, the same move. So it can <strong>hallucinate</strong> with total confidence, and a well-written text proves nothing about its accuracy. Invented sources are the most treacherous form. To check: ask for its sources, <em>open</em> the link, and cross-check with a source of a different kind. The more an error costs, the more you verify.",
+  "suite": "This episode builds on episode 2 (How does a chatbot work? Guessing what comes next) and episode 3 (Using an AI assistant well day to day); it continues with episode 5: Your data and AI, what you can share, what you should keep to yourself.",
+  "notions": [
+    {
+      "terme": "Hallucination",
+      "definition": "False information produced by the model and presented as accurate, without it knowing it is wrong.",
+      "exemple": "The colleague who blurts out a 2019 revenue figure that sounds right rather than admit he doesn't know."
+    },
+    {
+      "terme": "Confidence without reliability",
+      "definition": "A text's assured tone and polished formatting have no bearing on its accuracy.",
+      "exemple": "The flawless vendor email, with bullet points and a summary, that contains a pricing error."
+    },
+    {
+      "terme": "Invented source",
+      "definition": "A fabricated reference (author, title, year, number) that looks authentic.",
+      "exemple": "The intern's note \"according to a 2021 McKinsey study\", or the American lawyer's fabricated rulings."
+    },
+    {
+      "terme": "Cross-checking",
+      "definition": "Comparing a piece of information against several independent sources of different kinds before believing it.",
+      "exemple": "Rating on an app, second website, a colleague's opinion before booking the restaurant."
+    },
+    {
+      "terme": "Built-in web search",
+      "definition": "The assistant's ability to consult online pages before answering: fewer inventions, but not zero.",
+      "exemple": "The colleague who says \"I'll open the pricing page\" instead of answering from memory."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Why does a model make things up with confidence, when a bluffing colleague knows he is improvising?",
+      "reponse": "For the model, recalling a true fact and making up a plausible one is the same move: predicting the likely continuation. No alarm goes off, so nothing in the tone gives the invention away."
+    },
+    {
+      "question": "An answer cites a study. What method do you apply, and why not just ask the assistant if it's true?",
+      "reponse": "I ask for the source, open the link and read it, then cross-check with a source of a different kind. Asking the model for confirmation proves nothing: it will say \"yes\", the most plausible continuation."
+    },
+    {
+      "question": "Between a slide title and a figure for the executive committee, how do you calibrate your trust?",
+      "reponse": "The more an error costs, the more you verify: little for the title, everything for the figure. The risk is highest on subjects you know poorly, since you have no filter to spot the error."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "If the assistant gives a source with a link, the information is reliable.",
+      "realite": "The link or the reference can themselves be invented. A source is only worth something if you have opened and read it."
+    },
+    {
+      "idee": "If two assistants give the same answer, it's confirmed.",
+      "realite": "They may have learned the same errors. You need a source of a different kind: an official document, a reference site, a knowledgeable person."
+    },
+    {
+      "idee": "With web search, the AI no longer makes mistakes.",
+      "realite": "It can misread a page, land on an outdated site or distort a summary. You click and reread."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Why it makes things up without ever hesitating",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Question",
+          "detail": "a precise figure"
+        },
+        {
+          "nom": "Prediction",
+          "detail": "the plausible continuation"
+        },
+        {
+          "nom": "Fluent sentence"
+        },
+        {
+          "nom": "Trusting reader"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "2019 revenue?",
+          "texte": "You ask for a figure the model doesn't reliably remember."
+        },
+        {
+          "actif": 1,
+          "objet": "a plausible figure",
+          "texte": "It feels no gap: it produces whatever looks most like a good answer."
+        },
+        {
+          "actif": 2,
+          "objet": "clean, confident text",
+          "texte": "The answer is flawless, with no visible hesitation: nothing signals the invention."
+        },
+        {
+          "actif": 3,
+          "objet": "figure noted unchecked",
+          "texte": "Won over by the form, we believe it. The figure ends up in a slide deck."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Why asking \"is it real?\" proves nothing",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Give me legal precedents that support my position."
+        },
+        {
+          "role": "assistant",
+          "texte": "Here are three cases, with names, dates, case numbers and excerpts to quote.",
+          "nom": "Assistant"
+        },
+        {
+          "role": "moi",
+          "texte": "Are these cases real?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Yes, these cases are real and you can cite them before the court.",
+          "nom": "Assistant"
+        },
+        {
+          "role": "outil",
+          "texte": "Search in the official database of judgments: no results for these three cases.",
+          "nom": "Official database"
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The lawyer receives rulings that look authentic: names, dates, numbers."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "He asks for confirmation. The model gives the most plausible continuation to such a question: \"yes\"."
+        },
+        {
+          "jusqua": 5,
+          "surligne": [
+            4
+          ],
+          "texte": "Only a source of a different kind, the official database, exposes the inventions in a few minutes."
+        }
+      ],
+      "note": "The exchanges are reconstructed to illustrate the American lawyer case, not quoted word for word."
+    },
+    {
+      "type": "flux",
+      "titre": "How to check an answer in four steps",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Answer",
+          "detail": "McKinsey study 2021"
+        },
+        {
+          "nom": "Ask for the source"
+        },
+        {
+          "nom": "Open the link"
+        },
+        {
+          "nom": "Cross-check"
+        },
+        {
+          "nom": "Verdict"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "footnote",
+          "texte": "The intern cites a 2021 McKinsey study. Believable, but unverified."
+        },
+        {
+          "actif": 1,
+          "objet": "\"what is that based on?\"",
+          "texte": "Just like \"the client said Monday\": you ask where, and you demand the link."
+        },
+        {
+          "actif": 2,
+          "objet": "dead link or blank page",
+          "texte": "You open it and read: an invented link, or a page that doesn't say that, settles it fast."
+        },
+        {
+          "actif": 3,
+          "objet": "official site, a person",
+          "texte": "You compare against a source of a different kind, as with the restaurant: app, second site, colleague."
+        },
+        {
+          "actif": 4,
+          "objet": "confirmed or dismissed",
+          "texte": "If everything matches, keep it. If one source is out of line, dig deeper."
+        }
+      ]
+    }
+  ]
+}

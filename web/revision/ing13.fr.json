@@ -1,0 +1,231 @@
+{
+  "essentiel": "Une image RGB 224×224 est un <strong>tenseur</strong> de forme (3, 224, 224), précédé d'une dimension de batch. L'aplatir dans une couche dense de 1000 neurones coûterait 150 millions de poids et ferait perdre le voisinage des pixels. Une <strong>convolution</strong> fait glisser de petits filtres aux poids partagés et produit des cartes d'activation ; empilées avec du pooling, elles donnent une hiérarchie contours, textures, parties d'objets. Un <strong>Vision Transformer</strong> découpe l'image en 196 patches de 16×16 et applique un encodeur Transformer standard : sans biais de localité, il exige un pré-entraînement massif. Le <strong>transfer learning</strong> réutilise un backbone pré-entraîné : on remplace la tête, puis on gèle ou on affine.",
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "Pourquoi un filtre 3×3 réagit aux contours verticaux",
+      "lignes": [
+        "haut",
+        "milieu",
+        "bas"
+      ],
+      "colonnes": [
+        "gauche",
+        "centre",
+        "droite"
+      ],
+      "valeurs": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "format": "nombre",
+      "note": "Valeurs de pixels choisies pour l'exemple. Filtre écrit à la main : dans un vrai réseau, les poids sont appris.",
+      "etapes": [
+        {
+          "texte": "Neuf pixels en niveaux de gris : le côté gauche vaut 0, le côté droit 100. Un bord net sépare les deux."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "texte": "Le filtre pèse −1 sur la colonne de gauche : 3 × (−1 × 0) = 0."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "texte": "Il pèse 0 au centre : cette colonne ne compte pas."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "texte": "Il pèse +1 à droite : 3 × (1 × 100) = 300. Total 300 : contour vertical détecté."
+        },
+        {
+          "texte": "Sur une zone uniforme à 100, −300 + 300 = 0 : rien à signaler. On décale d'un pixel, mêmes poids."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi les poids partagés rendent la convolution si économe",
+      "unite": "poids",
+      "log": true,
+      "barres": [
+        {
+          "nom": "Une couche dense, 1000 neurones",
+          "valeur": 150528000
+        },
+        {
+          "nom": "64 filtres 3×3×3 (sans biais)",
+          "valeur": 1728
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Image aplatie : 150 528 valeurs vers 1000 neurones, soit 150 528 × 1000 ≈ 150 millions de poids."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "64 filtres de 27 poids (3×3×3), réutilisés à chaque position : 1 728 poids, quelle que soit la taille de l'image. Échelle logarithmique."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Comment l'image devient une séquence pour un Transformer",
+      "noeuds": [
+        {
+          "nom": "Image",
+          "detail": "224×224×3"
+        },
+        {
+          "nom": "Patches",
+          "detail": "196 de 16×16×3"
+        },
+        {
+          "nom": "Embeddings",
+          "detail": "196 × 768"
+        },
+        {
+          "nom": "Encodeur",
+          "detail": "+ CLS, positions"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "150 528 valeurs",
+          "texte": "On part de l'image brute, un tenseur de 224×224×3."
+        },
+        {
+          "actif": 1,
+          "objet": "14 × 14 carrés",
+          "texte": "On la découpe en carrés de 16×16 pixels : 14 × 14 = 196 patches de 768 valeurs."
+        },
+        {
+          "actif": 2,
+          "objet": "196 vecteurs",
+          "texte": "Chaque patch aplati est multiplié par une matrice apprise : embedding de 768 dimensions."
+        },
+        {
+          "actif": 3,
+          "objet": "attention 196×196",
+          "texte": "On ajoute CLS et positions. Chaque patch voit tous les autres : 196 × 196 = 38 416 scores par tête."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Pooling",
+      "definition": "Résumé d'un bloc de valeurs (max ou moyenne) qui réduit la résolution sans aucun poids.",
+      "exemple": "Le max pooling 2×2 sur [[1,3],[2,8]] garde 8 ; la résolution passe de 224 à 7 au fil du réseau."
+    },
+    {
+      "terme": "Backbone et tête",
+      "definition": "Le backbone extrait des cartes de caractéristiques ; la tête les convertit en scores de classes.",
+      "exemple": "Backbone (3,224,224) → (512,7,7), puis moyenne globale, couche linéaire à 1000 scores, softmax."
+    },
+    {
+      "terme": "Bloc résiduel",
+      "definition": "Bloc de sortie <code>x + F(x)</code> : <code>x</code> est l'entrée, <code>F</code> ce que calcule le bloc. Le gradient a un chemin direct.",
+      "exemple": "Il permet à ResNet d'atteindre 152 couches ; on le retrouve dans le bloc Transformer."
+    },
+    {
+      "terme": "Patch",
+      "definition": "Carré de pixels aplati et projeté en embedding, traité comme un token par un Vision Transformer.",
+      "exemple": "Un patch 16×16×3 donne 768 valeurs, projetées en un embedding de 768 dimensions."
+    },
+    {
+      "terme": "Transfer learning",
+      "definition": "Réutiliser un modèle pré-entraîné en remplaçant sa tête, puis en gelant ou en affinant le backbone.",
+      "exemple": "ResNet pré-entraîné sur ImageNet (1,28 million d'images), tête à 2 sorties pour chiens/chats avec 500 photos."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Que captent les filtres des premières couches par rapport aux dernières ?",
+      "reponse": "Les premières couches captent contours et textures, les dernières des parties d'objets : tendance observée, pas règle programmée."
+    },
+    {
+      "question": "Comment un Vision Transformer transforme-t-il une image en séquence, et quel en est le prix ?",
+      "reponse": "Il la découpe en patches, les projette en embeddings, ajoute un token CLS et des positions. Sans biais de localité, il exige un pré-entraînement massif (14 à 300 millions d'images)."
+    },
+    {
+      "question": "Pourquoi part-on presque toujours d'un modèle pré-entraîné ?",
+      "reponse": "Le pré-entraînement a déjà payé données et calcul. On change la tête, puis on gèle ou on affine avec un learning rate bas : 500 images et quelques minutes suffisent."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le Vision Transformer est strictement meilleur que le CNN.",
+      "realite": "Sans biais de localité, il perd contre un CNN à petite échelle. Son attention coûte aussi le carré du nombre de patches."
+    },
+    {
+      "idee": "Les patches fonctionnent comme les mots d'un vocabulaire.",
+      "realite": "Un patch n'a ni identifiant discret ni dictionnaire : c'est une région de pixels projetée linéairement. L'analogie est pratique, pas une équivalence."
+    },
+    {
+      "idee": "Le transfer learning marche aussi bien quelle que soit l'image.",
+      "realite": "Si les images ressemblent peu à ImageNet (radiologie, satellite), le gain baisse et un fine-tuning complet s'impose. On hérite aussi des biais du modèle d'origine."
+    }
+  ],
+  "suite": "Les notions rappelées viennent de l'épisode 3 (Tout est tenseur : matrices, GPU et frameworks) et de l'épisode 7 (Le bloc Transformer : la pièce qu'on empile) ; l'épisode 14, CLIP : texte et images dans le même espace, les prolonge."
+}

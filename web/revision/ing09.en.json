@@ -1,0 +1,215 @@
+{
+  "essentiel": "An LLM generates text in an <strong>autoregressive loop</strong>: one forward pass per token produces <em>logits</em>, softmax turns them into probabilities, we pick a token and append it. <strong>Temperature</strong>, <strong>top-k</strong> and <strong>top-p</strong> control that choice; greedy decoding maximizes each step, not the whole sequence. The <strong>KV cache</strong> avoids recomputing keys and values for the past, and is exact thanks to the causal mask. <strong>Prefill</strong> processes the prompt in parallel, then <strong>decoding</strong> emits one token per turn.",
+  "suite": "The causal mask and the stacked block come from episode 7 (The Transformer block: the piece you stack), the choice of decoders from episode 8 (Encoder, decoder: BERT, GPT and T5); episode 10 (Pretraining and scaling laws) shows how we learn to predict that next token.",
+  "notions": [
+    {
+      "terme": "Logits",
+      "definition": "Raw scores, one per vocabulary token, before the softmax.",
+      "exemple": "A 1-point gap multiplies the probability by e ≈ 2.7; only the differences matter."
+    },
+    {
+      "terme": "Temperature",
+      "definition": "A divisor T applied to the logits before softmax: <code>softmax(logits / T)</code>. Low, the distribution tightens; high, it flattens.",
+      "exemple": "At T = 0.5 the favorite goes from 0.665 to 0.867; at T = 2, it drops to 0.506."
+    },
+    {
+      "terme": "Top-p (nucleus)",
+      "definition": "Keep the most likely tokens up to a cumulative mass p, renormalize, then sample.",
+      "exemple": "With p = 0.9, the cumulative 0.50 → 0.75 → 0.87 → 0.93 keeps 4 tokens."
+    },
+    {
+      "terme": "Greedy decoding",
+      "definition": "Take the most probable token at each turn, without aiming at the whole sequence.",
+      "exemple": "A (0.5) then 0.3 gives 0.15; B (0.4) then 0.9 gives 0.36: greedy misses B."
+    },
+    {
+      "terme": "KV cache",
+      "definition": "Memory of keys and values per layer and per head: only the new token computes its pair.",
+      "exemple": "1,000 context tokens and 200 generated: about 1,200 K and V projections per layer, versus about 200,000 without the cache."
+    },
+    {
+      "terme": "Prefill / decoding",
+      "definition": "Prefill: the prompt is processed in parallel, filling the cache. Decoding: one token per turn.",
+      "exemple": "20,000 tokens of files: a wait at prefill, then 50 to 100 tokens/s."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Describe the generation loop and its two stopping conditions. Why do 200 tokens require 200 sequential passes?",
+      "reponse": "Forward pass, logits, softmax, choice, appending, then run again; stop on EOS or max_tokens. Each token depends on the previous one: nothing can be parallelized."
+    },
+    {
+      "question": "What does the KV cache avoid recomputing, why is it exact, and how do prefill and decoding differ?",
+      "reponse": "The keys and values of the entire past; it is exact because the causal mask makes them independent of the future. Prefill is parallel and compute-bound; decoding is memory-bandwidth-bound."
+    },
+    {
+      "question": "What does top-p do on a distribution flattened by a high temperature?",
+      "reponse": "It cuts the tail of the flattened distribution: variety, but among plausible candidates."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "At temperature 0, two runs always give the same text.",
+      "realite": "T = 0 is an argmax, but non-associative floating-point arithmetic on GPUs and variable batching can make outputs diverge. Test properties rather than strict equality."
+    },
+    {
+      "idee": "The KV cache removes the cost of attention over the context.",
+      "realite": "The new token compares its query to all the stored keys: the cost grows with the context, and the cache takes up GPU memory. A prefix must stay identical token for token to be reused."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How a sentence is built, one token at a time",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Forward pass",
+          "detail": "the full network"
+        },
+        {
+          "nom": "Logits",
+          "detail": "one score per token"
+        },
+        {
+          "nom": "Pick a token",
+          "detail": "softmax, then sample"
+        },
+        {
+          "nom": "Append",
+          "detail": "the sequence grows"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "\"The cat\"",
+          "texte": "We start from \"The cat\". A forward pass runs through all the layers."
+        },
+        {
+          "actif": 1,
+          "objet": "one score per token",
+          "texte": "The output is a raw score for each token in the vocabulary: a logit."
+        },
+        {
+          "actif": 2,
+          "objet": "\"sleeps\"",
+          "texte": "Softmax then sampling: we get \"sleeps\"."
+        },
+        {
+          "actif": 3,
+          "objet": "\"The cat sleeps\"",
+          "texte": "The token is appended: the sequence grows by one element."
+        },
+        {
+          "actif": 0,
+          "objet": "next turn: \"on\"",
+          "texte": "We run again on \"The cat sleeps\". Stop on EOS or max_tokens: 200 tokens, 200 sequential passes."
+        }
+      ]
+    },
+    {
+      "type": "probabilites",
+      "titre": "How temperature sharpens or flattens the odds",
+      "debut": "Logits [2; 1; 0] for three candidates:",
+      "choix": [
+        {
+          "mot": "token 0",
+          "p": 0.665
+        },
+        {
+          "mot": "token 1",
+          "p": 0.245
+        },
+        {
+          "mot": "token 2",
+          "p": 0.09
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Softmax: e² ≈ 7.39; e¹ ≈ 2.72; e⁰ = 1; sum ≈ 11.11. Hence 0.665 / 0.245 / 0.090."
+        },
+        {
+          "temperature": 0.5,
+          "tire": 0,
+          "texte": "T = 0.5: logits [4; 2; 0]. The favorite rises to 0.867."
+        },
+        {
+          "temperature": 2,
+          "tire": 2,
+          "texte": "T = 2: logits [1; 0.5; 0]. A flatter distribution: 0.506 / 0.307 / 0.186."
+        },
+        {
+          "temperature": 0.1,
+          "tire": 0,
+          "texte": "T → 0: this is an argmax. Same prompt, same text in theory."
+        }
+      ],
+      "note": "The p values are for T = 1; the slider recomputes softmax(logits / T). Logits chosen for the example."
+    },
+    {
+      "type": "barres",
+      "titre": "Why cut the tail: top-k versus top-p",
+      "unite": "probability (%)",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "Token 1",
+          "valeur": 50
+        },
+        {
+          "nom": "Token 2",
+          "valeur": 25
+        },
+        {
+          "nom": "Token 3",
+          "valeur": 12
+        },
+        {
+          "nom": "Token 4",
+          "valeur": 6
+        },
+        {
+          "nom": "Token 5",
+          "valeur": 4
+        },
+        {
+          "nom": "Token 6",
+          "valeur": 3
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Six sorted tokens. An absurd token at 0.1% eventually gets picked over hundreds of samples."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Top-k = 3: sum 87%, then renormalization: 57 / 29 / 14%."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "accent": [
+            3
+          ],
+          "texte": "Top-p = 0.9: cumulative 50, 75, 87, 93. The fourth crosses the threshold: 4 tokens kept."
+        }
+      ],
+      "note": "Made-up probabilities for the example."
+    }
+  ]
+}

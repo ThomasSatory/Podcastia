@@ -1,0 +1,195 @@
+{
+  "essentiel": "L'IA transforme surtout des <strong>tâches</strong> plutôt que des métiers entiers : le premier jet devient automatique, la valeur se déplace vers le jugement, même si certains postes très automatisables peuvent se réduire. Les gains de temps sont réels, mais à compter <strong>nets</strong>, relecture déduite. Une requête consomme peu, de l'ordre d'une ampoule LED allumée quelques minutes, mais des centaines de millions par jour pèsent lourd, et ces chiffres restent des ordres de grandeur. Pour ne pas perdre ses compétences, on traite l'IA comme un coach, pas comme un chauffeur.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Pourquoi le gain de temps se mesure après la relecture",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Infos client",
+          "detail": "nom, échange, offre"
+        },
+        {
+          "nom": "Brouillon",
+          "detail": "généré en secondes"
+        },
+        {
+          "nom": "Relecture",
+          "detail": "prénom, remise, date"
+        },
+        {
+          "nom": "Envoi"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "3 infos sur le client",
+          "texte": "Le commercial donne trois infos : le nom, le dernier échange, l'offre. C'est tout ce qu'il écrit lui-même."
+        },
+        {
+          "actif": 1,
+          "objet": "mail de relance",
+          "texte": "Le brouillon arrive en quelques secondes : c'est le gain visible dans les démonstrations."
+        },
+        {
+          "actif": 2,
+          "objet": "une erreur repérée",
+          "texte": "Il relit, car l'outil peut se tromper avec aplomb : mauvais prénom, remise inventée, date fausse."
+        },
+        {
+          "actif": 3,
+          "objet": "mail validé",
+          "texte": "Le vrai gain est le temps gagné moins la relecture : ici 3 minutes par mail, contre 10 à la main."
+        }
+      ],
+      "note": "Les durées (10 minutes à la main, 3 de relecture) sont des valeurs d'exemple."
+    },
+    {
+      "type": "barres",
+      "titre": "Une requête pèse peu, mais des millions la rendent énorme",
+      "unite": "ordre de grandeur relatif",
+      "log": true,
+      "illustratif": true,
+      "barres": [
+        {
+          "nom": "Une requête",
+          "valeur": 1
+        },
+        {
+          "nom": "Un million de requêtes",
+          "valeur": 1000000
+        },
+        {
+          "nom": "Centaines de millions par jour",
+          "valeur": 300000000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Une requête : de l'ordre d'une ampoule LED allumée quelques minutes, selon les estimations."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Multipliez par un million : ce qui semblait négligeable commence à compter."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Des centaines de millions par jour : cela représente des centrales entières."
+        }
+      ],
+      "note": "Échelle logarithmique, valeurs relatives illustratives (300 millions est pris comme exemple de « centaines de millions ») : seul le principe de multiplication compte."
+    },
+    {
+      "type": "echange",
+      "titre": "Le coach plutôt que le chauffeur : toi d'abord, l'IA ensuite",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Voici mon brouillon de note de synthèse. Critique-le et pose-moi des questions, sans réécrire à ma place."
+        },
+        {
+          "role": "assistant",
+          "texte": "Ton deuxième paragraphe mélange deux idées. Quelle est ta conclusion principale ? Quel chiffre la soutient ?"
+        },
+        {
+          "role": "moi",
+          "texte": "Ma conclusion : le coût baisse. J'ajoute le chiffre et je sépare les deux idées."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "L'étudiant écrit d'abord son brouillon, puis demande une critique plutôt qu'une réponse toute faite."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "L'IA joue le coach : elle pointe les faiblesses et questionne, sans faire l'effort à sa place."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Il réécrit avec ses mots : la compétence reste chez lui."
+        }
+      ],
+      "note": "Dialogue d'exemple, inventé pour illustrer la démarche."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Métier transformé",
+      "definition": "Un métier qui continue d'exister mais dont la valeur se déplace vers d'autres tâches.",
+      "exemple": "Avec le GPS, les chauffeurs n'ont plus à connaître toutes les rues, mais la relation client et la gestion des imprévus comptent davantage."
+    },
+    {
+      "terme": "Gain net",
+      "definition": "Le temps gagné par l'outil, moins le temps passé à relire et corriger.",
+      "exemple": "Le commercial obtient ses brouillons en quelques secondes, mais relit chaque mail avant l'envoi."
+    },
+    {
+      "terme": "Empreinte énergétique",
+      "definition": "L'électricité, et parfois l'eau de refroidissement, consommée par les serveurs qui font tourner l'IA.",
+      "exemple": "Une requête vaut environ une LED allumée quelques minutes ; des centaines de millions par jour représentent des centrales entières."
+    },
+    {
+      "terme": "Perte de compétences",
+      "definition": "L'affaiblissement d'un savoir-faire qu'on ne pratique plus parce qu'un outil s'en charge.",
+      "exemple": "Beaucoup ne retrouvent plus leur chemin sans GPS, même dans leur propre ville."
+    },
+    {
+      "terme": "Garde-fou",
+      "definition": "La capacité à repérer une erreur grossière, par exemple en vérifiant un ordre de grandeur.",
+      "exemple": "Le collègue qui valide un tableau parce que « l'IA l'a fait » ne voit pas que le total est dix fois trop grand."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quelle différence entre une tâche que l'IA transforme et une tâche qu'elle remplace ?",
+      "reponse": "Le plus souvent, l'IA produit le premier jet et l'humain relit, corrige, décide : la tâche se transforme. Les postes concentrés sur des tâches très automatisables, comme retranscrire des appels, peuvent en revanche se réduire."
+    },
+    {
+      "question": "Quel ordre de grandeur pour l'énergie d'une requête, et pourquoi le total compte-t-il ?",
+      "reponse": "Environ une ampoule LED allumée quelques minutes, selon les estimations. Multipliée par des centaines de millions de requêtes par jour, elle représente des centrales entières. Les chiffres varient selon le modèle et le centre de données."
+    },
+    {
+      "question": "Quelle habitude fait progresser au lieu de déléguer sa réflexion ?",
+      "reponse": "Écrire d'abord son brouillon, puis demander à l'IA de le critiquer et de poser des questions. Faire de temps en temps une tâche sans assistant aide aussi à garder la main."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "L'IA va supprimer les métiers, comme le GPS a supprimé les chauffeurs.",
+      "realite": "Le GPS n'a pas supprimé les chauffeurs : il a déplacé la valeur du métier. Mais la moyenne cache des transitions difficiles pour certains postes très automatisables."
+    },
+    {
+      "idee": "Les articles donnent le coût énergétique exact d'une requête.",
+      "realite": "Ce sont des ordres de grandeur : tout dépend du modèle, de la longueur de la réponse et de l'origine de l'électricité. Un chiffre sans source ni méthode est une anecdote."
+    }
+  ],
+  "suite": "Les notions rappelées viennent de l'épisode 13 (Pré-entraînement : un modèle qui a lu Internet) et de l'épisode 20 (Choisir son outil : modèles ouverts, fermés, coût et vitesse) ; l'épisode 24, « Suivre l'actualité de l'IA sans se faire avoir », prolonge celui-ci."
+}

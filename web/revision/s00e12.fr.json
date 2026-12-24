@@ -1,0 +1,191 @@
+{
+  "essentiel": "Un mot isolé est ambigu : « souris » peut être un animal ou un accessoire. Le modèle lève le doute grâce à l'<strong>attention</strong> : chaque mot regarde tous les autres de la phrase et leur donne un poids selon leur utilité. Cette idée est au cœur du <strong>Transformer</strong> (2017), qui traite tous les mots <em>en parallèle</em> au lieu de les lire un par un. Enfin, le modèle ne voit qu'une quantité limitée de texte à la fois, sa <strong>fenêtre de contexte</strong> : ce qui n'y entre pas, il ne l'utilise pas.",
+  "scenes": [
+    {
+      "type": "attention",
+      "titre": "Comment « souris » découvre qu'il s'agit d'un animal",
+      "mots": [
+        "La",
+        "souris",
+        "grignote",
+        "le",
+        "fromage",
+        "près",
+        "du",
+        "clavier"
+      ],
+      "etapes": [
+        {
+          "texte": "« Souris » : l'animal ou l'accessoire ? Seul, le mot ne le dit pas."
+        },
+        {
+          "de": 1,
+          "poids": [
+            0.03,
+            0.05,
+            0.3,
+            0.02,
+            0.4,
+            0.03,
+            0.02,
+            0.15
+          ],
+          "texte": "« Souris » pèse chaque mot. « Fromage » et « grignote » comptent le plus. « Clavier » tire un peu vers l'ordinateur."
+        },
+        {
+          "de": 4,
+          "poids": [
+            0.02,
+            0.3,
+            0.4,
+            0.05,
+            0.05,
+            0.05,
+            0.03,
+            0.1
+          ],
+          "texte": "Tous les mots font pareil, en même temps : « fromage » regarde surtout « grignote » et « souris »."
+        },
+        {
+          "texte": "Les poids de « souris » penchent nettement vers l'animal : le modèle ajuste le sens du mot en conséquence."
+        }
+      ],
+      "note": "Poids inventés pour illustrer ; les vrais calculs sont bien plus nombreux."
+    },
+    {
+      "type": "flux",
+      "titre": "Pourquoi le Transformer lit toute la phrase d'un coup",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Ancien modèle",
+          "detail": "un mot après l'autre"
+        },
+        {
+          "nom": "Transformer",
+          "detail": "tous les mots ensemble"
+        },
+        {
+          "nom": "Résultat",
+          "detail": "entraînement bien plus rapide"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "message vocal de 10 min",
+          "texte": "Avant : on lit dans l'ordre, comme un message vocal. Chaque mot attend le précédent, comme une file à une seule caisse."
+        },
+        {
+          "actif": 1,
+          "objet": "transcription sous les yeux",
+          "texte": "Transformer : tous les mots sont traités en même temps, comme vingt caisses ouvertes. On peut aussi relire le début."
+        },
+        {
+          "actif": 2,
+          "objet": "énormes quantités de texte",
+          "texte": "Le gain vient de l'organisation, pas de la vitesse : on entraîne sur bien plus de texte, bien plus vite."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Pourquoi l'assistant se met à vouvoyer",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Tutoie-moi pendant toute la conversation."
+        },
+        {
+          "role": "assistant",
+          "texte": "Entendu, je te tutoie !"
+        },
+        {
+          "role": "moi",
+          "texte": "(quarante messages plus tard) Peux-tu résumer le point précédent ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Bien sûr, voici ce que je peux vous dire sur ce point."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            0
+          ],
+          "texte": "Au début, la consigne de tutoiement est dans la fenêtre de contexte : le modèle la voit."
+        },
+        {
+          "jusqua": 3,
+          "texte": "Les messages s'accumulent. La fenêtre est limitée : les plus anciens finissent par en sortir."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "La consigne n'est plus visible : le modèle vouvoie. Rappelez-la ou repartez d'un résumé."
+        }
+      ],
+      "note": "Conversation simplifiée : le moment où la consigne sort de la fenêtre dépend du modèle."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Contexte d'un mot",
+      "definition": "Les mots qui entourent un mot et permettent de choisir son sens ; pour le modèle, seul le texte fourni compte.",
+      "exemple": "« Le chat guette la souris » ou « ma souris ne répond plus » : le reste de la phrase tranche."
+    },
+    {
+      "terme": "Attention",
+      "definition": "Calcul qui donne un poids différent à chaque mot environnant, selon son utilité pour comprendre le mot étudié.",
+      "exemple": "Dans une soirée bruyante, vous captez votre prénom au loin : vous entendez tout, mais donnez plus de poids à ce qui compte."
+    },
+    {
+      "terme": "Transformer",
+      "definition": "Architecture présentée en 2017, fondée sur l'attention ; c'est le moteur des assistants actuels (le T de GPT).",
+      "exemple": "Le message vocal devient la transcription sous les yeux : on fait des allers-retours."
+    },
+    {
+      "terme": "Traitement en parallèle",
+      "definition": "Capacité à traiter tous les mots d'une phrase en même temps plutôt qu'un par un, pour la lecture et l'entraînement ; la réponse, elle, s'écrit mot après mot.",
+      "exemple": "Un supermarché passe d'une caisse à vingt : personne n'attend le précédent."
+    },
+    {
+      "terme": "Fenêtre de contexte",
+      "definition": "Quantité maximale de texte que le modèle peut regarder en une fois ; il ne voit pas ce qui dépasse.",
+      "exemple": "Un rapport de deux cents pages dont le modèle n'en voit que cinquante : il ne parle que de ce qui tient dans sa fenêtre."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Avec « Marie a dit à Julie qu'elle viendrait », comment l'attention aide-t-elle à comprendre « elle » ?",
+      "reponse": "Le mot « elle » regarde tous les autres mots, surtout Marie et Julie, et leur donne un poids pour estimer à qui il renvoie. Le modèle calcule des probabilités : la phrase reste ambiguë même pour un humain."
+    },
+    {
+      "question": "Qu'est-ce qu'un Transformer et pourquoi a-t-il tout changé en 2017 ?",
+      "reponse": "C'est une architecture fondée sur l'attention, qui traite tous les mots en parallèle au lieu de les lire dans l'ordre. On peut ainsi entraîner des modèles sur d'énormes quantités de texte, d'où les assistants actuels."
+    },
+    {
+      "question": "Qu'est-ce que la fenêtre de contexte et que se passe-t-il quand on la dépasse ?",
+      "reponse": "C'est la quantité de texte que le modèle regarde à la fois. Au-delà, le début n'est plus pris en compte : une consigne est perdue, ou seules les cinquante pages qui tiennent sont lues."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "L'attention du modèle fonctionne comme la nôtre : il se concentre et comprend.",
+      "realite": "C'est un calcul automatique qui pondère les mots, sans conscience ni fatigue. Le mot est le même, le phénomène est différent."
+    },
+    {
+      "idee": "Tous les assistants se valent puisqu'ils utilisent le même Transformer.",
+      "realite": "Le moteur est commun, mais les données, les réglages et l'entraînement diffèrent, donc les résultats aussi."
+    },
+    {
+      "idee": "Avec une très grande fenêtre de contexte, le modèle retient tout.",
+      "realite": "Plus la fenêtre est longue, plus les détails risquent d'être noyés : une salle plus grande n'est pas une meilleure écoute."
+    }
+  ],
+  "suite": "Les notions rappelées viennent de l'épisode 10 (Les tokens : comment un modèle découpe le texte) et de l'épisode 11 (Les embeddings : le sens devient une carte) ; l'épisode 13, « Pré-entraînement : un modèle qui a lu Internet », prolonge celui-ci."
+}

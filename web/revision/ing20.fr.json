@@ -1,0 +1,231 @@
+{
+  "essentiel": "Un système LLM n'a ni stack trace ni <code>assertEqual</code> utile : « sois plus concis » peut casser un comportement implicite (demander une clarification) sans qu'aucun test ne rougisse. On construit donc un <strong>jeu d'évaluation métier</strong> : requêtes réelles, critères plutôt que réponses exactes, un cas de plus par incident, lecture par tranches. On y combine vérificateurs programmatiques, métriques opérationnelles, <strong>LLM juge</strong> calibré sur des humains et évaluation humaine en aveugle. Les benchmarks publics servent à un premier tri, pas à décider. Chaque changement de prompt repasse en CI, puis en canary.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment une ligne de prompt casse un comportement sans alerte",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Prompt",
+          "detail": "« sois plus concis »"
+        },
+        {
+          "nom": "Tests JSON",
+          "detail": "tous verts"
+        },
+        {
+          "nom": "Déploiement"
+        },
+        {
+          "nom": "Question ambiguë"
+        },
+        {
+          "nom": "Réponse inventée"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "ajout d'une ligne",
+          "texte": "On ajoute « sois plus concis » au prompt système. Le changement semble anodin."
+        },
+        {
+          "actif": 1,
+          "objet": "JSON valide",
+          "texte": "Les tests de format passent. Rien ne rougit : ni erreur, ni stack trace."
+        },
+        {
+          "actif": 2,
+          "objet": "mise en prod",
+          "texte": "Aucun test ne couvrait « en cas d'ambiguïté, poser une question » : ce comportement était implicite."
+        },
+        {
+          "actif": 3,
+          "objet": "« comment je me connecte ? »",
+          "texte": "Un client oublie de préciser l'API. Avant, l'assistant demandait laquelle."
+        },
+        {
+          "actif": 4,
+          "objet": "réponse plausible mais fausse",
+          "texte": "Concis oblige, il invente. Le bug est dans le comportement, pas dans le format."
+        }
+      ]
+    },
+    {
+      "type": "matrice",
+      "titre": "Une moyenne correcte peut cacher une tranche qui s'effondre",
+      "lignes": [
+        "Procédure simple",
+        "Question ambiguë",
+        "Hors périmètre"
+      ],
+      "colonnes": [
+        "Avant",
+        "Après « concis »"
+      ],
+      "valeurs": [
+        [
+          92,
+          94
+        ],
+        [
+          88,
+          30
+        ],
+        [
+          90,
+          89
+        ]
+      ],
+      "format": "pct",
+      "etapes": [
+        {
+          "texte": "Taux de réussite du jeu d'évaluation, par tranche de type de tâche."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "texte": "Deux tranches ne bougent presque pas : la moyenne globale reste proche de 90 %."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "texte": "Les questions ambiguës tombent de 88 % à 30 %. Seule la lecture par tranches le montre."
+        }
+      ],
+      "note": "Valeurs inventées pour illustrer le mécanisme ; l'épisode ne donne pas de chiffres par tranche."
+    },
+    {
+      "type": "flux",
+      "titre": "Pourquoi un net positif ne suffit pas à merger",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Pull request",
+          "detail": "prompt modifié"
+        },
+        {
+          "nom": "CI",
+          "detail": "200 cas, 2 versions"
+        },
+        {
+          "nom": "Diff par tranche"
+        },
+        {
+          "nom": "Lecture des cassés"
+        },
+        {
+          "nom": "Canary 5 %"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "prompt versionné",
+          "texte": "Le prompt est dans Git comme du code : toute modification passe par une pull request."
+        },
+        {
+          "actif": 1,
+          "objet": "ancienne vs nouvelle",
+          "texte": "La CI exécute les mêmes 200 cas sur les deux versions."
+        },
+        {
+          "actif": 2,
+          "objet": "+18 corrigés, −12 cassés",
+          "texte": "Net de +6 cas, soit +3 points, publié par tranche."
+        },
+        {
+          "actif": 3,
+          "objet": "12 cas lus un par un",
+          "texte": "On lit les 12 cassés comme un git diff : ce sont peut-être les clients les plus sensibles."
+        },
+        {
+          "actif": 4,
+          "objet": "5 % du trafic",
+          "texte": "Le canary attrape l'imprévu, avec retour arrière automatique. Mais l'utilisateur exposé a déjà vécu l'erreur."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Jeu d'évaluation métier",
+      "definition": "Cas représentatifs de ton usage, chacun avec des critères (doit contenir, doit éviter) plutôt qu'une réponse exacte.",
+      "exemple": "200 requêtes de support anonymisées, plus chaque incident de production devenu un cas."
+    },
+    {
+      "terme": "pass@k",
+      "definition": "Probabilité qu'au moins une des k solutions générées passe les tests.",
+      "exemple": "pass@1 à 40 % et pass@10 à 75 % : le modèle sait faire, mais pas fiablement du premier coup."
+    },
+    {
+      "terme": "LLM juge",
+      "definition": "Second modèle qui note une réponse sur une grille ou départage deux versions ; stochastique, donc à calibrer.",
+      "exemple": "Note de 1 à 5 sur la fidélité aux documents récupérés."
+    },
+    {
+      "terme": "Kappa de Cohen",
+      "definition": "Accord corrigé du hasard : <code>κ = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>)</code>, avec p<sub>o</sub> l'accord observé et p<sub>e</sub> l'accord attendu au hasard.",
+      "exemple": "75 % d'accord pour 50 % attendus au hasard : κ = (0,75 − 0,5) / (1 − 0,5) = 0,5."
+    },
+    {
+      "terme": "Contamination",
+      "definition": "Fuite des questions d'un benchmark dans les données d'entraînement : le modèle retrouve la réponse au lieu de raisonner.",
+      "exemple": "Un benchmark public de maths dont les réponses ont circulé sur le web."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Comment construis-tu un jeu d'évaluation : d'où viennent les cas, que contient chacun, comment lis-tu les résultats ?",
+      "reponse": "Des requêtes réelles anonymisées, enrichies de chaque incident et de cas adverses ajoutés à la main. Chaque cas porte des critères. On lit par tranches (tâche, langue, difficulté), pas en moyenne globale."
+    },
+    {
+      "question": "Comment limiter le biais de position d'un LLM juge, et vérifier qu'il est fiable ?",
+      "reponse": "On présente chaque paire dans l'ordre A,B puis B,A et on ne garde que les verdicts cohérents. On le calibre sur environ 100 cas annotés par des humains (accord ou kappa), en séparant cas tranchés et ambigus."
+    },
+    {
+      "question": "Un modèle affiche 95 % sur un benchmark public. Pourquoi cela ne prouve-t-il pas qu'il convient à ton usage ?",
+      "reponse": "Le benchmark peut avoir fuité dans l'entraînement, il est souvent saturé et optimisé (loi de Goodhart), et il mesure une tâche différente de la tienne."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "À température zéro, le système est déterministe : un assertEqual suffit.",
+      "realite": "Le calcul sur GPU peut encore varier légèrement, et surtout plusieurs formulations sont correctes. Il faut des critères, pas une chaîne de référence."
+    },
+    {
+      "idee": "Un score global qui monte prouve que la nouvelle version est meilleure.",
+      "realite": "Le net cache les cas cassés et les tranches qui s'effondrent. Avec 18 corrigés contre 12 cassés, l'écart est proche du bruit (test de McNemar sur les seuls cas qui basculent)."
+    },
+    {
+      "idee": "Le LLM juge est objectif puisqu'il applique la même grille à tous.",
+      "realite": "Il est stochastique et biaisé (position, longueur, auto-préférence). Ces biais varient selon le modèle et la tâche : il faut les mesurer chez soi."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 18 (RAG : recherche vectorielle et BM25) et l'épisode 19 (Tool use, MCP et agents : ce qui se passe côté modèle) ; l'épisode 21, « Prompt, RAG ou fine-tuning : choisir son levier », utilise ces mesures pour choisir quoi modifier."
+}

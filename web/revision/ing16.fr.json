@@ -1,0 +1,211 @@
+{
+  "essentiel": "Une image n'arrive jamais telle quelle au LLM : un <strong>encodeur de vision</strong> (un ViT) la découpe en patchs et produit un vecteur par patch. Un <strong>projecteur</strong> appris convertit ensuite ces vecteurs vers l'espace des embeddings du LLM. Ils occupent des positions de contexte que l'attention lit comme des tokens, d'où un coût d'environ <code>largeur × hauteur / 750</code> tokens. Une vidéo n'est qu'une suite d'images échantillonnées : elle fait exploser le budget et oblige à sous-échantillonner. Enfin, un modèle assemblé (briques gelées, projecteur entraîné) diffère d'un modèle multimodal natif. Pour un identifiant ou un chiffre exact, colle le texte brut.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment une capture devient des vecteurs que le LLM lit",
+      "noeuds": [
+        {
+          "nom": "Patchs",
+          "detail": "grille 14 × 14"
+        },
+        {
+          "nom": "Encodeur ViT",
+          "detail": "attention entre patchs"
+        },
+        {
+          "nom": "Projecteur",
+          "detail": "1024 vers 4096"
+        },
+        {
+          "nom": "LLM",
+          "detail": "séquence de contexte"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "196 patchs de 768 valeurs",
+          "texte": "Une capture 224×224 donne 14 × 14 = 196 patchs. Chacun compte 16×16×3 = 768 valeurs (pixels × canaux rouge, vert, bleu)."
+        },
+        {
+          "actif": 1,
+          "objet": "196 vecteurs de dimension 1024",
+          "texte": "Projection linéaire, encodage de position, puis attention : on obtient un vecteur enrichi par patch."
+        },
+        {
+          "actif": 2,
+          "objet": "196 vecteurs de dimension 4096",
+          "texte": "Une matrice apprise 1024×4096 (environ 4,2 M de paramètres) traduit chaque vecteur dans la dimension du LLM."
+        },
+        {
+          "actif": 3,
+          "objet": "début d'image + 196 positions + fin",
+          "texte": "Les vecteurs s'insèrent entre deux tokens spéciaux : 196 positions de contexte que l'attention lit comme du texte."
+        }
+      ],
+      "note": "Valeurs de ViT et CLIP de base, données comme ordres de grandeur ; celles des modèles commerciaux ne sont pas publiques."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi une minute de vidéo coûte si cher en contexte",
+      "unite": "tokens",
+      "barres": [
+        {
+          "nom": "1 image 1000×1000 px",
+          "valeur": 1500
+        },
+        {
+          "nom": "60 s à 1 image/s",
+          "valeur": 15360
+        },
+        {
+          "nom": "60 s à 5 images/s",
+          "valeur": 76800
+        },
+        {
+          "nom": "Contexte total",
+          "valeur": 200000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Une image de 1000×1000 pixels coûte déjà environ 1 500 tokens."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "60 frames × 256 tokens après compression font 15 360 tokens, presque 11 000 mots."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "À 5 images par seconde, on multiplie par cinq : 76 800 tokens pour une minute."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "C'est plus du tiers d'un contexte de 200 000 tokens : d'où le sous-échantillonnage."
+        }
+      ],
+      "note": "Les 256 tokens par frame sont un exemple, pas une constante."
+    },
+    {
+      "type": "echange",
+      "titre": "Pourquoi coller le texte brut quand le chiffre compte",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "[capture du terminal] Pourquoi ma requête ne trouve rien ? L'identifiant est dans l'image."
+        },
+        {
+          "role": "assistant",
+          "texte": "L'identifiant est user_O42. Vérifiez que la requête utilise bien user_O42."
+        },
+        {
+          "role": "moi",
+          "texte": "Non, c'est un zéro, pas un O. Je te colle le texte : user_042."
+        },
+        {
+          "role": "assistant",
+          "texte": "Merci. Avec user_042, la requête devrait trouver la ligne : le problème venait de la lecture du zéro."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "La capture arrive en patchs compressés : un carré de 16×16 pixels devient un seul vecteur."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Le modèle a lu un O. Entre un 0 et un O, quelques pixels d'écart : le détail fin s'est perdu à la compression."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            2,
+            3
+          ],
+          "texte": "Le texte brut est exact : l'image donne le contexte, pas la source vérifiable."
+        }
+      ],
+      "note": "Échange illustratif ; l'identifiant est inventé."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Encodeur de vision",
+      "definition": "Module placé devant le LLM qui transforme les pixels en une suite de vecteurs, un par patch.",
+      "exemple": "Un ViT transforme la capture 224×224 en 196 vecteurs de dimension 1024."
+    },
+    {
+      "terme": "Projecteur",
+      "definition": "Matrice ou petit MLP appris qui traduit les vecteurs de l'encodeur vers l'espace des embeddings du LLM.",
+      "exemple": "Une matrice 1024×4096, environ 4,2 millions de paramètres, convertit chaque patch."
+    },
+    {
+      "terme": "Entraînement multimodal natif",
+      "definition": "Pré-entraînement sur des séquences entrelacées de texte et d'images, où tout le modèle apprend ensemble.",
+      "exemple": "Une page de 3 400 positions où la perte porte sur le token texte suivant, qui dépend des captures."
+    },
+    {
+      "terme": "Token d'image",
+      "definition": "Position de contexte occupée par un vecteur de patch ; le coût d'une image se compte en tokens.",
+      "exemple": "Environ 1 500 tokens pour 1000×1000 pixels."
+    },
+    {
+      "terme": "Sous-échantillonnage vidéo",
+      "definition": "Réduction du nombre de frames, de leur résolution ou de leurs tokens pour tenir dans le contexte.",
+      "exemple": "Passer de 5 à 1 image par seconde ramène 76 800 tokens à 15 360."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Comment une capture d'écran devient-elle quelque chose que le LLM lit comme du texte ?",
+      "reponse": "Elle est découpée en patchs, l'encodeur produit un vecteur par patch, puis un projecteur appris les convertit à la dimension du LLM. Insérés entre deux tokens spéciaux, ils occupent des positions de contexte traitées par l'attention."
+    },
+    {
+      "question": "Pourquoi une minute de vidéo coûte-t-elle si cher, et comment la réduire ?",
+      "reponse": "Chaque frame échantillonnée passe dans l'encodeur : 60 × 256 = 15 360 tokens, et 76 800 à 5 images par seconde. On réduit le nombre de frames, la résolution ou les tokens, au prix d'événements rapides invisibles."
+    },
+    {
+      "question": "Quelle différence entre un modèle assemblé et un modèle multimodal natif ?",
+      "reponse": "L'assemblé garde encodeur et LLM gelés, entraîne le projecteur sur des paires image-légende, puis dégèle pour un réglage fin. Le natif apprend dès le pré-entraînement sur des séquences entrelacées, avec un gradient qui traverse tout le graphe."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le LLM regarde l'image comme nous.",
+      "realite": "Il ne reçoit que des vecteurs continus issus de patchs compressés : la précision au pixel et le compte d'objets nombreux se perdent."
+    },
+    {
+      "idee": "Plus la capture est grande, mieux le modèle lit.",
+      "realite": "Au-delà de la taille maximale, l'image est redimensionnée avant encodage : on paie l'image réduite et le texte fin devient illisible. Recadrer coûte moins et lit mieux."
+    }
+  ],
+  "suite": "Cet épisode reprend l'épisode 13 (La vision : des convolutions aux Vision Transformers), l'épisode 14 (CLIP : texte et images dans le même espace) et l'épisode 15 (L'audio : comment un modèle entend et parle) ; l'épisode 17, La diffusion : générer des images à partir du bruit, le prolonge."
+}

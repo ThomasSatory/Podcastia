@@ -1,0 +1,208 @@
+{
+  "essentiel": "Un modèle de langage peut aussi <strong>voir</strong> : l'image est découpée en petits carreaux, transformés en nombres comme des mots, puis traités avec ta question. La <strong>reconnaissance vocale</strong> devine les mots les plus probables, la <strong>synthèse vocale</strong> fabrique une voix naturelle. Enchaînées (voix, texte, réponse, voix), ces briques donnent des conversations sans temps mort. Le <strong>clonage de voix</strong> peut redonner la parole comme arnaquer : fluide ne veut pas dire juste.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment un modèle de texte arrive à regarder une photo",
+      "noeuds": [
+        {
+          "nom": "Photo",
+          "detail": "le plat raté"
+        },
+        {
+          "nom": "Carreaux",
+          "detail": "mosaïque découpée"
+        },
+        {
+          "nom": "Nombres",
+          "detail": "comme des tokens"
+        },
+        {
+          "nom": "Modèle",
+          "detail": "image + question"
+        },
+        {
+          "nom": "Réponse",
+          "detail": "en texte"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "sauce grise, viande pâle",
+          "texte": "Tu envoies la photo du plat raté avec ta question : « qu'est-ce qui a foiré ? »"
+        },
+        {
+          "actif": 1,
+          "objet": "petits carreaux",
+          "texte": "L'image est découpée en petits carreaux, comme une mosaïque."
+        },
+        {
+          "actif": 2,
+          "objet": "listes de nombres",
+          "texte": "Chaque carreau devient une liste de nombres, comme un mot (épisodes 10 et 11)."
+        },
+        {
+          "actif": 3,
+          "objet": "image + question",
+          "texte": "Les nombres de l'image se mêlent à ceux de ta question : le modèle traite les deux ensemble."
+        },
+        {
+          "actif": 4,
+          "objet": "sauce tranchée",
+          "texte": "Il répond : sauce tranchée, viande cuite à feu trop doux. Mais il peut se tromper avec aplomb : on vérifie."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Pourquoi la conversation vocale devient aussi fluide qu'un appel",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Ta voix",
+          "detail": "le son brut"
+        },
+        {
+          "nom": "Texte",
+          "detail": "reconnaissance vocale"
+        },
+        {
+          "nom": "Réponse",
+          "detail": "écrite par le modèle"
+        },
+        {
+          "nom": "Voix de l'IA",
+          "detail": "synthèse vocale"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "mon colis est en retard",
+          "texte": "Un client appelle le service après-vente et parle librement, sans « tapez 1, tapez 2 »."
+        },
+        {
+          "actif": 1,
+          "objet": "texte de la demande",
+          "texte": "Le système devine les mots les plus probables et obtient le texte de sa demande."
+        },
+        {
+          "actif": 2,
+          "objet": "réponse en texte",
+          "texte": "Le modèle prépare sa réponse, déjà pendant que la phrase se termine."
+        },
+        {
+          "actif": 3,
+          "objet": "voix naturelle",
+          "texte": "Le texte redevient de la voix, avec le rythme et les pauses d'une vraie personne."
+        },
+        {
+          "actif": 0,
+          "objet": "le client coupe la parole",
+          "texte": "L'IA écoute en continu : si on l'interrompt, elle s'arrête et rebondit. Plus de temps mort."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Une voix clonée : même technologie, deux histoires opposées",
+      "messages": [
+        {
+          "role": "piege",
+          "nom": "Faux petit-fils",
+          "texte": "Mamie, j'ai eu un accident, j'ai besoin d'argent tout de suite !"
+        },
+        {
+          "role": "moi",
+          "nom": "Mamie",
+          "texte": "C'est bien sa voix... mais je raccroche et je le rappelle sur son numéro habituel."
+        },
+        {
+          "role": "outil",
+          "nom": "Voix enregistrée",
+          "texte": "Une personne qui va perdre la parole a enregistré sa voix : elle tape ses phrases, et ses proches l'entendent."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "Quelques secondes d'enregistrement, tirées par exemple d'une vidéo publique, suffisent à cloner la voix du petit-fils, avec les mêmes intonations."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Le bon réflexe : raccrocher, puis rappeler soi-même. Un mot de passe familial aide aussi."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Même technologie, usage opposé : garder sa propre voix quand on va la perdre."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Modèle multimodal",
+      "definition": "Un modèle qui traite plusieurs types de contenus (texte, image, son), pas seulement du texte.",
+      "exemple": "Tu envoies la photo du plat raté avec « qu'est-ce qui a foiré ? » et il raisonne sur les deux."
+    },
+    {
+      "terme": "Reconnaissance vocale",
+      "definition": "Transformer un son parlé en texte en devinant les mots les plus probables.",
+      "exemple": "Les sous-titres automatiques qui écrivent « en bonne voix » au lieu de « en bonne voie »."
+    },
+    {
+      "terme": "Synthèse vocale",
+      "definition": "Fabriquer une voix naturelle, avec rythme, pauses et intonation, à partir d'un texte.",
+      "exemple": "Une application qui lit un long mail à voix haute pour une personne malvoyante ou dyslexique."
+    },
+    {
+      "terme": "Clonage de voix",
+      "definition": "Reproduire le timbre et le rythme d'une voix à partir de quelques secondes d'enregistrement.",
+      "exemple": "Le faux appel du petit-fils à sa grand-mère, ou la voix enregistrée avant de perdre la parole."
+    },
+    {
+      "terme": "Conversation vocale en temps réel",
+      "definition": "Un échange oral sans temps mort, où l'IA répond vite et peut être interrompue.",
+      "exemple": "Le client qui parle librement à un agent vocal pour son colis en retard."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Comment un modèle de texte peut-il « voir » une image sans yeux ?",
+      "reponse": "L'image est découpée en petits carreaux, chacun transformé en nombres comme un mot. Ils se mêlent à ceux de la question et le modèle traite le tout. Il peut se tromper avec aplomb sur un détail."
+    },
+    {
+      "question": "Quelles sont les étapes d'une conversation vocale, et qu'est-ce qui la rend fluide ?",
+      "reponse": "Voix, texte, réponse, voix. Elle devient fluide quand la réponse se prépare pendant que tu finis ta phrase et que l'IA écoute en continu : on peut donc l'interrompre."
+    },
+    {
+      "question": "Donne un usage utile et un risque du clonage de voix, et une protection.",
+      "reponse": "Utile : enregistrer sa voix avant de la perdre. Risque : l'arnaque au faux proche en détresse. Protection : un mot de passe familial, et rappeler sur le numéro habituel."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Si l'IA a lu mon PDF ou ma photo, ce qu'elle en dit est fiable.",
+      "realite": "Elle peut résumer de travers sans prévenir, mal lire un montant ou décrire un détail inexistant. Ce qui engage de l'argent, on le relit dans le document."
+    },
+    {
+      "idee": "Une voix qui parle bien, c'est un interlocuteur qui comprend et qui a raison.",
+      "realite": "Une belle diction ne prouve pas que c'est juste : la voix rend aussi convaincant un texte faux. Et mettre un son en texte n'est pas en comprendre le sens."
+    },
+    {
+      "idee": "Si c'est la voix de mon proche au téléphone, c'est forcément lui.",
+      "realite": "Quelques secondes d'enregistrement suffisent à cloner une voix. Face à une urgence d'argent, on raccroche et on rappelle sur le numéro habituel."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 10 (Les tokens : comment un modèle découpe le texte) et l'épisode 11 (Les embeddings : le sens devient une carte), et se prolonge dans l'épisode 20 : Choisir son outil : modèles ouverts, fermés, coût et vitesse."
+}

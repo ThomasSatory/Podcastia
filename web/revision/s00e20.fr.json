@@ -1,0 +1,210 @@
+{
+  "essentiel": "Choisir un outil d'IA, c'est arbitrer entre <strong>qualité, coût, rapidité et confidentialité</strong> : on obtient rarement les quatre au maximum à la fois. Un petit modèle suffit souvent pour les tâches simples et répétitives ; beaucoup d'équipes combinent un gros modèle pour le difficile et un petit pour le volume. Un modèle ouvert se télécharge et s'héberge chez soi, ce qui aide pour la confidentialité et l'indépendance, si l'on a le matériel et la compétence. Le plus fiable reste de tester les outils sur ses propres exemples.",
+  "scenes": [
+    {
+      "type": "tri",
+      "titre": "Qui traite quoi : le consultant ou le stagiaire ?",
+      "bacs": [
+        "Gros modèle (consultant)",
+        "Petit modèle (stagiaire)"
+      ],
+      "objets": [
+        {
+          "nom": "Stratégie commerciale complexe",
+          "bac": 0
+        },
+        {
+          "nom": "Trier 100 mails en 3 catégories",
+          "bac": 1
+        },
+        {
+          "nom": "Analyser un long dossier juridique",
+          "bac": 0
+        },
+        {
+          "nom": "Étiqueter des tickets de support",
+          "bac": 1
+        },
+        {
+          "nom": "Reformuler une phrase",
+          "bac": 1
+        },
+        {
+          "nom": "Réclamation client épineuse",
+          "bac": 0
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Six tâches arrivent. Faut-il le consultant à 1 500 euros la journée, ou le stagiaire motivé ?"
+        },
+        {
+          "range": [
+            0,
+            2,
+            5
+          ],
+          "texte": "Raisonnement complexe ou cas épineux : le gros modèle, plus lent et plus cher, mais plus capable."
+        },
+        {
+          "range": [
+            1,
+            3,
+            4
+          ],
+          "texte": "Tri, étiquetage, reformulation : le petit modèle fait très bien, plus vite et pour presque rien."
+        }
+      ],
+      "note": "Répartition illustrative : elle dépend de la tâche et de l'âge du modèle, un petit modèle récent pouvant battre un gros plus ancien."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi la facture dépend de la longueur du trajet",
+      "unite": "tokens (ordre de grandeur)",
+      "log": true,
+      "barres": [
+        {
+          "nom": "Reformuler une phrase",
+          "valeur": 50
+        },
+        {
+          "nom": "Un mail de client",
+          "valeur": 400
+        },
+        {
+          "nom": "Rapport de 100 pages",
+          "valeur": 65000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Comme au taxi, on paie la distance : le texte envoyé et reçu. Une phrase ou un mail, c'est un petit trajet."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Résumer 100 pages, c'est un très long trajet, et le haut de gamme coûte plus cher à distance égale."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "texte": "L'historique et les pièces jointes comptent aussi : le compteur est caché, la facture peut surprendre."
+        }
+      ],
+      "note": "Valeurs inventées pour illustrer les écarts ; échelle logarithmique car ils dépassent 100 fois."
+    },
+    {
+      "type": "flux",
+      "titre": "Trier 300 mails par jour sans exploser la facture",
+      "noeuds": [
+        {
+          "nom": "Mails reçus",
+          "detail": "300 par jour"
+        },
+        {
+          "nom": "Petit modèle",
+          "detail": "tri par urgence"
+        },
+        {
+          "nom": "Modèle moyen",
+          "detail": "brouillons de réponse"
+        },
+        {
+          "nom": "Gros modèle",
+          "detail": "cas épineux seulement"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "300 mails de clients",
+          "texte": "Le support d'une PME reçoit 300 mails par jour. Tout envoyer au plus gros modèle ferait grimper coût et délais."
+        },
+        {
+          "actif": 1,
+          "objet": "urgent, normal, bas",
+          "texte": "Un petit modèle trie, vite et presque gratuitement. Avec des données clients, il peut tourner sur tes machines."
+        },
+        {
+          "actif": 2,
+          "objet": "brouillons",
+          "texte": "Un modèle moyen prépare les brouillons de réponse, que l'équipe relit."
+        },
+        {
+          "actif": 3,
+          "objet": "réclamation complexe",
+          "texte": "Seuls les cas difficiles montent au gros modèle : une brigade de cuisine, chacun à son poste."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Grand et petit modèle",
+      "definition": "On les distingue par le nombre de poids, les boutons de réglage : des centaines de milliards pour un grand, quelques milliards pour un petit.",
+      "exemple": "Le consultant senior pour une stratégie complexe, le stagiaire motivé pour trier cent mails."
+    },
+    {
+      "terme": "Modèle ouvert (poids ouverts)",
+      "definition": "Un modèle dont on télécharge les poids pour le faire tourner où l'on veut, sans recevoir la recette ni les données d'entraînement.",
+      "exemple": "La voiture qu'on achète : on choisit les options, mais l'entretien et le garage sont notre affaire."
+    },
+    {
+      "terme": "Modèle fermé",
+      "definition": "Un modèle utilisé par un site ou une application, qui reste chez son éditeur, libre de changer les conditions ou de le retirer.",
+      "exemple": "La voiture de location : on monte et ça roule, mais on ne voit pas le moteur."
+    },
+    {
+      "terme": "Modèle local",
+      "definition": "Un modèle téléchargé une fois, qui répond sur ta machine sans envoyer tes questions à personne, mais limité par ton matériel.",
+      "exemple": "La carte GPS hors ligne : elle guide sans réseau, mais ton portable est une cuisine d'appartement."
+    },
+    {
+      "terme": "Coût au token",
+      "definition": "Le prix dépend de la quantité de texte envoyée et reçue, et du niveau du modèle.",
+      "exemple": "Le taxi : résumer 100 pages est un long trajet, reformuler une phrase un trajet court."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Pour choisir un outil, quels quatre critères compares-tu, et quel est le compromis typique ?",
+      "reponse": "Qualité, coût, rapidité et confidentialité. On obtient rarement les quatre au maximum : un gros modèle est plus capable mais plus lent et plus cher, un petit est rapide et économique."
+    },
+    {
+      "question": "Qu'est-ce qu'un modèle ouvert, et quand l'héberger soi-même a-t-il du sens ?",
+      "reponse": "C'est un modèle dont on récupère les poids pour le faire tourner chez soi ou chez un prestataire. Cela a du sens pour la confidentialité ou l'indépendance, si l'on a le matériel et la compétence."
+    },
+    {
+      "question": "Pourquoi un petit modèle suffit-il souvent, et quand ne suffit-il pas ?",
+      "reponse": "Pour une tâche simple et répétitive (trier, reformuler, étiqueter), il est plus rapide et presque gratuit. Pour un raisonnement complexe ou un cas épineux, mieux vaut un gros modèle."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un modèle ouvert, c'est de l'open source : tout est public.",
+      "realite": "On reçoit surtout le produit fini, les poids, pas la recette complète ni les données d'entraînement. D'où « poids ouverts »."
+    },
+    {
+      "idee": "Un modèle local protège tout et vaut les meilleurs services en ligne.",
+      "realite": "Il garde tes questions chez toi, mais il est en général moins capable que les très gros modèles hébergés, et les versions compressées perdent un peu de qualité."
+    },
+    {
+      "idee": "Une IA européenne rend tout autonome et meilleure.",
+      "realite": "Puces, électricité et câbles ne sont pas forcément européens, et des acteurs américains restent parfois en avance. La souveraineté, c'est ne pas mettre tous ses œufs dans le même panier."
+    }
+  ],
+  "suite": "Cet épisode rappelle l'épisode 5 (Tes données et l'IA), l'épisode 10 (Les tokens) et l'épisode 13 (Pré-entraînement) ; il se prolonge avec l'épisode 21, Sécurité : arnaques, manipulations et injection de prompt."
+}

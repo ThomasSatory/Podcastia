@@ -1,0 +1,199 @@
+{
+  "essentiel": "Un modèle pré-entraîné prédit la suite d'une page web : à « Donne-moi une recette de crêpes », il écrit la suite d'un forum. Le <strong>post-entraînement</strong> fabrique l'assistant en trois temps. Le <strong>SFT</strong> apprend le rôle et le format. Les <strong>préférences</strong> (RLHF, ou <strong>DPO</strong> qui supprime juge et boucle) affinent les réponses. Le <strong>renforcement sur tâches vérifiables</strong> (récompense 1 ou 0, GRPO) fait émerger des modèles qui raisonnent plus longtemps.",
+  "scenes": [
+    {
+      "type": "probabilites",
+      "titre": "Pourquoi le SFT fait baisser la perte sur « Paris »",
+      "debut": "La capitale de la France est",
+      "choix": [
+        {
+          "mot": "Paris",
+          "p": 0.4
+        },
+        {
+          "mot": "Lyon",
+          "p": 0.25
+        },
+        {
+          "mot": "une",
+          "p": 0.2
+        },
+        {
+          "mot": "située",
+          "p": 0.15
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Avant le SFT, le modèle donne 40 % à « Paris » : la perte <code>−log p</code> vaut environ 0,92."
+        },
+        {
+          "tire": 0,
+          "texte": "Le SFT pousse la probabilité du bon token de la réponse, et d'elle seule : les tokens de l'instruction sont masqués."
+        },
+        {
+          "temperature": 0.5,
+          "tire": 0,
+          "texte": "Après quelques pas de gradient, « Paris » monte à 90 % : la perte tombe à environ 0,11."
+        }
+      ],
+      "note": "Cas jouet à un seul token ; 40 % puis 90 % viennent de l'épisode, les trois autres mots et leurs probabilités sont inventés."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment une boucle RLHF améliore les recettes de crêpes",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Politique",
+          "detail": "génère des recettes"
+        },
+        {
+          "nom": "Juge",
+          "detail": "modèle de récompense"
+        },
+        {
+          "nom": "Avantage",
+          "detail": "note − moyenne"
+        },
+        {
+          "nom": "PPO",
+          "detail": "ajuste, sous pénalité KL"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "2 recettes de crêpes",
+          "texte": "Pour un prompt, la politique (le modèle issu du SFT) génère plusieurs recettes."
+        },
+        {
+          "actif": 1,
+          "objet": "r = +2 et r = −1",
+          "texte": "Le modèle de récompense, entraîné sur des paires humaines, note chaque recette."
+        },
+        {
+          "actif": 2,
+          "objet": "+1,5 et −1,5",
+          "texte": "On retranche la moyenne (0,5) : cette baseline réduit la variance du gradient sans le biaiser."
+        },
+        {
+          "actif": 3,
+          "objet": "récompense = r − β·KL",
+          "texte": "PPO rend la première recette plus probable, la seconde moins. La pénalité KL garde le modèle près du SFT."
+        },
+        {
+          "actif": 0,
+          "objet": "politique mise à jour",
+          "texte": "La politique mise à jour génère de nouvelles recettes : un nouveau tour commence."
+        }
+      ],
+      "note": "Deux recettes pour la lisibilité ; en pratique, des dizaines de réponses par prompt."
+    },
+    {
+      "type": "barres",
+      "titre": "Ce que le DPO mesure : la marge entre préférée et rejetée",
+      "unite": "perte",
+      "barres": [
+        {
+          "nom": "Marge −1 (rejetée favorisée)",
+          "valeur": 1.31
+        },
+        {
+          "nom": "Marge 0 (indifférent)",
+          "valeur": 0.69
+        },
+        {
+          "nom": "Marge +1 (préférée favorisée)",
+          "valeur": 0.31
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            2
+          ],
+          "texte": "Log-ratios +0,5 et −0,5, β = 1 : marge 1, perte <code>−log σ(1) ≈ 0,31</code>."
+        },
+        {
+          "montre": [
+            1,
+            2
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Sans préférence, la marge est nulle : la perte vaut log 2 ≈ 0,69."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0
+          ],
+          "texte": "Si le modèle favorise la rejetée (marge −1), la perte monte à 1,31 : le gradient élargit l'écart."
+        }
+      ],
+      "note": "Log-ratios illustratifs ; sur de vraies séquences, ce sont des sommes sur des centaines de tokens."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "SFT (fine-tuning supervisé)",
+      "definition": "Entraînement sur des paires (instruction, bonne réponse), entropie croisée calculée sur les seuls tokens de la réponse.",
+      "exemple": "10⁴ à 10⁶ paires d'exemples."
+    },
+    {
+      "terme": "Chat template",
+      "definition": "Sérialisation de la conversation en tokens, avec marqueurs de rôle et token de fin de tour (EOS).",
+      "exemple": "Claude Code recolle tout l'historique en un prompt à chaque tour : le modèle est sans état."
+    },
+    {
+      "terme": "Modèle de récompense",
+      "definition": "Transformeur à tête scalaire qui apprend r(préférée) > r(rejetée) via <code>−log σ(r(A) − r(B))</code>, où r est le score et σ la sigmoïde.",
+      "exemple": "Écart de 2 : perte ≈ 0,13 ; écart de 0 : log 2 ≈ 0,69."
+    },
+    {
+      "terme": "GRPO / RL vérifiable",
+      "definition": "Renforcement où un vérificateur donne 1 ou 0 et où l'avantage se calcule par rapport à la moyenne d'un groupe de réponses.",
+      "exemple": "8 réponses, 2 correctes : avantages +0,75 et −0,25."
+    },
+    {
+      "terme": "Test-time compute",
+      "definition": "Calcul dépensé à l'inférence : chaque token de raisonnement est un passage complet dans le réseau.",
+      "exemple": "17 × 24 = 340 + 68 = 408, étape par étape."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quelles sont les étapes du post-entraînement et qu'apporte chacune ?",
+      "reponse": "Le SFT apprend le rôle et le format. Les préférences (RLHF ou DPO) classent les bonnes réponses entre elles. Le renforcement vérifiable optimise la justesse de la réponse finale."
+    },
+    {
+      "question": "Qu'est-ce que le DPO simplifie par rapport au RLHF classique ?",
+      "reponse": "Il supprime le modèle de récompense appris et la boucle PPO : un seul entraînement supervisé sur des paires, avec des log-ratios mesurés par rapport au modèle de référence, qui joue le rôle de la pénalité KL."
+    },
+    {
+      "question": "Pourquoi le renforcement vérifiable produit-il des modèles qui raisonnent plus longtemps ?",
+      "reponse": "Les réponses qui déroulent des étapes, vérifient et reviennent en arrière sont plus souvent correctes, donc mieux récompensées. Chaque token généré ajoute un passage de calcul."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le SFT apprend des connaissances au modèle.",
+      "realite": "Elles viennent du pré-entraînement (environ 10¹³ tokens contre 10⁴ à 10⁶ exemples). Le SFT enseigne style et format ; des réponses hors de portée poussent à répondre avec aplomb, source d'hallucinations."
+    },
+    {
+      "idee": "Le modèle distingue nativement système, utilisateur et outil.",
+      "realite": "Il ne voit que des tokens et ne respecte les rôles que statistiquement : d'où les injections de prompt, et une dégradation silencieuse si le gabarit d'inférence diffère de celui d'entraînement."
+    },
+    {
+      "idee": "Un modèle de raisonnement a été programmé pour réfléchir.",
+      "realite": "Vérification et retour en arrière émergent du RL vérifiable. La chaîne de pensée n'est pas forcément fidèle au calcul interne, et coûte latence et tokens."
+    }
+  ],
+  "suite": "Cet épisode prolonge le 10 (Le pré-entraînement et les lois d'échelle), qui a produit le modèle brut ; le 12 (Plus grand, plus long : mixture of experts et contexte long) montre comment l'agrandir sans activer tous les paramètres."
+}

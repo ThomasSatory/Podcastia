@@ -1,0 +1,242 @@
+{
+  "essentiel": "A network learns by repeating one step: estimate the gradient of the loss on a <strong>mini-batch</strong>, then move the weights in the opposite direction, by a length set by the <strong>learning rate</strong>. Too small, and you make no progress; too large, and it diverges. <strong>Adam</strong> smooths the direction and normalizes the step size per parameter; <strong>AdamW</strong> takes weight decay out of that computation. <strong>Overfitting</strong> shows up when you compare the training and validation losses, and is fought with early stopping, dropout and L2.",
+  "suite": "This episode builds on episode 1, “From the perceptron to the deep network” (loss, gradient, chain rule); episode 3, “Everything is a tensor: matrices, GPUs and frameworks”, shows how these computations run on a GPU.",
+  "notions": [
+    {
+      "terme": "Mini-batch",
+      "definition": "A bundle of 32 to 256 examples whose averaged gradient estimates the full gradient, unbiased but noisy by a factor of 1/√size.",
+      "exemple": "Quadrupling the batch only halves the noise."
+    },
+    {
+      "terme": "Learning rate and warmup",
+      "definition": "The rate sets the step length; warmup raises it from nearly 0 to its target over the first steps.",
+      "exemple": "With a rate of 0.5, w jumps to 12, then −24, −90: divergence."
+    },
+    {
+      "terme": "Adam / AdamW",
+      "definition": "Moving average of the gradients divided by the square root of the mean of the squares; AdamW applies <code>w ← w − lr·λ·w</code> separately (lr: rate, λ: decay strength).",
+      "exemple": "Gradient at 4 or at 0.004: step on the order of the rate."
+    },
+    {
+      "terme": "Training, validation, test",
+      "definition": "Three sets: gradients, then choice of hyperparameters and stopping point, then a final measurement looked at only once.",
+      "exemple": "20 configurations tried: 7% validation error, 8.1% on test."
+    },
+    {
+      "terme": "Overfitting",
+      "definition": "The model fits the training noise: the error drops there but rises on new data.",
+      "exemple": "Degree-4 polynomial through five points: zero error, wrong on a sixth."
+    },
+    {
+      "terme": "Dropout and L2",
+      "definition": "Dropout switches off random neurons (survivors × 1/(1−p)); L2 adds <code>λ·Σw<sup>2</sup></code> to the loss.",
+      "exemple": "Dropout 50%: (2, 4, 6, 8) becomes (0, 8, 0, 16). L2: cost 0.11 versus 0.60."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Which symptoms reveal a learning rate that is too large or too small, or a batch that is too small?",
+      "reponse": "Rate too large: the loss oscillates or blows up (NaN). Too small: it barely goes down. Batch too small: noisy gradient, unstable loss."
+    },
+    {
+      "question": "What does Adam add to plain gradient descent?",
+      "reponse": "A smoothing of the direction (first moment) and a normalization of the step by the square root of the mean of the squares (second moment), hence a step adapted to each parameter. Cost: two extra numbers per weight."
+    },
+    {
+      "question": "The training loss goes down, the validation loss has been rising for 2,000 steps. What do you conclude?",
+      "reponse": "Overfitting: the gap is widening. Go back to the weights from the validation minimum (early stopping) and add dropout or L2."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Zero training error proves the model is excellent.",
+      "realite": "It can signal memorization: the degree-4 polynomial passes through the five points and misses the sixth. Only validation counts."
+    },
+    {
+      "idee": "A batch four times larger makes the gradient four times more reliable.",
+      "realite": "The noise falls as 1/√size: only halved. The size is often dictated by GPU memory."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "descente",
+      "titre": "Why the learning rate decides everything",
+      "axe": "weight value w",
+      "hauteur": "loss (w·x − y)²",
+      "etapes": [
+        {
+          "texte": "Target y = 3x, example (x=2, y=6), w=0: loss 36, gradient −24. The right value is w=3."
+        },
+        {
+          "pas": "petit",
+          "texte": "Rate 0.0001: w moves only 0.0024 per step. It converges, but takes forever."
+        },
+        {
+          "pas": "grand",
+          "texte": "Rate 0.5: w jumps to 12, then −24, then −90. Every step overcorrects: divergence."
+        },
+        {
+          "pas": "bon",
+          "texte": "Rate 0.01: w goes to 0.24, then 0.461. The gradient shrinks near the bottom, and so do the steps."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Why Adam moves at the same speed despite unequal gradients",
+      "unite": "steps, in multiples of the rate",
+      "barres": [
+        {
+          "nom": "Gradients 4, −4, 4, −4",
+          "valeur": 0.05
+        },
+        {
+          "nom": "Gradients 4, 4, 4, 4",
+          "valeur": 1
+        },
+        {
+          "nom": "Gradients at 0.004, Adam",
+          "valeur": 1
+        },
+        {
+          "nom": "Gradients at 0.004, plain descent",
+          "valeur": 0.001
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "The moving average of the gradients oscillates around 0 if the sign alternates: tiny step. Stable direction: big step."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "We divide by the square root of the mean of the squares: at 0.004 as at 4, the step stays on the order of the rate."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "accent": [
+            3
+          ],
+          "texte": "Plain descent follows the gradient's scale: a thousand times smaller, a thousand times slower."
+        }
+      ],
+      "note": "Illustrative values, without Adam's bias correction; the 0.05 bar is approximate."
+    },
+    {
+      "type": "courbe",
+      "titre": "Reading two curves to spot overfitting",
+      "illustratif": true,
+      "x": {
+        "nom": "training step"
+      },
+      "y": {
+        "nom": "loss"
+      },
+      "series": [
+        {
+          "nom": "training",
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              10,
+              0.55
+            ],
+            [
+              20,
+              0.33
+            ],
+            [
+              30,
+              0.2
+            ],
+            [
+              40,
+              0.12
+            ],
+            [
+              50,
+              0.07
+            ],
+            [
+              60,
+              0.04
+            ]
+          ]
+        },
+        {
+          "nom": "validation",
+          "points": [
+            [
+              0,
+              1.02
+            ],
+            [
+              10,
+              0.62
+            ],
+            [
+              20,
+              0.42
+            ],
+            [
+              30,
+              0.37
+            ],
+            [
+              40,
+              0.43
+            ],
+            [
+              50,
+              0.55
+            ],
+            [
+              60,
+              0.7
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "The training loss keeps going down forever."
+        },
+        {
+          "jusqua": 30,
+          "texte": "At first the validation loss goes down with it: the model is learning the underlying pattern."
+        },
+        {
+          "texte": "Then it climbs back up while training keeps dropping: the model is memorizing noise."
+        },
+        {
+          "repere": {
+            "x": 30,
+            "nom": "early stop here"
+          },
+          "texte": "We keep the weights from the validation minimum, like reverting to the last healthy commit."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "essentiel": "An image-generating AI has learned to <strong>remove noise</strong>: millions of photos were damaged with snow, then it learned the reverse path. To create, it starts from randomly drawn snow and cleans it up in dozens of steps, from blurry masses to fine details. Your text guides it at every step, but only statistically: numbers, positions and negations are often missed. Video follows the same principle, with the added difficulty of keeping frames consistent. Realism is improving fast: appearance alone can no longer be trusted.",
+  "suite": "This episode builds on episode 6 (Learning from examples: machine learning) and episode 11 (Embeddings: meaning becomes a map), and continues with episode 19 (Seeing, listening, speaking: multimodal AI).",
+  "notions": [
+    {
+      "terme": "Diffusion",
+      "definition": "A technique where the AI learns to remove noise from an image, then uses that skill to create one.",
+      "exemple": "Like replaying in reverse a drop of ink dispersing in a glass of water."
+    },
+    {
+      "terme": "Noise",
+      "definition": "Random dots carrying no information: the starting point of generation.",
+      "exemple": "The snow on an old TV with no signal."
+    },
+    {
+      "terme": "Step-by-step denoising",
+      "definition": "Cleaning up noise in dozens of small steps, from big blurry masses to fine details.",
+      "exemple": "The sculptor roughs out the silhouette before carving the eyelashes."
+    },
+    {
+      "terme": "Text guidance",
+      "definition": "At each step, the AI picks the version closest to the written prompt.",
+      "exemple": "The taxi told \"take me to the station\": every intersection becomes a guided choice."
+    },
+    {
+      "terme": "Deepfake",
+      "definition": "Voice, face or video generated to convincingly imitate someone.",
+      "exemple": "A fake video call from the boss demanding an urgent transfer."
+    },
+    {
+      "terme": "Watermark",
+      "definition": "A mark, sometimes invisible, that signals an image's origin or that it was generated.",
+      "exemple": "The logo across a stock photo."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How does the AI learn to generate images, and why is every draw different?",
+      "reponse": "It learns to remove noise: photos were damaged with snow, and it learns the reverse path. It starts from randomly drawn snow, so every attempt gives a different image."
+    },
+    {
+      "question": "How does text guide the image produced, and what does it easily miss?",
+      "reponse": "At each cleaning step, the AI picks the version that comes closest to your text. But it is statistical: numbers, positions and negations (\"no onions\") are often forgotten."
+    },
+    {
+      "question": "What clues give away a generated image, and why aren't they enough?",
+      "reponse": "Hands with extra fingers, unreadable text on a sign, odd reflections. But these flaws shrink with every version. A watermark, for its part, disappears with a crop or a screenshot."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The AI finds the image hidden in the snow.",
+      "realite": "Nothing is hidden: everything comes from what it has learned. It produces a plausible image, never a recovered one."
+    },
+    {
+      "idee": "An image without a watermark is necessarily authentic.",
+      "realite": "A watermark can be cropped out or vanish, and the absence of a certificate proves nothing. Check through another channel."
+    },
+    {
+      "idee": "A precise text guarantees the requested image.",
+      "realite": "A precise request helps, but numbers, positions and negations are still poorly respected, and two identical attempts give two different images."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "bruit",
+      "titre": "How a photo emerges from a screen of snow",
+      "image": "chat",
+      "etapes": [
+        {
+          "bruit": 1,
+          "texte": "Start: TV snow, random dots. No image is hidden inside."
+        },
+        {
+          "bruit": 0.8,
+          "texte": "First pass: a little noise is removed. A big orange blotch on a blue background begins to show."
+        },
+        {
+          "bruit": 0.5,
+          "texte": "The masses take shape: a cat and a sofa, still blurry. The text steers every choice."
+        },
+        {
+          "bruit": 0.2,
+          "texte": "Ears and whiskers appear: now we move on to fine details."
+        },
+        {
+          "bruit": 0,
+          "texte": "After ten to fifty steps, the photo is sharp. Different snow would give a different cat."
+        }
+      ],
+      "note": "The number of steps varies by tool; the order of big masses first, then details, is the one used in the episode."
+    },
+    {
+      "type": "flux",
+      "titre": "Why your sentence changes the image produced",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Snow",
+          "detail": "random dots"
+        },
+        {
+          "nom": "Clean up",
+          "detail": "a bit of noise"
+        },
+        {
+          "nom": "Check",
+          "detail": "the requested text"
+        },
+        {
+          "nom": "Sharper image"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "randomly drawn snow",
+          "texte": "We start from randomly drawn snow: that's why every attempt is different."
+        },
+        {
+          "actif": 1,
+          "objet": "several possible versions",
+          "texte": "The AI considers several plausible ways of cleaning up this snow."
+        },
+        {
+          "actif": 2,
+          "objet": "a ginger cat on a blue sofa",
+          "texte": "It compares them with the prompt and picks the version that comes closest, like a taxi at every intersection."
+        },
+        {
+          "actif": 3,
+          "objet": "orange blotch on a blue background",
+          "texte": "Result: a slightly less noisy image, closer to the text."
+        },
+        {
+          "actif": 1,
+          "objet": "another round",
+          "texte": "We start over with this image: dozens of rounds, until the final photo."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "A video is a notebook of pages that must look alike",
+      "noeuds": [
+        {
+          "nom": "Page 1",
+          "detail": "red car"
+        },
+        {
+          "nom": "Page 2",
+          "detail": "must stay red"
+        },
+        {
+          "nom": "Pages 3 to 240"
+        },
+        {
+          "nom": "10 s clip",
+          "detail": "240 frames"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "red car",
+          "texte": "A video is about 24 frames per second, like a flip-book."
+        },
+        {
+          "actif": 1,
+          "objet": "still red?",
+          "texte": "The real challenge: the next page must look like the previous one, otherwise the car changes color."
+        },
+        {
+          "actif": 2,
+          "objet": "face, shadows, objects",
+          "texte": "Everything must stay consistent over hundreds of pages, with no pre-set plan."
+        },
+        {
+          "actif": 3,
+          "objet": "240 pages computed",
+          "texte": "Ten seconds means 240 frames to compute: clips are short and costly."
+        }
+      ]
+    }
+  ]
+}
