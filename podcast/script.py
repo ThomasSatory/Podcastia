@@ -44,7 +44,8 @@ STYLE_RULES = """Règles d'écriture (le texte sera lu par une synthèse vocale)
 - Respiration : l'auditeur doit avoir le temps d'assimiler. Après une explication importante, laisse un personnage reformuler
   en une phrase simple ou réagir brièvement avant de passer à la suite ; n'enchaîne jamais deux idées nouvelles d'affilée.
   Ajoute "pause": secondes (entre 1 et 2) sur la réplique qui SUIT un moment à digérer : une explication clé, une question posée
-  à l'auditeur pour qu'il réfléchisse, ou le passage à une nouvelle partie. Une pause toutes les 45 secondes environ au plus
+  à l'auditeur pour qu'il réfléchisse, ou le passage à une nouvelle partie. Jamais entre la question d'un personnage
+  et la réponse d'un autre, ni avant une simple approbation (« Exactement »). Une pause toutes les 45 secondes environ au plus
   (à peu près une réplique sur huit), jamais deux de suite.
 - Termine par un récapitulatif rapide en trois idées à retenir."""
 
@@ -245,11 +246,18 @@ def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: di
    chacune, un peu plus pour la plus importante. Relie celles qui se répondent. La chercheuse qui nuance distingue ce qui est
    établi de ce qui est seulement annoncé. Nomme à l'oral la source de chaque nouvelle, et dis une fois que cette sélection
    s'appuie sur la veille de Fellow News.
-   N'affirme que ce qui est dans les textes fournis : ni chiffre, ni date, ni citation, ni réaction ajoutés.""")
+   N'affirme que ce qui est dans les textes fournis : ni chiffre, ni date, ni citation, ni réaction ajoutés.
+   Si une nouvelle porte sur quelque chose qui existait déjà avant cette semaine, dis depuis quand.""")
     if papers:
         parties.append("""Pour chaque papier : si une notion de base nécessaire n'est pas dans la liste des notions connues, l'expliquer d'abord simplement (1 à 3 minutes).
    Puis : le problème, l'idée clé, comment ça marche, les résultats, les limites (rôle de la chercheuse qui nuance),
-   et ce que ça change concrètement pour l'auditeur : dans les outils qu'il utilise, dans son travail, dans ce qu'on peut attendre de l'IA.""")
+   et ce que ça change concrètement pour l'auditeur : dans les outils qu'il utilise, dans son travail, dans ce qu'on peut attendre de l'IA.
+   Chiffres : deux au plus par papier, les plus parlants, arrondis et ramenés à une image simple (« une fois sur deux »).
+   Les autres résultats se disent sans chiffre : l'auditeur écoute, il ne peut pas relire.""")
+    if actus and papers:
+        parties[-1] += """
+   Marque nettement le passage de l'actualité aux papiers : une phrase de transition, avec une "pause" de 2 secondes.
+   Le fil rouge du plan ne sert qu'aux papiers : ne l'annonce pas en ouverture de l'épisode, présente-le à ce moment-là."""
     deroule = "\n".join(f"{i}. {t}" for i, t in enumerate(
         [f"Accroche courte et annonce du programme : {annonce}.", *parties, "Conclusion."], 1))
     sources = "\n\n".join(

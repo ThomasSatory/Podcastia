@@ -201,7 +201,10 @@ def cmd_weekly(args, cfg) -> int:
     def fr() -> dict:
         # Les exemples servent à expliquer les notions des papiers ; l'actualité se raconte sans.
         plan = _plan(slug, f"les papiers de recherche IA de la semaine ({periode})", [], cfg, _resumes(papers)) if papers else None
-        return write_daily(papers, C.known_concepts(), cfg, semaine=periode, plan=plan, actus=actus)
+        script = write_daily(papers, C.known_concepts(), cfg, semaine=periode, plan=plan, actus=actus)
+        # « L'essentiel » d'un script précédent de la même semaine (un essai, --force) ne vaut plus.
+        (C.SCRIPTS_DIR / f"{slug}.essentiel.json").unlink(missing_ok=True)
+        return script
     scripts = _scripts(slug, langs, False, fr, cfg)
     if args.script_only:
         # « L'essentiel » aussi, pour relire l'ensemble avant l'audio (gardé et réutilisé ensuite).
