@@ -101,7 +101,7 @@
     {
       "type": "barres",
       "titre": "One query weighs little, but millions make it huge",
-      "unite": "relative order of magnitude",
+      "unite": "× one query",
       "log": true,
       "illustratif": true,
       "barres": [

@@ -58,38 +58,57 @@
   ],
   "scenes": [
     {
-      "type": "probabilites",
+      "type": "barres",
       "titre": "Why SFT lowers the loss on \"Paris\"",
-      "debut": "The capital of France is",
-      "choix": [
+      "unite": "%",
+      "max": 100,
+      "barres": [
         {
-          "mot": "Paris",
-          "p": 0.4
+          "nom": "Paris",
+          "valeur": 40
         },
         {
-          "mot": "Lyon",
-          "p": 0.25
+          "nom": "Lyon",
+          "valeur": 25
         },
         {
-          "mot": "a",
-          "p": 0.2
+          "nom": "a",
+          "valeur": 20
         },
         {
-          "mot": "located",
-          "p": 0.15
+          "nom": "located",
+          "valeur": 15
         }
       ],
       "etapes": [
         {
+          "accent": [
+            0
+          ],
           "texte": "Before SFT, the model gives \"Paris\" 40%: the loss <code>−log p</code> is about 0.92."
         },
         {
-          "tire": 0,
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            65,
+            15,
+            12,
+            8
+          ],
           "texte": "SFT pushes up the probability of the correct token in the answer, and only that one: the instruction tokens are masked."
         },
         {
-          "temperature": 0.5,
-          "tire": 0,
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            90,
+            4,
+            3,
+            3
+          ],
           "texte": "After a few gradient steps, \"Paris\" rises to 90%: the loss drops to about 0.11."
         }
       ],

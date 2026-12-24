@@ -154,6 +154,10 @@
               -4
             ],
             [
+              -0.5,
+              -4
+            ],
+            [
               0,
               -1
             ],
@@ -191,7 +195,7 @@
           "texte": "For x = 2: 5 then 11, same as the line. On the left, the curve bends: it has an elbow."
         }
       ],
-      "note": "Exact values from the example, plotted at integer x."
+      "note": "Exact values from the example, plotted at integer x and at the elbow, x = -0.5."
     },
     {
       "type": "reseau",

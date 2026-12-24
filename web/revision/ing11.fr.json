@@ -2,38 +2,57 @@
   "essentiel": "Un modèle pré-entraîné prédit la suite d'une page web : à « Donne-moi une recette de crêpes », il écrit la suite d'un forum. Le <strong>post-entraînement</strong> fabrique l'assistant en trois temps. Le <strong>SFT</strong> apprend le rôle et le format. Les <strong>préférences</strong> (RLHF, ou <strong>DPO</strong> qui supprime juge et boucle) affinent les réponses. Le <strong>renforcement sur tâches vérifiables</strong> (récompense 1 ou 0, GRPO) fait émerger des modèles qui raisonnent plus longtemps.",
   "scenes": [
     {
-      "type": "probabilites",
+      "type": "barres",
       "titre": "Pourquoi le SFT fait baisser la perte sur « Paris »",
-      "debut": "La capitale de la France est",
-      "choix": [
+      "unite": "%",
+      "max": 100,
+      "barres": [
         {
-          "mot": "Paris",
-          "p": 0.4
+          "nom": "Paris",
+          "valeur": 40
         },
         {
-          "mot": "Lyon",
-          "p": 0.25
+          "nom": "Lyon",
+          "valeur": 25
         },
         {
-          "mot": "une",
-          "p": 0.2
+          "nom": "une",
+          "valeur": 20
         },
         {
-          "mot": "située",
-          "p": 0.15
+          "nom": "située",
+          "valeur": 15
         }
       ],
       "etapes": [
         {
+          "accent": [
+            0
+          ],
           "texte": "Avant le SFT, le modèle donne 40 % à « Paris » : la perte <code>−log p</code> vaut environ 0,92."
         },
         {
-          "tire": 0,
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            65,
+            15,
+            12,
+            8
+          ],
           "texte": "Le SFT pousse la probabilité du bon token de la réponse, et d'elle seule : les tokens de l'instruction sont masqués."
         },
         {
-          "temperature": 0.5,
-          "tire": 0,
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            90,
+            4,
+            3,
+            3
+          ],
           "texte": "Après quelques pas de gradient, « Paris » monte à 90 % : la perte tombe à environ 0,11."
         }
       ],

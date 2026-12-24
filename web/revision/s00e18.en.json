@@ -73,15 +73,15 @@
         },
         {
           "bruit": 0.8,
-          "texte": "First pass: a little noise is removed. A big orange blotch on a blue background begins to show."
+          "texte": "First pass: a little noise is removed. A big reddish-brown blotch on a light background begins to show."
         },
         {
           "bruit": 0.5,
-          "texte": "The masses take shape: a cat and a sofa, still blurry. The text steers every choice."
+          "texte": "The masses take shape: a head and two ears, still blurry. The text steers every choice."
         },
         {
           "bruit": 0.2,
-          "texte": "Ears and whiskers appear: now we move on to fine details."
+          "texte": "Eyes and whiskers appear: now we move on to fine details."
         },
         {
           "bruit": 0,

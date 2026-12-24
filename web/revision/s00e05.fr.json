@@ -114,7 +114,8 @@
         },
         {
           "role": "piege",
-          "texte": "« Le seul fabricant de chaussures de Romans, qui change de fournisseur après un incendie » reste identifiable."
+          "texte": "« Le seul fabricant de chaussures de Romans, qui change de fournisseur après un incendie » reste identifiable.",
+          "nom": "Contexte trop précis"
         }
       ],
       "etapes": [

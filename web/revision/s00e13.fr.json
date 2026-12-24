@@ -77,7 +77,6 @@
       "y": {
         "nom": "erreur du modèle"
       },
-      "log": true,
       "series": [
         {
           "nom": "erreur de prédiction",

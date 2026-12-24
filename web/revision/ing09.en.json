@@ -151,7 +151,7 @@
     {
       "type": "barres",
       "titre": "Why cut the tail: top-k versus top-p",
-      "unite": "probability (%)",
+      "unite": "%",
       "max": 100,
       "barres": [
         {

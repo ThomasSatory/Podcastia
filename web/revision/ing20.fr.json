@@ -102,7 +102,7 @@
               1
             ]
           ],
-          "texte": "Deux tranches ne bougent presque pas : la moyenne globale reste proche de 90 %."
+          "texte": "Deux tranches ne bougent presque pas. Si les questions ambiguës sont rares, la moyenne globale reste proche de 90 %."
         },
         {
           "cellules": [
@@ -227,5 +227,5 @@
       "realite": "Il est stochastique et biaisé (position, longueur, auto-préférence). Ces biais varient selon le modèle et la tâche : il faut les mesurer chez soi."
     }
   ],
-  "suite": "Cet épisode s'appuie sur l'épisode 18 (RAG : recherche vectorielle et BM25) et l'épisode 19 (Tool use, MCP et agents : ce qui se passe côté modèle) ; l'épisode 21, « Prompt, RAG ou fine-tuning : choisir son levier », utilise ces mesures pour choisir quoi modifier."
+  "suite": "Cet épisode s'appuie sur l'épisode 18 (Une RAG de bout en bout) et l'épisode 19 (Tool use, MCP et agents : ce qui se passe côté modèle) ; l'épisode 21, « Prompt, RAG ou fine-tuning : choisir son levier », utilise ces mesures pour choisir quoi modifier."
 }

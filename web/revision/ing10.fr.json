@@ -108,12 +108,13 @@
       "titre": "Pourquoi on peut prévoir la perte avant de payer",
       "illustratif": true,
       "x": {
-        "nom": "calcul (FLOPs, échelle log)"
+        "nom": "calcul (FLOPs, échelle log)",
+        "log": true
       },
       "y": {
-        "nom": "perte réductible (échelle log)"
+        "nom": "perte réductible (échelle log)",
+        "log": true
       },
-      "log": true,
       "series": [
         {
           "nom": "petits modèles mesurés",

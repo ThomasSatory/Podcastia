@@ -12,15 +12,15 @@
         },
         {
           "bruit": 0.8,
-          "texte": "Première passe : un peu de bruit est retiré. Une grande tache orange sur fond bleu s'annonce."
+          "texte": "Première passe : un peu de bruit est retiré. Une grande tache rousse sur fond clair s'annonce."
         },
         {
           "bruit": 0.5,
-          "texte": "Les masses prennent forme : un chat et un canapé, encore flous. Le texte oriente chaque choix."
+          "texte": "Les masses prennent forme : une tête et deux oreilles, encore floues. Le texte oriente chaque choix."
         },
         {
           "bruit": 0.2,
-          "texte": "Les oreilles et les moustaches apparaissent : on passe aux détails fins."
+          "texte": "Les yeux et les moustaches apparaissent : on passe aux détails fins."
         },
         {
           "bruit": 0,

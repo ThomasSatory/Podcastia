@@ -93,6 +93,10 @@
               -4
             ],
             [
+              -0.5,
+              -4
+            ],
+            [
               0,
               -1
             ],
@@ -130,7 +134,7 @@
           "texte": "Pour x = 2 : 5 puis 11, comme la droite. À gauche, la courbe plie : elle a un coude."
         }
       ],
-      "note": "Valeurs exactes de l'exemple, tracées sur les x entiers."
+      "note": "Valeurs exactes de l'exemple, tracées sur les x entiers et au coude, x = -0,5."
     },
     {
       "type": "reseau",

@@ -135,20 +135,20 @@
       "points": [
         {
           "nom": "word \"dog\"",
-          "x": 85,
-          "y": 15,
+          "x": 64,
+          "y": 20,
           "groupe": 0
         },
         {
           "nom": "photo of a dog",
-          "x": 80,
-          "y": 25,
+          "x": 52,
+          "y": 36,
           "groupe": 0
         },
         {
           "nom": "golden retriever photo",
-          "x": 70,
-          "y": 12,
+          "x": 74,
+          "y": 8,
           "groupe": 0
         },
         {
@@ -213,11 +213,11 @@
       "barres": [
         {
           "nom": "a photo of a dog",
-          "valeur": 0.1
+          "valeur": 0
         },
         {
           "nom": "a photo of a cat",
-          "valeur": 99.9
+          "valeur": 100
         },
         {
           "nom": "a photo of a horse",
@@ -236,11 +236,11 @@
             2
           ],
           "valeurs": [
-            38,
-            34,
-            28
+            32,
+            37,
+            31
           ],
-          "texte": "Raw cosines 0.18; 0.31; 0.12: a direct softmax gives almost a tie, with the cat at only 34%."
+          "texte": "Raw cosines 0.18; 0.31; 0.12: a direct softmax gives almost a tie, with the cat at only 37%."
         },
         {
           "montre": [
@@ -252,14 +252,14 @@
             1
           ],
           "valeurs": [
-            0.1,
-            99.9,
+            0,
+            100,
             0
           ],
           "texte": "Multiplied by 100: 18; 31; 12. The gap of 13 goes through the exponential: the cat exceeds 99.9%."
         }
       ],
-      "note": "Values in the 2nd step are approximate; the last one rounds the actual result (dog about 0.2%, horse about 0%)."
+      "note": "Rounded percentages; after the factor of 100, the dog drops to about 0.0002%."
     }
   ]
 }

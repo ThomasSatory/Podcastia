@@ -165,12 +165,13 @@
       "titre": "Why we can predict the loss before paying",
       "illustratif": true,
       "x": {
-        "nom": "compute (FLOPs, log scale)"
+        "nom": "compute (FLOPs, log scale)",
+        "log": true
       },
       "y": {
-        "nom": "reducible loss (log scale)"
+        "nom": "reducible loss (log scale)",
+        "log": true
       },
-      "log": true,
       "series": [
         {
           "nom": "measured small models",

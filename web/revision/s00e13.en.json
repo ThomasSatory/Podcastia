@@ -133,7 +133,6 @@
       "y": {
         "nom": "model error"
       },
-      "log": true,
       "series": [
         {
           "nom": "prediction error",

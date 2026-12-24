@@ -168,37 +168,55 @@
       "note": "Illustrative weights; only the triangular pattern is exact."
     },
     {
-      "type": "attention",
+      "type": "barres",
       "titre": "How the decoder looks up the verb in the source",
-      "mots": [
-        "Le",
-        "chat",
-        "dort"
+      "unite": "% of the mix",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "Le",
+          "valeur": 5
+        },
+        {
+          "nom": "chat",
+          "valeur": 15
+        },
+        {
+          "nom": "dort",
+          "valeur": 80
+        }
       ],
       "etapes": [
         {
+          "montre": [],
           "texte": "The encoder has read “Le chat dort”. The decoder has written “The cat” and must choose the next word."
         },
         {
-          "de": 0,
-          "poids": [
-            0.05,
-            0.15,
-            0.8
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
           ],
           "texte": "Its query Q (“the verb of the source”) is compared with the encoder's keys K: “dort” weighs 0.80."
         },
         {
-          "de": 0,
-          "poids": [
-            0.05,
-            0.15,
-            0.8
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0,
+            1,
+            2
           ],
           "texte": "Result: <code>0.05·V<sub>Le</sub> + 0.15·V<sub>chat</sub> + 0.80·V<sub>dort</sub></code>, a soft JOIN. The decoder outputs “sleeps”."
         }
       ],
-      "note": "Weights made up for the example; Q comes from the decoder, K and V from the encoder. The starting point “de” represents the decoder's position, not a word of the source."
+      "note": "Weights made up for the example; Q comes from the decoder, K and V from the encoder."
     },
     {
       "type": "flux",

@@ -208,7 +208,7 @@
     {
       "terme": "Rappel à k",
       "definition": "Part des questions dont le bon chunk figure parmi les k premiers résultats.",
-      "exemple": "Un rappel à 100 de 78 % : 22 % des échecs sont joués avant que le modèle lise."
+      "exemple": "Un rappel à 100 de 78 % : 22 % des questions sont perdues avant que le modèle lise."
     }
   ],
   "questions": [

@@ -79,20 +79,20 @@
       "points": [
         {
           "nom": "mot « chien »",
-          "x": 85,
-          "y": 15,
+          "x": 64,
+          "y": 20,
           "groupe": 0
         },
         {
           "nom": "photo de chien",
-          "x": 80,
-          "y": 25,
+          "x": 52,
+          "y": 36,
           "groupe": 0
         },
         {
           "nom": "photo golden retriever",
-          "x": 70,
-          "y": 12,
+          "x": 74,
+          "y": 8,
           "groupe": 0
         },
         {
@@ -157,11 +157,11 @@
       "barres": [
         {
           "nom": "a photo of a dog",
-          "valeur": 0.1
+          "valeur": 0
         },
         {
           "nom": "a photo of a cat",
-          "valeur": 99.9
+          "valeur": 100
         },
         {
           "nom": "a photo of a horse",
@@ -180,11 +180,11 @@
             2
           ],
           "valeurs": [
-            38,
-            34,
-            28
+            32,
+            37,
+            31
           ],
-          "texte": "Cosinus bruts 0,18 ; 0,31 ; 0,12 : un softmax direct donne presque une égalité, le chat n'étant qu'à 34 %."
+          "texte": "Cosinus bruts 0,18 ; 0,31 ; 0,12 : un softmax direct donne presque une égalité, le chat n'étant qu'à 37 %."
         },
         {
           "montre": [
@@ -196,14 +196,14 @@
             1
           ],
           "valeurs": [
-            0.1,
-            99.9,
+            0,
+            100,
             0
           ],
           "texte": "Multipliés par 100 : 18 ; 31 ; 12. L'écart de 13 passe dans l'exponentielle : le chat dépasse 99,9 %."
         }
       ],
-      "note": "Valeurs de la 2e étape approximatives ; la dernière arrondit le résultat réel (dog environ 0,2 %, horse environ 0 %)."
+      "note": "Pourcentages arrondis ; après le facteur 100, le chien tombe à environ 0,0002 %."
     }
   ],
   "notions": [

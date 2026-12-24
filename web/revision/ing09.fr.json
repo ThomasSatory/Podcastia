@@ -94,7 +94,7 @@
     {
       "type": "barres",
       "titre": "Pourquoi couper la traîne : top-k contre top-p",
-      "unite": "probabilité (%)",
+      "unite": "%",
       "max": 100,
       "barres": [
         {

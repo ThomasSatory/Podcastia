@@ -170,7 +170,8 @@
         },
         {
           "role": "piege",
-          "texte": "\"The only shoe manufacturer in Romans, which is changing suppliers after a fire\" is still identifiable."
+          "texte": "\"The only shoe manufacturer in Romans, which is changing suppliers after a fire\" is still identifiable.",
+          "nom": "Too much context"
         }
       ],
       "etapes": [

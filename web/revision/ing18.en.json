@@ -30,7 +30,7 @@
     {
       "terme": "Recall at k",
       "definition": "Share of questions whose right chunk appears among the top k results.",
-      "exemple": "A recall at 100 of 78%: 22% of failures are decided before the model reads anything."
+      "exemple": "A recall at 100 of 78%: 22% of questions are lost before the model reads anything."
     }
   ],
   "questions": [

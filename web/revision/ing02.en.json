@@ -10,7 +10,7 @@
     {
       "terme": "Learning rate and warmup",
       "definition": "The rate sets the step length; warmup raises it from nearly 0 to its target over the first steps.",
-      "exemple": "With a rate of 0.5, w jumps to 12, then −24, −90: divergence."
+      "exemple": "With a rate of 0.5, w jumps to 12, then −24, 84: divergence."
     },
     {
       "terme": "Adam / AdamW",
@@ -73,7 +73,7 @@
         },
         {
           "pas": "grand",
-          "texte": "Rate 0.5: w jumps to 12, then −24, then −90. Every step overcorrects: divergence."
+          "texte": "Rate 0.5: w jumps to 12, then −24, then 84. Every step overcorrects: divergence."
         },
         {
           "pas": "bon",

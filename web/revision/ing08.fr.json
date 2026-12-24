@@ -112,37 +112,55 @@
       "note": "Poids illustratifs ; seul le motif triangulaire est exact."
     },
     {
-      "type": "attention",
+      "type": "barres",
       "titre": "Comment le décodeur va chercher le verbe dans la source",
-      "mots": [
-        "The",
-        "cat",
-        "sleeps"
+      "unite": "% du mélange",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "The",
+          "valeur": 5
+        },
+        {
+          "nom": "cat",
+          "valeur": 15
+        },
+        {
+          "nom": "sleeps",
+          "valeur": 80
+        }
       ],
       "etapes": [
         {
+          "montre": [],
           "texte": "L'encodeur a lu « The cat sleeps ». Le décodeur a écrit « Le chat » et doit choisir le mot suivant."
         },
         {
-          "de": 0,
-          "poids": [
-            0.05,
-            0.15,
-            0.8
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
           ],
           "texte": "Sa requête Q (« le verbe de la source ») est comparée aux clés K de l'encodeur : « sleeps » pèse 0,80."
         },
         {
-          "de": 0,
-          "poids": [
-            0.05,
-            0.15,
-            0.8
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0,
+            1,
+            2
           ],
           "texte": "Résultat : <code>0,05·V<sub>The</sub> + 0,15·V<sub>cat</sub> + 0,80·V<sub>sleeps</sub></code>, un JOIN doux. Le décodeur sort « dort »."
         }
       ],
-      "note": "Poids inventés pour l'exemple ; Q vient du décodeur, K et V de l'encodeur. Le point de départ « de » représente la position du décodeur, pas un mot de la source."
+      "note": "Poids inventés pour l'exemple ; Q vient du décodeur, K et V de l'encodeur."
     },
     {
       "type": "flux",

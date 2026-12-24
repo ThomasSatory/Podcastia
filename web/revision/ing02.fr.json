@@ -16,7 +16,7 @@
         },
         {
           "pas": "grand",
-          "texte": "Taux 0,5 : w saute à 12, puis −24, puis −90. Chaque pas corrige trop : divergence."
+          "texte": "Taux 0,5 : w saute à 12, puis −24, puis 84. Chaque pas corrige trop : divergence."
         },
         {
           "pas": "bon",
@@ -191,7 +191,7 @@
     {
       "terme": "Taux d'apprentissage et warmup",
       "definition": "Le taux fixe la longueur du pas ; le warmup le monte de presque 0 à sa cible sur les premiers pas.",
-      "exemple": "Avec un taux de 0,5, w saute à 12 puis −24, −90 : divergence."
+      "exemple": "Avec un taux de 0,5, w saute à 12 puis −24, 84 : divergence."
     },
     {
       "terme": "Adam / AdamW",
