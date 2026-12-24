@@ -1,7 +1,7 @@
 """Point d'entrée. Chaque épisode existe en français et en anglais (--lang fr|en|all, défaut all) :
 le script français est écrit d'abord, puis adapté en anglais ; l'audio est généré dans chaque langue.
 
-  python -m podcast weekly                     # épisode de la semaine (le meilleur des papiers de la semaine)
+  python -m podcast weekly                     # épisode de la semaine (l'actualité IA et les meilleurs papiers)
   python -m podcast course --episode 1         # un épisode des bases
   python -m podcast course --all --jobs 4      # toutes les bases (scripts en parallèle, audio un par un)
   python -m podcast course --parcours ingenieur --all --jobs 3   # le parcours ingénieur (config.yaml → parcours)
@@ -20,7 +20,8 @@ from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
 from . import config as C
-from .feed import add_episode, build_feed, load_episodes, paper_ref, write_transcript
+from .actus import actus_semaine
+from .feed import actu_ref, add_episode, build_feed, load_episodes, paper_ref, write_transcript
 from .fetch import fetch_candidates, fetch_fulltext
 from .script import adapt_english, plan_examples, to_markdown, write_course, write_daily
 from .select import decide
@@ -151,8 +152,9 @@ def _period(debut: date, fin: date) -> str:
 
 
 def cmd_weekly(args, cfg) -> int:
-    """Épisode de la semaine, publié le dimanche : les papiers les plus marquants du lundi à aujourd'hui (dimanche
-    compris), en un seul épisode, pour laisser toute la semaine suivante pour l'écouter.
+    """Épisode de la semaine, publié le dimanche : l'actualité IA (actus.py) puis les papiers les plus marquants du
+    lundi à aujourd'hui (dimanche compris), en un seul épisode, pour laisser toute la semaine suivante pour l'écouter.
+    Une semaine sans papier assez solide garde son épisode si elle a de l'actualité, et inversement.
     Même agent éditorial que le quotidien, sur une fenêtre plus large ; les notes minimales sont celles de
     selection.weekly_* : un récapitulatif garde les meilleurs papiers de la semaine, même si aucun ne valait
     un épisode du jour à lui seul."""
@@ -168,6 +170,7 @@ def cmd_weekly(args, cfg) -> int:
     exclus = set(C.read_json(C.STATE_DIR / "publies.json", []))
     periode, slug, langs = _periode(lundi, fin), f"{lundi.isoformat()}-semaine", _langs(args.lang)
     journal_f = C.STATE_DIR / "decisions" / f"semaine-{lundi.isoformat()}.json"
+    actus_f = C.STATE_DIR / "decisions" / f"actus-{lundi.isoformat()}.json"
     noms = {"fr": periode, "en": _period(lundi, fin)}
     if not args.audio_only and not args.force and any(e["id"] == slug for e in load_episodes()):
         # Une semaine déjà publiée (par exemple un vendredi, avant le passage au dimanche) n'est pas écrasée.
@@ -181,40 +184,49 @@ def cmd_weekly(args, cfg) -> int:
             log.error("Semaine %s : %s", periode, e)
             return 1
         refs = [paper_ref(j["id"], j.get("titre", j["id"])) for j in C.read_json(journal_f, []) if j.get("retenu")]
-        return _publier_semaine(scripts, slug, noms, fin, refs, exclus, cfg)
+        actus = [actu_ref(a) for a in C.read_json(actus_f, [])]
+        return _publier_semaine(scripts, slug, noms, fin, refs, actus, exclus, cfg)
     # Les papiers relus et écartés ces derniers jours restent candidats : la barre de la semaine est différente.
     candidates = fetch_candidates(fin, (fin - lundi).days + 2, exclus, sel.get("weekly_max_candidates", 60))
     log.info("Semaine %s : %d papiers candidats", periode, len(candidates))
     chosen, journal = decide(candidates, wcfg, fetch_fulltext)
     C.write_json(journal_f, journal)
-    if not chosen:
+    papers = [(p, text, s) for p, s, text in chosen]
+    actus = actus_semaine(lundi, fin, periode, _actus_racontees(slug), [p.title for p, *_ in papers], cfg)
+    C.write_json(actus_f, actus)
+    if not papers and not actus:
         log.info("Rien d'assez solide cette semaine : pas d'épisode.")
         return 0
-    papers = [(p, text, s) for p, s, text in chosen]
+    refs, refs_actus = [paper_ref(p.id, p.title) for p, *_ in papers], [actu_ref(a) for a in actus]
     def fr() -> dict:
-        plan = _plan(slug, f"les papiers de recherche IA de la semaine ({periode})", [], cfg, _resumes(papers))
-        return write_daily(papers, C.known_concepts(), cfg, semaine=periode, plan=plan)
+        # Les exemples servent à expliquer les notions des papiers ; l'actualité se raconte sans.
+        plan = _plan(slug, f"les papiers de recherche IA de la semaine ({periode})", [], cfg, _resumes(papers)) if papers else None
+        return write_daily(papers, C.known_concepts(), cfg, semaine=periode, plan=plan, actus=actus)
     scripts = _scripts(slug, langs, False, fr, cfg)
     if args.script_only:
         # « L'essentiel » aussi, pour relire l'ensemble avant l'audio (gardé et réutilisé ensuite).
         from .resume import publish_essentiel
-        publish_essentiel(slug, [paper_ref(p.id, p.title) for p, *_ in papers], scripts.get("fr") or _script_fr(slug),
-                          cfg, list(scripts))
+        publish_essentiel(slug, refs, scripts.get("fr") or _script_fr(slug), cfg, list(scripts), refs_actus)
         return 0
-    return _publier_semaine(scripts, slug, noms, fin, [paper_ref(p.id, p.title) for p, *_ in papers], exclus, cfg)
+    return _publier_semaine(scripts, slug, noms, fin, refs, refs_actus, exclus, cfg)
+
+
+def _actus_racontees(slug: str) -> set[str]:
+    """Liens des actualités déjà racontées dans les autres épisodes publiés."""
+    return {a["url"] for e in load_episodes() if e["id"] != slug for a in e.get("actus", [])}
 
 
 def _publier_semaine(scripts: dict[str, dict], slug: str, noms: dict[str, str], fin: date, refs: list[dict],
-                     exclus: set[str], cfg: dict) -> int:
+                     actus: list[dict], exclus: set[str], cfg: dict) -> int:
     from .resume import publish_essentiel
 
     stamp = datetime.combine(fin, datetime.now().time()).replace(microsecond=0).isoformat()
     for lang, script in scripts.items():
         prefixe = f"La semaine {noms['fr']}" if lang == "fr" else f"The week of {noms['en']}"
         titre = f"{prefixe} · {script.get('title', '')}".rstrip(" ·")
-        _audio(slug, lang, script, cfg, titre, kind="semaine", date=stamp, papers=refs)
-    # « L'essentiel » : par papier, l'idée, les points clés, ce que ça change, les limites, et le lien.
-    publish_essentiel(slug, refs, scripts.get("fr") or _script_fr(slug), cfg, list(scripts))
+        _audio(slug, lang, script, cfg, titre, kind="semaine", date=stamp, papers=refs, actus=actus)
+    # « L'essentiel » : l'actualité en bref, puis par papier, l'idée, les points clés, ce que ça change, les limites, et le lien.
+    publish_essentiel(slug, refs, scripts.get("fr") or _script_fr(slug), cfg, list(scripts), actus)
     build_feed(cfg)
     C.mark_covered([r["id"] for r in refs])
     C.write_json(C.STATE_DIR / "publies.json", sorted(exclus | {r["id"] for r in refs}))

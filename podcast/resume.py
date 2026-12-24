@@ -5,7 +5,7 @@
   choisies dans le catalogue de scenes.py et dessinées par resume_kit/ (resume.css, resume.js).
   Sources versionnées dans web/revision/<id>.<lang>.json ; build_feed les met en page dans public/revision/<id>.<lang>.html.
   Une amélioration du kit profite donc à tous les résumés, sans rappeler Claude.
-- Épisode de la semaine : « L'essentiel » (par papier : l'idée, trois points clés, ce que ça change,
+- Épisode de la semaine : « L'essentiel » (l'actualité en bref, puis par papier : l'idée, trois points clés, ce que ça change,
   les limites, lien vers le papier), contenu demandé à Claude en JSON et mis en page ici, dans public/revision/.
 
 Un résumé est un document autonome : CSS et JS inline, aucune ressource externe ni appel réseau ;
@@ -331,24 +331,31 @@ def publier(src: Path, dest: Path) -> None:
 
 # --- « L'essentiel » de l'épisode de la semaine -------------------------------
 
-def essentiel(papers: list[dict], script_fr: dict, cfg: dict[str, Any]) -> dict:
+def essentiel(papers: list[dict], script_fr: dict, cfg: dict[str, Any], actus: list[dict] = ()) -> dict:
     """Contenu de « L'essentiel », en français et en anglais (JSON)."""
     liste = "\n".join(f"- {p['id']} : {p['title']}" for p in papers)
-    prompt = f"""Voici le script d'un épisode de podcast qui présente les papiers de recherche IA de la semaine,
+    nouvelles = "\n".join(f"- {a['url']} : {C.par_langue(a['title'], 'fr')}" for a in actus)
+    prompt = f"""Voici le script d'un épisode de podcast qui présente l'actualité et les papiers de recherche IA de la semaine,
 pour une équipe de curieux de tech, pour la plupart non développeurs.
 
-Papiers :
-{liste}
+Nouvelles :
+{nouvelles or "aucune"}
 
+Papiers :
+{liste or "aucun"}
+
+Pour chaque nouvelle, "texte" : ce qui s'est passé et ce que ça change, en deux phrases, en français ET en anglais.
 Pour chaque papier, résume ce que l'épisode en dit, en français ET en anglais, en langage simple :
 - "titre" : un titre court et parlant pour un non-spécialiste (le titre original, souvent jargonneux, reste affiché en dessous) ;
 - "idee" : l'idée en deux phrases ;
 - "points" : trois points clés, une phrase chacun ;
 - "change" : ce que ça change concrètement, en une phrase ;
 - "limites" : les limites ou réserves, en une phrase.
-Ajoute "intro" : une phrase qui relie les papiers de la semaine.
+Ajoute "intro" : une phrase qui relie les sujets de la semaine.
 
-Format : {{"intro": {{"fr": "...", "en": "..."}}, "papiers": [{{"id": "identifiant arXiv", "titre": {{"fr": "...", "en": "..."}}, "idee": {{"fr": "...", "en": "..."}},
+Format : {{"intro": {{"fr": "...", "en": "..."}},
+"actus": [{{"url": "lien de la nouvelle", "texte": {{"fr": "...", "en": "..."}}}}],
+"papiers": [{{"id": "identifiant arXiv", "titre": {{"fr": "...", "en": "..."}}, "idee": {{"fr": "...", "en": "..."}},
 "points": {{"fr": ["...", "...", "..."], "en": ["...", "...", "..."]}}, "change": {{"fr": "...", "en": "..."}},
 "limites": {{"fr": "...", "en": "..."}}}}]}}
 
@@ -359,9 +366,9 @@ Script :
 
 LIBELLES = {
     "fr": {"titre": "L'essentiel", "points": "Points clés", "change": "Ce que ça change", "limites": "Limites",
-           "lire": "Lire le papier", "pdf": "PDF"},
+           "lire": "Lire le papier", "pdf": "PDF", "actus": "L'actualité", "papiers": "Les papiers", "source": "Lire la source"},
     "en": {"titre": "Key takeaways", "points": "Key points", "change": "Why it matters", "limites": "Limits",
-           "lire": "Read the paper", "pdf": "PDF"},
+           "lire": "Read the paper", "pdf": "PDF", "actus": "In the news", "papiers": "The papers", "source": "Read the source"},
 }
 
 STYLE = """:root{color-scheme:light dark;--fond:#fff;--texte:#1b1b1f;--doux:#5b5b66;--trait:#e4e4ea;--accent:#7a1f5c;--carte:#f7f6f9}
@@ -370,18 +377,31 @@ STYLE = """:root{color-scheme:light dark;--fond:#fff;--texte:#1b1b1f;--doux:#5b5
 font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 h1{font-size:1.15rem;margin:0 0 .4rem;letter-spacing:-.01em}.intro{color:var(--doux);margin:0 0 1.2rem}
 article{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:14px 16px;margin:0 0 14px}
-h2{font-size:1rem;margin:0 0 .5rem;line-height:1.35}h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;
+.partie{font-size:1.05rem;margin:1.4rem 0 .6rem}article h2{font-size:1rem;margin:0 0 .5rem;line-height:1.35}h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;
 color:var(--doux);margin:.9rem 0 .25rem}p{margin:0}ul{margin:0;padding-left:1.15rem}li{margin:.15rem 0}
 .orig{color:var(--doux);font-size:.82rem;font-style:italic;margin:-.3rem 0 .6rem}.liens{margin-top:.8rem;display:flex;gap:14px;flex-wrap:wrap}.liens a{color:var(--accent);font-weight:600;text-decoration:none}
 .liens a:hover,.liens a:focus-visible{text-decoration:underline}"""
 
 
-def render_essentiel(data: dict, papers: list[dict], lang: str) -> str:
+def render_essentiel(data: dict, papers: list[dict], lang: str, actus: list[dict] = ()) -> str:
     L = LIBELLES.get(lang, LIBELLES["en"])
     e = lambda s: html.escape(str(s or ""))  # noqa: E731
     liste = [x for x in data.get("papiers") or [] if isinstance(x, dict)]
     contenu = {x.get("id"): x for x in liste}
     blocs = []
+    if actus:
+        textes = {x.get("url"): x.get("texte") for x in data.get("actus") or [] if isinstance(x, dict)}
+        blocs.append(f'<h2 class="partie">{L["actus"]}</h2>')
+        for a in actus:
+            texte = C.par_langue(textes.get(a["url"]) or "", lang)
+            fellow = f'<a href="{e(a["fellow"])}" target="_blank" rel="noopener">Fellow News</a>' if a.get("fellow") else ""
+            blocs.append(f"""<article>
+<h2>{e(C.par_langue(a["title"], lang))}</h2>
+{f'<p>{e(texte)}</p>' if texte else ''}
+<p class="liens"><a href="{e(a['url'])}" target="_blank" rel="noopener">{e(a.get("source") or L["source"])}</a>{fellow}</p>
+</article>""")
+        if papers:
+            blocs.append(f'<h2 class="partie">{L["papiers"]}</h2>')
     for i, p in enumerate(papers):
         # Par identifiant arXiv, sinon dans l'ordre (si Claude a mal recopié l'identifiant).
         c = contenu.get(p["id"]) or (liste[i] if i < len(liste) else {})
@@ -410,19 +430,20 @@ def render_essentiel(data: dict, papers: list[dict], lang: str) -> str:
 """
 
 
-def publish_essentiel(eid: str, papers: list[dict], script_fr: dict, cfg: dict[str, Any], langs: list[str]) -> None:
+def publish_essentiel(eid: str, papers: list[dict], script_fr: dict, cfg: dict[str, Any], langs: list[str],
+                      actus: list[dict] = ()) -> None:
     """« L'essentiel » de l'épisode de la semaine, dans public/revision/. Contenu gardé dans output/scripts/."""
     f = C.SCRIPTS_DIR / f"{eid}.essentiel.json"
     data = C.read_json(f, None)
     if data is None:
         try:
-            data = essentiel(papers, script_fr, cfg)
+            data = essentiel(papers, script_fr, cfg, actus)
         except Exception as e:  # noqa: BLE001 - c'est un plus : sans lui, on publie quand même (liens seuls)
             log.warning("« L'essentiel » non généré : %s", e)
             data = {}
         else:
             C.write_json(f, data)
     for lang in langs:
-        doc = render_essentiel(data, papers, lang)
+        doc = render_essentiel(data, papers, lang, actus)
         C.REVISION_DIR.mkdir(parents=True, exist_ok=True)
         (C.REVISION_DIR / f"{eid}.{lang}.html").write_text(doc, encoding="utf-8")

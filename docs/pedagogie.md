@@ -79,7 +79,7 @@ Dans le capot d'un LLM, puis L'IA au travail, et enfin L'IA et la société.
 5. **Idées reçues** : ce qu'on entend, et ce qu'il en est.
 6. **Suite** : l'épisode d'où vient chaque notion rappelée, et celui qui la prolonge (espacement).
 
-Pour les épisodes « papiers » de la semaine, « L'essentiel » est plus court : pour chaque papier,
+Pour les épisodes « papiers » de la semaine, « L'essentiel » est plus court : chaque nouvelle en 2 phrases, puis pour chaque papier,
 l'idée en 2 phrases, 3 points clés, ce que ça change, les limites, et le lien vers le papier.
 
 ## Sources
