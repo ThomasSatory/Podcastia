@@ -1,0 +1,231 @@
+{
+  "essentiel": "During <strong>pre-training</strong>, a model plays the missing-word game on a mountain of text (web, books, forums) and adjusts its settings after every mistake: that is how it picks up grammar, facts and styles. The bigger it is and the more it has read, the better it gets, following regular <strong>scaling laws</strong> with diminishing returns. This takes thousands of <strong>GPUs</strong>, months of computing and hundreds of millions of euros. Finally, it stops reading at its <strong>cutoff date</strong>: afterwards it knows nothing about current events, unless you provide them.",
+  "suite": "This episode builds on episode 2 (How does a chatbot work? Guessing what comes next) and episode 8 (Neural networks, without equations); it continues with episode 14 (From raw model to assistant: fine-tuning).",
+  "notions": [
+    {
+      "terme": "Training data",
+      "definition": "The enormous amounts of text the model learns from, and whose strengths and flaws it reflects.",
+      "exemple": "Your smartphone's keyboard suggests typos if the sentences it has seen were full of them."
+    },
+    {
+      "terme": "Pre-training",
+      "definition": "The phase where the model guesses the next word trillions of times and adjusts after every mistake.",
+      "exemple": "It is your keyboard's predictive text on a gigantic scale, like a child growing up in a chatty family."
+    },
+    {
+      "terme": "Scaling laws",
+      "definition": "More data, size and compute lower the error in a predictable way, but with modest gains.",
+      "exemple": "Like a marathon runner: the first weeks save minutes, later months of work save a few seconds."
+    },
+    {
+      "terme": "GPUs and data center",
+      "definition": "Chips that perform thousands of small identical calculations in parallel, gathered by the thousands in one building.",
+      "exemple": "A canteen where thousands of helpers each peel one carrot at the same time, where a star chef makes a single dish."
+    },
+    {
+      "terme": "Cutoff date",
+      "definition": "The moment training data stops: the model knows nothing of what follows, unless you tell it.",
+      "exemple": "A colleague back from six months offline doesn't know about the new director until someone gives them a summary."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What does the model do during pre-training, and from what?",
+      "reponse": "It guesses the missing word in a mountain of text, sees the true answer and adjusts its settings. That is how it absorbs grammar, facts and styles, without anyone explaining them."
+    },
+    {
+      "question": "Why have size, data and compute mattered so much?",
+      "reponse": "The gains are regular, hence predictable: that justifies betting hundreds of millions of euros. But they shrink with each doubling, and these are trends, not guarantees."
+    },
+    {
+      "question": "What should you do about recent information, after the cutoff date?",
+      "reponse": "The model read nothing after that date. Give it the information in the conversation or turn on web search, and cross-check if the stakes are high."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "A bigger model is necessarily better and fixes everything.",
+      "realite": "Size helps, with diminishing returns, but it doesn't prevent errors or hallucinations. For many uses, a smaller model is enough and costs far less."
+    },
+    {
+      "idee": "The model understands the world like we do, since it has read everything.",
+      "realite": "It only has text, no lived experience: it has read a thousand recipes without ever tasting a dish. It predicts the continuation of a text; it doesn't yet answer politely."
+    },
+    {
+      "idee": "An assistant knows today's news.",
+      "realite": "Its knowledge stops at the cutoff date, and it doesn't always sense the gap. Without supplied info or web search, it may give outdated prices or leaders."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "reseau",
+      "titre": "How guessing the missing word makes the model knowledgeable",
+      "couches": [
+        {
+          "nom": "Truncated sentence",
+          "n": 4
+        },
+        {
+          "nom": "Hidden layer",
+          "n": 5
+        },
+        {
+          "nom": "Next word",
+          "n": 3
+        }
+      ],
+      "entrees": [
+        "I'm going",
+        "to grab a",
+        "coffee with",
+        "my ..."
+      ],
+      "sorties": [
+        "colleague",
+        "dog",
+        "fridge"
+      ],
+      "etapes": [
+        {
+          "phase": "repos",
+          "texte": "We hide the last word of \"I'm going to grab a coffee with my\". The settings are random."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.2,
+            0.5,
+            0.3
+          ],
+          "texte": "The signal moves forward: the model gives the top score to \"dog\", wrongly."
+        },
+        {
+          "phase": "erreur",
+          "texte": "We reveal the true answer: \"colleague\". The gap with its prediction measures the error."
+        },
+        {
+          "phase": "retour",
+          "texte": "The error travels back: which settings pushed toward \"dog\"?"
+        },
+        {
+          "phase": "ajuste",
+          "texte": "We nudge each setting slightly, then move on to the next sentence, trillions of times."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.6,
+            0.25,
+            0.15
+          ],
+          "texte": "After many sentences, \"colleague\" moves ahead: grammar and facts have settled in."
+        }
+      ],
+      "note": "Made-up scores for the example; the real model chooses among tens of thousands of words."
+    },
+    {
+      "type": "courbe",
+      "titre": "Why doubling resources brings less and less",
+      "illustratif": true,
+      "x": {
+        "nom": "resources (data, size, compute)"
+      },
+      "y": {
+        "nom": "model error"
+      },
+      "series": [
+        {
+          "nom": "prediction error",
+          "points": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.8
+            ],
+            [
+              4,
+              0.65
+            ],
+            [
+              8,
+              0.54
+            ],
+            [
+              16,
+              0.46
+            ],
+            [
+              32,
+              0.4
+            ],
+            [
+              64,
+              0.36
+            ],
+            [
+              128,
+              0.33
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 4,
+          "texte": "At first, doubling resources lowers the error sharply: a runner's first weeks of training."
+        },
+        {
+          "jusqua": 32,
+          "texte": "The drop stays steady, so it is predictable: you can estimate the gain before spending."
+        },
+        {
+          "texte": "Each doubling pays off less, for a cost that doubles: the final seconds of a marathon."
+        }
+      ],
+      "note": "Made-up values: only the shape of the curve matters."
+    },
+    {
+      "type": "chronologie",
+      "titre": "Why the model knows nothing about what happened after its reading",
+      "reperes": [
+        {
+          "date": "Before",
+          "nom": "texts read: the model knows them very well"
+        },
+        {
+          "date": "Cutoff",
+          "nom": "reading stops, its knowledge freezes"
+        },
+        {
+          "date": "After",
+          "nom": "recent events: the model knows nothing"
+        },
+        {
+          "date": "Your question",
+          "nom": "you supply the info or turn on web search"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "texte": "The model knows the texts it read, like a colleague who knows the files from before they left."
+        },
+        {
+          "actif": 1,
+          "texte": "At the cutoff date, no more data comes in."
+        },
+        {
+          "actif": 2,
+          "texte": "New director, new software: it all passes it by, and it may answer with great confidence."
+        },
+        {
+          "actif": 3,
+          "texte": "A summary pasted into the conversation or a web search brings it up to date."
+        }
+      ]
+    }
+  ]
+}

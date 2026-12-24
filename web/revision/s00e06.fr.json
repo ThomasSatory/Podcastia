@@ -1,0 +1,251 @@
+{
+  "essentiel": "Pour les tâches variées et changeantes comme le spam, écrire des règles à la main ne suffit jamais : on préfère <strong>apprendre à partir d'exemples</strong>. On rassemble des mails étiquetés, on en met une partie de côté, on entraîne le filtre sur le reste, puis on le teste sur des cas jamais vus. Cet <strong>apprentissage supervisé</strong> sert à <em>classer</em> ou à <em>prédire</em>. Le piège : un modèle qui a <strong>appris par cœur</strong> brille sur ses exemples et s'effondre sur les cas nouveaux, sans le signaler.",
+  "scenes": [
+    {
+      "type": "tri",
+      "titre": "Pourquoi les règles à la main n'en finissent jamais",
+      "bacs": [
+        "Rangé comme prévu par la règle",
+        "Échappe à la règle ou mal rangé"
+      ],
+      "objets": [
+        {
+          "nom": "Facture n° 2041 de Dupont",
+          "bac": 0
+        },
+        {
+          "nom": "Facture de la soirée d'équipe",
+          "bac": 1
+        },
+        {
+          "nom": "F@cture impayée, cliquez ici",
+          "bac": 1
+        },
+        {
+          "nom": "Facture électricité mars",
+          "bac": 0
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Règle écrite à la main : si l'objet contient « facture », on range le message dans Compta."
+        },
+        {
+          "range": [
+            0,
+            3
+          ],
+          "texte": "Les vraies factures sont bien rangées : sur un cas simple et stable, la règle est excellente."
+        },
+        {
+          "range": [
+            1
+          ],
+          "texte": "« Facture de la soirée d'équipe » atterrit chez les comptables : la règle ignore le contexte."
+        },
+        {
+          "range": [
+            2
+          ],
+          "texte": "Le spammeur écrit « F@cture » et passe entre les mailles : il faudra une règle de plus, puis une autre, sans fin."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Comment un filtre apprend sans qu'on lui dicte de règle",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Exemples",
+          "detail": "mails étiquetés"
+        },
+        {
+          "nom": "Mise de côté",
+          "detail": "mails de test"
+        },
+        {
+          "nom": "Entraînement"
+        },
+        {
+          "nom": "Examen",
+          "detail": "cas jamais vus"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "centaines de milliers de mails",
+          "texte": "On rassemble des mails déjà classés « spam » ou « légitime » : ce sont les données d'entraînement."
+        },
+        {
+          "actif": 1,
+          "objet": "mails jamais montrés",
+          "texte": "On met une partie de ces mails de côté : le filtre ne les verra pas pendant son apprentissage."
+        },
+        {
+          "actif": 2,
+          "objet": "deviner, comparer, ajuster",
+          "texte": "Sur les mails restants, le filtre devine l'étiquette, compare avec la vraie réponse et ajuste son jugement, des millions de fois."
+        },
+        {
+          "actif": 3,
+          "objet": "mails de test",
+          "texte": "On lui présente les mails mis de côté : s'il les classe bien, il a généralisé et peut servir."
+        }
+      ],
+      "note": "L'ordre de grandeur (centaines de milliers de mails, par exemple cent mille) vient de l'épisode ; la répartition entre entraînement et test n'est pas précisée."
+    },
+    {
+      "type": "courbe",
+      "titre": "Pourquoi un filtre parfait sur ses exemples peut échouer sur les nouveaux",
+      "illustratif": true,
+      "x": {
+        "nom": "durée d'entraînement"
+      },
+      "y": {
+        "nom": "erreurs de classement"
+      },
+      "series": [
+        {
+          "nom": "mails d'entraînement",
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              0.55
+            ],
+            [
+              10,
+              0.33
+            ],
+            [
+              20,
+              0.16
+            ],
+            [
+              30,
+              0.08
+            ],
+            [
+              40,
+              0.02
+            ]
+          ]
+        },
+        {
+          "nom": "mails de test",
+          "points": [
+            [
+              0,
+              1.02
+            ],
+            [
+              5,
+              0.62
+            ],
+            [
+              10,
+              0.43
+            ],
+            [
+              20,
+              0.36
+            ],
+            [
+              30,
+              0.44
+            ],
+            [
+              40,
+              0.6
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "Sur les mails d'entraînement, les erreurs tombent presque à zéro : le filtre semble génial."
+        },
+        {
+          "jusqua": 20,
+          "texte": "Sur les mails de test, les erreurs baissent aussi au début : il apprend vraiment."
+        },
+        {
+          "texte": "Puis elles remontent : le filtre récite ses exemples au lieu de repérer ce qui fait un spam."
+        },
+        {
+          "repere": {
+            "x": 20,
+            "nom": "bon moment pour s'arrêter"
+          },
+          "texte": "Parfait à l'entraînement, médiocre au test : c'est le signal d'alarme du surapprentissage."
+        }
+      ],
+      "note": "Courbes inventées pour montrer la forme du phénomène, pas des mesures réelles."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Règles écrites à la main",
+      "definition": "Conditions rédigées une par une par un humain, efficaces sur un problème simple et stable.",
+      "exemple": "« Si l'objet contient « facture », range dans Compta » échoue sur « F@cture » ou sur la facture de la soirée d'équipe."
+    },
+    {
+      "terme": "Données d'entraînement",
+      "definition": "Les exemples avec lesquels le modèle apprend : tout ce qu'il connaît du monde.",
+      "exemple": "Cent mille mails étiquetés « spam » ou « légitime » : un grand classeur de cas corrigés."
+    },
+    {
+      "terme": "Apprentissage supervisé",
+      "definition": "Apprendre à partir d'exemples dont la bonne réponse est connue.",
+      "exemple": "Votre clic sur « Signaler comme indésirable » donne au filtre la bonne réponse pour ce mail."
+    },
+    {
+      "terme": "Classer et prédire",
+      "definition": "Classer, c'est choisir une case parmi quelques-unes ; prédire, c'est estimer une valeur.",
+      "exemple": "Spam ou pas spam pour classer ; « arrivée dans 27 minutes » du GPS pour prédire."
+    },
+    {
+      "terme": "Données de test",
+      "definition": "Exemples mis de côté, jamais vus à l'entraînement, qui servent d'examen.",
+      "exemple": "Comme un professeur évite de redonner en contrôle les exercices corrigés en classe, on cache ces mails au filtre."
+    },
+    {
+      "terme": "Surapprentissage",
+      "definition": "Apprendre par cœur ses exemples au lieu de généraliser à des cas nouveaux.",
+      "exemple": "Un filtre parfait sur ses mails d'entraînement, mais berné par un nouveau spam légèrement différent."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quelle différence entre programmer des règles et apprendre à partir d'exemples ?",
+      "reponse": "Avec des règles, un humain écrit chaque condition : précis et lisible pour un problème simple et stable. Avec l'apprentissage, la machine trouve les régularités dans des exemples : mieux adapté aux cas variés et changeants, comme le spam."
+    },
+    {
+      "question": "Quelles sont les étapes pour mettre au point un filtre qui apprend ?",
+      "reponse": "On rassemble des mails étiquetés, on en met une partie de côté, on entraîne le filtre sur le reste, puis on le teste sur les mails mis de côté, qu'il n'a jamais vus."
+    },
+    {
+      "question": "Un modèle est parfait sur ses exemples mais échoue sur de nouveaux cas. Que s'est-il passé ?",
+      "reponse": "Il a appris par cœur au lieu de généraliser. Seul le test sur des données inédites le révèle : le modèle ne s'en rend pas compte et peut répondre faux avec aplomb."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le modèle a compris, comme un enfant qui apprend ce qu'est un chien.",
+      "realite": "L'enfant généralise avec peu d'exemples ; le modèle exige des quantités énormes d'exemples et repère des régularités, sans saisir le sens de ce qu'il classe."
+    },
+    {
+      "idee": "Un bon score au test, et c'est gagné pour toujours.",
+      "realite": "Un test est une photo à un instant donné. Les spams évoluent : il faut surveiller le filtre et le réentraîner avec des exemples récents."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 1, « L'IA, c'est quoi au juste ? », qui opposait programme et IA ; l'épisode 7, « Les données décident de tout : qualité et biais », montrera comment de mauvais exemples faussent un modèle."
+}

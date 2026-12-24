@@ -1,0 +1,207 @@
+{
+  "essentiel": "Une annonce d'IA est une photo prise sous le meilleur angle : le chiffre est souvent vrai, mais pas forcément pour <strong>votre</strong> usage. Face à un record, posez trois questions : mesuré sur quoi, comparé à quoi, et par qui. Un benchmark est un test commun, utile pour un premier tri. Une démo, c'est la meilleure prise gardée au montage. Pour un papier, lisez le résumé, la conclusion et les limites avant les graphiques ; arXiv est un brouillon public, ni validé ni faux. Croisez enfin quelques sources fiables.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Pourquoi le chiffre d'une annonce ne vaut pas pour vous",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Annonce",
+          "detail": "« temps divisé par deux »"
+        },
+        {
+          "nom": "Mesuré sur quoi ?"
+        },
+        {
+          "nom": "Comparé à quoi ?"
+        },
+        {
+          "nom": "Par qui ?"
+        },
+        {
+          "nom": "Verdict"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "tickets : temps ÷ 2",
+          "texte": "En réunion, on annonce que le nouvel outil divisera par deux le temps de traitement des tickets."
+        },
+        {
+          "actif": 1,
+          "objet": "10 cas faciles",
+          "texte": "Première question : le chiffre vient de dix cas faciles, pas de vos tickets réels."
+        },
+        {
+          "actif": 2,
+          "objet": "un bon mois",
+          "texte": "Deuxième question : mesuré pendant un bon mois, sans comparaison solide avec votre méthode actuelle."
+        },
+        {
+          "actif": 3,
+          "objet": "l'équipe qui l'a conçu",
+          "texte": "Troisième question : le test a été fait par ceux qui ont développé l'outil, pas par un tiers."
+        },
+        {
+          "actif": 4,
+          "objet": "vrai, mais pas pour vous",
+          "texte": "Le chiffre n'est pas faux : il décrit des conditions qui ne sont pas les vôtres. Proposez un essai limité."
+        }
+      ],
+      "note": "Les valeurs (dix cas, un mois) sont celles de l'exemple de l'épisode."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi un record sur circuit ne dit pas votre consommation",
+      "unite": "litres aux 100 km",
+      "max": 8,
+      "barres": [
+        {
+          "nom": "Annoncé : circuit, sans passagers",
+          "valeur": 4
+        },
+        {
+          "nom": "Votre trajet quotidien",
+          "valeur": 6.5
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Le constructeur annonce 4 litres, mesurés à vitesse constante, sans passagers, climatisation éteinte."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Dans vos embouteillages, vous êtes à 6,5 : le chiffre était vrai, mais pour d'autres conditions."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            0,
+            1
+          ],
+          "texte": "Un benchmark d'IA fonctionne pareil : vrai dans les conditions du test, à vérifier sur vos cas."
+        }
+      ]
+    },
+    {
+      "type": "tri",
+      "titre": "Que lire d'abord dans un papier de recherche",
+      "bacs": [
+        "À lire d'abord",
+        "À lire ensuite"
+      ],
+      "objets": [
+        {
+          "nom": "Le résumé",
+          "bac": 0
+        },
+        {
+          "nom": "La conclusion",
+          "bac": 0
+        },
+        {
+          "nom": "La section « limites »",
+          "bac": 0
+        },
+        {
+          "nom": "La figure principale",
+          "bac": 1
+        },
+        {
+          "nom": "Les autres graphiques",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Un article titre « Une IA bat les médecins ». Le papier : 200 images choisies, un hôpital, des médecins pressés. Comment s'y repérer ?"
+        },
+        {
+          "range": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Comme une notice de médicament : le résumé dit à quoi ça sert, conclusion et limites disent pour qui, avec quelles réserves."
+        },
+        {
+          "range": [
+            3,
+            4
+          ],
+          "texte": "Les graphiques viennent après : on regarde ce qui est comparé et si l'écart est grand ou minuscule."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Effet d'annonce",
+      "definition": "Une présentation flatteuse d'un résultat, avec des adjectifs forts, qui en dit moins que le chiffre brut.",
+      "exemple": "« Notre outil divise par deux le temps des tickets » : le chiffre venait de dix cas faciles."
+    },
+    {
+      "terme": "Benchmark",
+      "definition": "Un test standardisé passé par plusieurs modèles pour les comparer, vrai seulement dans les conditions du test.",
+      "exemple": "La voiture à 4 litres aux 100 km sur circuit, qui en consomme 6,5 dans vos embouteillages."
+    },
+    {
+      "terme": "Démonstration sélectionnée",
+      "definition": "Une démo où l'on ne voit que la meilleure prise, sans les échecs ni le tri qui a précédé.",
+      "exemple": "L'assistant vocal filmé quinze fois pour réserver parfaitement, mais qui se trompe de jour une fois sur trois chez vous."
+    },
+    {
+      "terme": "Prépublication (arXiv)",
+      "definition": "Un travail de recherche publié en ligne avant relecture : un brouillon public, ni validé ni faux.",
+      "exemple": "arXiv, le grand tableau d'affichage où chaque chercheur épingle son travail."
+    },
+    {
+      "terme": "Source primaire",
+      "definition": "La page officielle ou le papier lui-même, avant toute reformulation par un tiers.",
+      "exemple": "À croiser avec un journaliste spécialisé et un expert qui explique sans vendre, comme on compare plusieurs météos."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Un nouveau record est annoncé. Quelles trois questions posez-vous ?",
+      "reponse": "Mesuré sur quoi (cas faciles ou réels), comparé à quoi (ancienne méthode, concurrent, rien), et par qui (le vendeur ou un tiers). Elles demandent à voir le reste de la pièce derrière le chiffre."
+    },
+    {
+      "question": "Vous tombez sur un papier de recherche. Dans quel ordre le parcourez-vous ?",
+      "reponse": "Le résumé, puis la conclusion et la section « limites ». Ensuite la figure principale : qu'est-ce qui est comparé, et l'écart est-il grand ?"
+    },
+    {
+      "question": "Quelles sources constituer pour continuer à apprendre sans se noyer ?",
+      "reponse": "Croiser trois types : une source primaire, un journaliste spécialisé et un expert qui explique sans vendre. Une bonne newsletter joue le rôle du collègue qui cite ses sources et admet ses doutes."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Une annonce avec un gros chiffre, c'est forcément du mensonge.",
+      "realite": "Le plus souvent le chiffre est vrai, dans des conditions précises, et certaines avancées sont réelles. Le but est de poser les trois questions, pas de tout rejeter."
+    },
+    {
+      "idee": "Ce qui est sur arXiv est de la recherche validée.",
+      "realite": "arXiv est un brouillon public : personne n'a encore vérifié que c'est solide. On y trouve des travaux très solides comme très fragiles."
+    },
+    {
+      "idee": "Le modèle qui bat tous les autres sur un benchmark sera le meilleur pour moi.",
+      "realite": "C'est un bon signe pour un premier tri, pas une preuve : les questions du test ont pu être croisées à l'entraînement. Le vrai test, ce sont vos propres exemples."
+    }
+  ],
+  "suite": "Cet épisode rappelle l'épisode 4 (Vérifier une réponse : hallucinations et esprit critique) et l'épisode 9 (Un modèle est-il bon ? Erreurs, probabilités et mesures) ; il clôt la série, et l'épisode de la semaine sur les papiers de recherche le prolonge en lisant un vrai papier pas à pas."
+}

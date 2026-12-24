@@ -1,0 +1,268 @@
+{
+  "essentiel": "Un <strong>embedding</strong> transforme un mot, une phrase ou une photo en une longue liste de nombres, qui la place comme un point sur une <strong>carte du sens</strong>. Personne n'a dessiné cette carte : elle s'est construite en observant énormément d'exemples, et ce qui se ressemble s'y retrouve voisin. Chercher par le sens, c'est prendre les voisins de la requête ; recommander, c'est proposer les voisins de ton point. On retrouve ces cartes derrière la recherche, les recommandations et la traduction. Limite : proche ne veut pas dire pareil.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment un mot ou une photo devient un point",
+      "noeuds": [
+        {
+          "nom": "Fiche du plat",
+          "detail": "3 critères"
+        },
+        {
+          "nom": "Liste de nombres",
+          "detail": "plusieurs centaines"
+        },
+        {
+          "nom": "Point sur la carte"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "curry : 2, 8, 6",
+          "texte": "Sur l'appli de livraison, un curry se résume à sucré 2, épicé 8, croustillant 6 : trois chiffres. Deux plats se comparent par leurs listes."
+        },
+        {
+          "actif": 1,
+          "objet": "« plage » ou photo de plage",
+          "texte": "La machine fait pareil avec un mot ou une photo, mais avec des centaines de chiffres, et des critères qu'elle invente et ne nomme pas."
+        },
+        {
+          "actif": 2,
+          "objet": "un point à une position",
+          "texte": "Cette liste est une adresse : le mot ou la photo reçoit une place sur la carte du sens."
+        }
+      ],
+      "note": "Valeurs de la fiche inventées ; dans un embedding, les critères ne sont pas nommés."
+    },
+    {
+      "type": "carte",
+      "titre": "Pourquoi des phrases sans mots communs se retrouvent voisines",
+      "groupes": [
+        "Problème de connexion",
+        "Facturation",
+        "Livraison"
+      ],
+      "points": [
+        {
+          "nom": "je n'arrive pas à me connecter",
+          "x": 18,
+          "y": 72,
+          "groupe": 0
+        },
+        {
+          "nom": "mot de passe refusé",
+          "x": 30,
+          "y": 84,
+          "groupe": 0
+        },
+        {
+          "nom": "mon compte est bloqué",
+          "x": 12,
+          "y": 52,
+          "groupe": 0
+        },
+        {
+          "nom": "facture en double",
+          "x": 78,
+          "y": 80,
+          "groupe": 1
+        },
+        {
+          "nom": "remboursement non reçu",
+          "x": 90,
+          "y": 60,
+          "groupe": 1
+        },
+        {
+          "nom": "colis en retard",
+          "x": 60,
+          "y": 16,
+          "groupe": 2
+        },
+        {
+          "nom": "livraison jamais arrivée",
+          "x": 82,
+          "y": 26,
+          "groupe": 2
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Trois phrases du service client, presque sans mot en commun, décrivent le même souci de connexion."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "texte": "Sur la carte, elles tombent dans le même quartier ; les autres sujets habitent ailleurs."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1,
+            2
+          ],
+          "texte": "Proche veut dire « on pourrait presque se les échanger » : on range d'après l'usage, pas d'après les mots."
+        }
+      ],
+      "note": "Positions inventées ; la vraie carte compte des centaines de dimensions."
+    },
+    {
+      "type": "carte",
+      "titre": "Comment « plage » retrouve des photos sans légende",
+      "groupes": [
+        "Vacances",
+        "Bureau",
+        "Montagne"
+      ],
+      "points": [
+        {
+          "nom": "mot « plage »",
+          "x": 22,
+          "y": 70,
+          "groupe": 0
+        },
+        {
+          "nom": "photo de sable",
+          "x": 34,
+          "y": 84,
+          "groupe": 0
+        },
+        {
+          "nom": "photo de parasols",
+          "x": 12,
+          "y": 56,
+          "groupe": 0
+        },
+        {
+          "nom": "photo de vagues",
+          "x": 36,
+          "y": 58,
+          "groupe": 0
+        },
+        {
+          "nom": "capture de facture",
+          "x": 82,
+          "y": 22,
+          "groupe": 1
+        },
+        {
+          "nom": "photo de tableau blanc",
+          "x": 66,
+          "y": 10,
+          "groupe": 1
+        },
+        {
+          "nom": "photo de sommet",
+          "x": 88,
+          "y": 78,
+          "groupe": 2
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "texte": "Chaque photo du téléphone a déjà son point sur la carte, calculé en tâche de fond, sans légende."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "texte": "Tu tapes « plage » : le mot devient lui aussi un point, sur la même carte que les photos."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1,
+            2,
+            3
+          ],
+          "texte": "L'appli affiche les photos voisines du mot. Elle ne sait pas ce qu'est une plage : elle prend les voisines."
+        }
+      ],
+      "note": "Positions inventées pour l'exemple."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Embedding (plongement)",
+      "definition": "Une liste de nombres qui représente un mot, une phrase ou une image et lui donne une position sur une carte.",
+      "exemple": "Le mot « plage » et ta photo de plage reçoivent chacun une longue liste de chiffres, comme le curry reçoit sa fiche."
+    },
+    {
+      "terme": "Carte du sens",
+      "definition": "L'espace où les embeddings sont rangés par ressemblance, sans que personne ne l'ait dessiné.",
+      "exemple": "Comme les rayons d'un supermarché : sable, parasols et « plage » sont dans le même rayon."
+    },
+    {
+      "terme": "Proximité de sens",
+      "definition": "Deux éléments sont proches quand on les emploie dans les mêmes contextes, même sans mot en commun.",
+      "exemple": "« Mot de passe refusé » et « mon compte est bloqué » finissent dans la même pile au service client."
+    },
+    {
+      "terme": "Recherche par le sens",
+      "definition": "Chercher en prenant les voisins de la requête sur la carte, plutôt que les mots exacts.",
+      "exemple": "« Devis du plombier » retrouve « facture réparation salle de bain », là où un Ctrl+F échoue."
+    },
+    {
+      "terme": "Recommandation par voisinage",
+      "definition": "Proposer les éléments les plus proches de ton point, placé au milieu de ce que tu as aimé.",
+      "exemple": "Après trois polars scandinaves, tu habites leur quartier et on te propose les voisins."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Que signifie « représenter un mot par des nombres », et que veut dire « proche » sur la carte ?",
+      "reponse": "Le mot reçoit une longue liste de nombres qui lui donne une position sur une carte. Deux éléments proches sont ceux qu'on emploie dans les mêmes contextes, même sans mot en commun."
+    },
+    {
+      "question": "Comment l'appli photo retrouve-t-elle des photos de plage sans aucune légende ?",
+      "reponse": "Photos et mot « plage » sont placés sur la même carte. L'appli prend les photos voisines du mot : sable, parasols, vagues. Elle repère des ressemblances sans savoir ce qu'est une plage."
+    },
+    {
+      "question": "Cite trois usages des embeddings que tu croises déjà, et une limite.",
+      "reponse": "La recherche (photos, mails), les recommandations et la traduction. Limite : proche ne veut pas dire pareil, et la carte reproduit les habitudes et les clichés des données vues."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Quelqu'un a écrit « sable égale plage » : c'est une règle programmée.",
+      "realite": "Aucune règle n'est écrite. La carte s'est construite seule en observant énormément d'exemples."
+    },
+    {
+      "idee": "Deux éléments proches sur la carte veulent dire la même chose.",
+      "realite": "Proche signifie employés dans les mêmes contextes. « Chaud » et « froid » sont voisins alors qu'ils s'opposent."
+    },
+    {
+      "idee": "Roi - homme + femme = reine : la carte calcule le sens comme une calculatrice.",
+      "realite": "C'est une curiosité, qui marche pour quelques relations nettes et approximativement ailleurs : on obtient un point proche de la réponse, pas une réponse exacte."
+    }
+  ],
+  "suite": "Les notions de découpage en morceaux viennent de l'épisode 10 (Les tokens : comment un modèle découpe le texte) ; l'épisode 12 (L'attention : comment le modèle relie les mots entre eux) montre comment il regarde le reste de la phrase pour lever les ambiguïtés."
+}

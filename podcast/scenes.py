@@ -64,7 +64,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                 "etapes": [{"phase": "repos", "texte": "Chaque trait est un réglage, au hasard au départ."}, {"phase": "avant", "scores": [0.3, 0.7], "texte": "On montre un chat. Le signal avance, et le réseau répond « chien »."},
                            {"phase": "erreur", "texte": "On compare avec la bonne réponse : c'est raté."}, {"phase": "retour", "texte": "L'erreur remonte : quels réglages ont poussé vers « chien » ?"},
                            {"phase": "ajuste", "texte": "On tourne un peu chaque réglage."}, {"phase": "avant", "scores": [0.6, 0.4], "texte": "Même photo : cette fois, « chat » passe devant."}]}),
-    "courbe": ("Une évolution. 1 à 3 séries, noms de séries et d'axes de 8 mots au plus, points triés par x (4 à 20 chacun). « log »: true sur un axe en échelle logarithmique (valeurs > 0). "
+    "courbe": ("Une évolution. 1 à 3 séries, noms de séries et d'axes de 8 mots au plus, points triés par x (4 à 20 chacun). « log »: true dans « x » ou « y » pour un axe logarithmique (valeurs > 0). "
                "« illustratif »: true si la forme compte et pas les valeurs (affiché). Par étape : « jusqua » (x où s'arrête le tracé), "
                "« series » (numéros visibles), « repere » (trait vertical nommé, 5 mots au plus).",
                {"type": "courbe", "titre": "Quand le modèle apprend par coeur", "illustratif": True, "x": {"nom": "tours d'entraînement"}, "y": {"nom": "erreur"},
@@ -92,7 +92,7 @@ EXEMPLES: dict[str, tuple[str, dict]] = {
                "etapes": [{"bruit": 1, "texte": "Au départ : du hasard pur."}, {"bruit": 0.8, "texte": "Le modèle retire un peu de bruit. Une forme s'annonce."},
                           {"bruit": 0.4, "texte": "Il recommence, guidé par ta phrase."}, {"bruit": 0, "texte": "Après quelques dizaines de passages, l'image est là."}]}),
     "matrice": ("Un tableau de nombres coloré selon la valeur : matrice de confusion, scores d'attention, similarités. 2 à 6 lignes, 2 à 6 colonnes, "
-                "noms courts ; null pour une case vide (masque). « format » : nombre ou pct. « libelles » (facultatif) : un mot par case. "
+                "noms courts ; null pour une case vide (masque). « format » : nombre ou pct (valeurs de 0 à 100). « libelles » (facultatif) : un mot par case. "
                 "Par étape : « lignes », « colonnes », « cellules » ([ligne, colonne]) à éclairer.",
                 {"type": "matrice", "titre": "Quatre issues possibles", "lignes": ["Vrai spam", "Vrai mail"], "colonnes": ["Classé spam", "Classé mail"], "valeurs": [[95, 5], [2, 898]],
                  "libelles": [["bien vu", "raté"], ["fausse alerte", "bien vu"]],
@@ -259,6 +259,7 @@ def _reseau(d, et):
 
 
 def _courbe(d, et):
+    _exige("log" not in d, "« log » se met dans « x » ou « y », pas à la racine")
     for a in "xy":
         _exige(isinstance(d.get(a), dict), f"« {a} » : un objet avec « nom »")
         _texte(d[a].get("nom"), f"« {a} ».nom", 8)

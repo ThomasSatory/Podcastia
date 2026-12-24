@@ -1,0 +1,251 @@
+{
+  "essentiel": "For tasks that are varied and constantly changing, like spam, writing rules by hand is never enough: it's better to <strong>learn from examples</strong>. You gather labeled emails, set some aside, train the filter on the rest, then test it on cases it has never seen. This <strong>supervised learning</strong> is used to <em>classify</em> or to <em>predict</em>. The catch: a model that has <strong>memorized its examples</strong> shines on them and collapses on new cases, without warning you.",
+  "suite": "This episode builds on episode 1, \"What exactly is AI?\", which contrasted programs and AI; episode 7, \"Data decides everything: quality and bias\", will show how bad examples skew a model.",
+  "notions": [
+    {
+      "terme": "Hand-written rules",
+      "definition": "Conditions written one by one by a human, effective on a simple, stable problem.",
+      "exemple": "\"If the subject contains \"invoice\", file under Accounting\" fails on \"inv0ice\" or on the team party invoice."
+    },
+    {
+      "terme": "Training data",
+      "definition": "The examples the model learns from: everything it knows about the world.",
+      "exemple": "One hundred thousand emails labeled \"spam\" or \"legitimate\": a big binder of corrected cases."
+    },
+    {
+      "terme": "Supervised learning",
+      "definition": "Learning from examples whose correct answer is known.",
+      "exemple": "Your click on \"Report as junk\" gives the filter the right answer for that email."
+    },
+    {
+      "terme": "Classifying and predicting",
+      "definition": "Classifying means choosing a box among a few; predicting means estimating a value.",
+      "exemple": "Spam or not spam to classify; your GPS's \"arrival in 27 minutes\" to predict."
+    },
+    {
+      "terme": "Test data",
+      "definition": "Examples set aside, never seen during training, that serve as an exam.",
+      "exemple": "Just as a teacher avoids reusing exercises already corrected in class on a quiz, we hide these emails from the filter."
+    },
+    {
+      "terme": "Overfitting",
+      "definition": "Memorizing your examples instead of generalizing to new cases.",
+      "exemple": "A filter that is perfect on its training emails but fooled by a new spam that is slightly different."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is the difference between programming rules and learning from examples?",
+      "reponse": "With rules, a human writes every condition: precise and readable for a simple, stable problem. With learning, the machine finds patterns in examples: better suited to varied, changing cases like spam."
+    },
+    {
+      "question": "What are the steps to build a filter that learns?",
+      "reponse": "You gather labeled emails, set some aside, train the filter on the rest, then test it on the emails you set aside, which it has never seen."
+    },
+    {
+      "question": "A model is perfect on its examples but fails on new cases. What happened?",
+      "reponse": "It memorized instead of generalizing. Only a test on unseen data reveals this: the model doesn't realize it and can answer wrongly with confidence."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The model understood, like a child learning what a dog is.",
+      "realite": "A child generalizes from a few examples; the model needs enormous quantities of examples and picks up patterns, without grasping the meaning of what it classifies."
+    },
+    {
+      "idee": "A good test score, and it's won forever.",
+      "realite": "A test is a snapshot at one moment. Spam evolves: you need to monitor the filter and retrain it with recent examples."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "tri",
+      "titre": "Why hand-written rules never end",
+      "bacs": [
+        "Sorted as the rule intended",
+        "Slips past the rule or misfiled"
+      ],
+      "objets": [
+        {
+          "nom": "Invoice #2041 from Dupont",
+          "bac": 0
+        },
+        {
+          "nom": "Invoice for the team party",
+          "bac": 1
+        },
+        {
+          "nom": "Unpaid inv0ice, click here",
+          "bac": 1
+        },
+        {
+          "nom": "March electricity invoice",
+          "bac": 0
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Hand-written rule: if the subject contains \"invoice\", file the message under Accounting."
+        },
+        {
+          "range": [
+            0,
+            3
+          ],
+          "texte": "The real invoices are filed correctly: on a simple, stable case, the rule works great."
+        },
+        {
+          "range": [
+            1
+          ],
+          "texte": "\"Invoice for the team party\" lands with the accountants: the rule ignores context."
+        },
+        {
+          "range": [
+            2
+          ],
+          "texte": "The spammer writes \"inv0ice\" and slips through: you'll need one more rule, then another, endlessly."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "How a filter learns without being given rules",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Examples",
+          "detail": "labeled emails"
+        },
+        {
+          "nom": "Set aside",
+          "detail": "test emails"
+        },
+        {
+          "nom": "Training"
+        },
+        {
+          "nom": "Exam",
+          "detail": "unseen cases"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "hundreds of thousands of emails",
+          "texte": "We gather emails already sorted as \"spam\" or \"legitimate\": this is the training data."
+        },
+        {
+          "actif": 1,
+          "objet": "emails never shown",
+          "texte": "We set some of these emails aside: the filter won't see them while it learns."
+        },
+        {
+          "actif": 2,
+          "objet": "guess, compare, adjust",
+          "texte": "On the remaining emails, the filter guesses the label, compares it with the true answer and adjusts its judgment, millions of times."
+        },
+        {
+          "actif": 3,
+          "objet": "test emails",
+          "texte": "We show it the emails we set aside: if it sorts them correctly, it has generalized and can be put to use."
+        }
+      ],
+      "note": "The order of magnitude (hundreds of thousands of emails, for example one hundred thousand) comes from the episode; the split between training and testing is not specified."
+    },
+    {
+      "type": "courbe",
+      "titre": "Why a filter that is perfect on its examples can fail on new ones",
+      "illustratif": true,
+      "x": {
+        "nom": "training time"
+      },
+      "y": {
+        "nom": "classification errors"
+      },
+      "series": [
+        {
+          "nom": "training emails",
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              0.55
+            ],
+            [
+              10,
+              0.33
+            ],
+            [
+              20,
+              0.16
+            ],
+            [
+              30,
+              0.08
+            ],
+            [
+              40,
+              0.02
+            ]
+          ]
+        },
+        {
+          "nom": "test emails",
+          "points": [
+            [
+              0,
+              1.02
+            ],
+            [
+              5,
+              0.62
+            ],
+            [
+              10,
+              0.43
+            ],
+            [
+              20,
+              0.36
+            ],
+            [
+              30,
+              0.44
+            ],
+            [
+              40,
+              0.6
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "On the training emails, errors drop almost to zero: the filter looks brilliant."
+        },
+        {
+          "jusqua": 20,
+          "texte": "On the test emails, errors also fall at first: it is genuinely learning."
+        },
+        {
+          "texte": "Then they climb back up: the filter recites its examples instead of spotting what makes spam spam."
+        },
+        {
+          "repere": {
+            "x": 20,
+            "nom": "good time to stop"
+          },
+          "texte": "Perfect in training, mediocre in testing: that's the warning sign of overfitting."
+        }
+      ],
+      "note": "Made-up curves to show the shape of the phenomenon, not real measurements."
+    }
+  ]
+}

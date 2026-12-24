@@ -1,0 +1,191 @@
+{
+  "essentiel": "A word on its own is ambiguous: \"mouse\" can be an animal or a computer accessory. The model resolves the doubt through <strong>attention</strong>: each word looks at all the other words in the sentence and gives them a weight according to how useful they are. This idea is at the heart of the <strong>Transformer</strong> (2017), which processes all the words <em>in parallel</em> instead of reading them one by one. Finally, the model only sees a limited amount of text at a time, its <strong>context window</strong>: whatever does not fit in it, it does not use.",
+  "suite": "The concepts recalled come from episode 10 (Tokens: how a model splits up text) and episode 11 (Embeddings: meaning becomes a map); episode 13, \"Pre-training: a model that has read the Internet\", builds on this one.",
+  "notions": [
+    {
+      "terme": "A word's context",
+      "definition": "The words surrounding a word that allow its meaning to be chosen; for the model, only the text provided counts.",
+      "exemple": "\"The cat watches the mouse\" or \"my mouse has stopped responding\": the rest of the sentence settles it."
+    },
+    {
+      "terme": "Attention",
+      "definition": "A calculation that gives a different weight to each surrounding word, depending on how useful it is for understanding the word being studied.",
+      "exemple": "At a noisy party, you pick up your name from far away: you hear everything, but give more weight to what matters."
+    },
+    {
+      "terme": "Transformer",
+      "definition": "An architecture introduced in 2017, built on attention; it is the engine of today's assistants (the T in GPT).",
+      "exemple": "The voice message becomes the transcript in front of you: you can go back and forth."
+    },
+    {
+      "terme": "Parallel processing",
+      "definition": "The ability to process all the words of a sentence at the same time rather than one by one, for reading and training; the answer, however, is written word after word.",
+      "exemple": "A supermarket goes from one checkout to twenty: nobody waits for the person before them."
+    },
+    {
+      "terme": "Context window",
+      "definition": "The maximum amount of text the model can look at at once; it cannot see what goes beyond it.",
+      "exemple": "A two-hundred-page report of which the model sees only fifty: it only talks about what fits in its window."
+    }
+  ],
+  "questions": [
+    {
+      "question": "With \"Marie told Julie that she would come\", how does attention help understand \"she\"?",
+      "reponse": "The word \"she\" looks at all the other words, especially Marie and Julie, and gives them a weight to estimate who it refers to. The model computes probabilities: the sentence remains ambiguous even for a human."
+    },
+    {
+      "question": "What is a Transformer and why did it change everything in 2017?",
+      "reponse": "It is an architecture built on attention, which processes all the words in parallel instead of reading them in order. This makes it possible to train models on huge amounts of text, hence today's assistants."
+    },
+    {
+      "question": "What is the context window and what happens when you exceed it?",
+      "reponse": "It is the amount of text the model looks at at one time. Beyond it, the beginning is no longer taken into account: an instruction is lost, or only the fifty pages that fit are read."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The model's attention works like ours: it concentrates and understands.",
+      "realite": "It is an automatic calculation that weights words, with no awareness and no fatigue. The word is the same, the phenomenon is different."
+    },
+    {
+      "idee": "All assistants are equal since they use the same Transformer.",
+      "realite": "The engine is shared, but the data, settings and training differ, so the results do too."
+    },
+    {
+      "idee": "With a very large context window, the model remembers everything.",
+      "realite": "The longer the window, the more likely details are to be drowned out: a bigger room is not better listening."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "attention",
+      "titre": "How \"mouse\" figures out it is an animal",
+      "mots": [
+        "The",
+        "mouse",
+        "nibbles",
+        "the",
+        "cheese",
+        "near",
+        "the",
+        "keyboard"
+      ],
+      "etapes": [
+        {
+          "texte": "\"Mouse\": the animal or the accessory? On its own, the word doesn't say."
+        },
+        {
+          "de": 1,
+          "poids": [
+            0.03,
+            0.05,
+            0.3,
+            0.02,
+            0.4,
+            0.03,
+            0.02,
+            0.15
+          ],
+          "texte": "\"Mouse\" weighs each word. \"Cheese\" and \"nibbles\" count the most. \"Keyboard\" pulls a little toward the computer."
+        },
+        {
+          "de": 4,
+          "poids": [
+            0.02,
+            0.3,
+            0.4,
+            0.05,
+            0.05,
+            0.05,
+            0.03,
+            0.1
+          ],
+          "texte": "Every word does the same, at the same time: \"cheese\" looks mostly at \"nibbles\" and \"mouse\"."
+        },
+        {
+          "texte": "The weights for \"mouse\" lean clearly toward the animal: the model adjusts the meaning of the word accordingly."
+        }
+      ],
+      "note": "Made-up weights for illustration; the real calculations are far more numerous."
+    },
+    {
+      "type": "flux",
+      "titre": "Why the Transformer reads the whole sentence at once",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Older model",
+          "detail": "one word after another"
+        },
+        {
+          "nom": "Transformer",
+          "detail": "all words together"
+        },
+        {
+          "nom": "Result",
+          "detail": "much faster training"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "10-minute voice message",
+          "texte": "Before: text is read in order, like a voice message. Each word waits for the previous one, like a line at a single checkout."
+        },
+        {
+          "actif": 1,
+          "objet": "transcript in front of you",
+          "texte": "Transformer: all the words are processed at the same time, like twenty open checkouts. You can also reread the beginning."
+        },
+        {
+          "actif": 2,
+          "objet": "huge amounts of text",
+          "texte": "The gain comes from the organization, not from raw speed: we train on far more text, much faster."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Why the assistant starts using the formal \"you\"",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Use the informal \"you\" with me throughout the conversation."
+        },
+        {
+          "role": "assistant",
+          "texte": "Understood, I'll use the informal \"you\" with you!"
+        },
+        {
+          "role": "moi",
+          "texte": "(forty messages later) Can you summarize the previous point?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Of course, here is what I can tell you (formal) about this point."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            0
+          ],
+          "texte": "At the start, the instruction to use the informal \"you\" is in the context window: the model can see it."
+        },
+        {
+          "jusqua": 3,
+          "texte": "Messages pile up. The window is limited: the oldest ones eventually fall out of it."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "The instruction is no longer visible: the model switches to the formal \"you\". Repeat it, or start again from a summary."
+        }
+      ],
+      "note": "Simplified conversation: the moment the instruction leaves the window depends on the model."
+    }
+  ]
+}

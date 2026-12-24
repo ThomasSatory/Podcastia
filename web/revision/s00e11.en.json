@@ -1,0 +1,268 @@
+{
+  "essentiel": "An <strong>embedding</strong> turns a word, a sentence or a photo into a long list of numbers, which places it as a point on a <strong>map of meaning</strong>. Nobody drew this map: it was built by looking at a huge number of examples, and things that resemble each other end up as neighbors. Searching by meaning means taking the neighbors of the query; recommending means suggesting the neighbors of your point. These maps are behind search, recommendations and translation. Limit: close does not mean the same.",
+  "suite": "The notions about splitting into pieces come from episode 10 (Tokens: how a model splits text); episode 12 (Attention: how the model links words together) shows how it looks at the rest of the sentence to resolve ambiguities.",
+  "notions": [
+    {
+      "terme": "Embedding",
+      "definition": "A list of numbers that represents a word, a sentence or an image and gives it a position on a map.",
+      "exemple": "The word \"beach\" and your beach photo each get a long list of numbers, just as the curry got its card."
+    },
+    {
+      "terme": "Map of meaning",
+      "definition": "The space where embeddings are arranged by similarity, without anyone having drawn it.",
+      "exemple": "Like supermarket aisles: sand, parasols and \"beach\" are in the same aisle."
+    },
+    {
+      "terme": "Closeness of meaning",
+      "definition": "Two items are close when they are used in the same contexts, even with no words in common.",
+      "exemple": "\"Password rejected\" and \"my account is locked\" end up in the same pile at customer service."
+    },
+    {
+      "terme": "Search by meaning",
+      "definition": "Searching by taking the neighbors of the query on the map, rather than the exact words.",
+      "exemple": "\"Plumber's quote\" finds \"bathroom repair invoice\", where a Ctrl+F fails."
+    },
+    {
+      "terme": "Recommendation by neighborhood",
+      "definition": "Suggesting the items closest to your point, placed in the middle of what you have liked.",
+      "exemple": "After three Scandinavian crime novels, you live in their neighborhood and are offered the neighbors."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What does \"representing a word with numbers\" mean, and what does \"close\" mean on the map?",
+      "reponse": "The word gets a long list of numbers that gives it a position on a map. Two items are close when they are used in the same contexts, even with no words in common."
+    },
+    {
+      "question": "How does the photo app find beach photos with no caption at all?",
+      "reponse": "Photos and the word \"beach\" are placed on the same map. The app takes the photos neighboring the word: sand, parasols, waves. It spots resemblances without knowing what a beach is."
+    },
+    {
+      "question": "Name three uses of embeddings you already come across, and one limit.",
+      "reponse": "Search (photos, emails), recommendations and translation. Limit: close does not mean the same, and the map reproduces the habits and clichés of the data it has seen."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Someone wrote \"sand equals beach\": it's a programmed rule.",
+      "realite": "No rule is written. The map built itself by looking at a huge number of examples."
+    },
+    {
+      "idee": "Two items that are close on the map mean the same thing.",
+      "realite": "Close means used in the same contexts. \"Hot\" and \"cold\" are neighbors even though they are opposites."
+    },
+    {
+      "idee": "King - man + woman = queen: the map computes meaning like a calculator.",
+      "realite": "It's a curiosity, which works for a few clear-cut relations and only approximately elsewhere: you get a point near the answer, not an exact answer."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How a word or a photo becomes a point",
+      "noeuds": [
+        {
+          "nom": "Dish card",
+          "detail": "3 criteria"
+        },
+        {
+          "nom": "List of numbers",
+          "detail": "several hundred"
+        },
+        {
+          "nom": "Point on the map"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "curry: 2, 8, 6",
+          "texte": "On a delivery app, a curry boils down to sweet 2, spicy 8, crunchy 6: three numbers. Two dishes can be compared through their lists."
+        },
+        {
+          "actif": 1,
+          "objet": "\"beach\" or a beach photo",
+          "texte": "The machine does the same with a word or a photo, but with hundreds of numbers, and criteria it invents itself and never names."
+        },
+        {
+          "actif": 2,
+          "objet": "a point at a position",
+          "texte": "This list is an address: the word or photo gets a place on the map of meaning."
+        }
+      ],
+      "note": "Card values are made up; in an embedding, the criteria are not named."
+    },
+    {
+      "type": "carte",
+      "titre": "Why sentences with no words in common end up as neighbors",
+      "groupes": [
+        "Login problem",
+        "Billing",
+        "Delivery"
+      ],
+      "points": [
+        {
+          "nom": "I can't log in",
+          "x": 18,
+          "y": 72,
+          "groupe": 0
+        },
+        {
+          "nom": "password rejected",
+          "x": 30,
+          "y": 84,
+          "groupe": 0
+        },
+        {
+          "nom": "my account is locked",
+          "x": 12,
+          "y": 52,
+          "groupe": 0
+        },
+        {
+          "nom": "double invoice",
+          "x": 78,
+          "y": 80,
+          "groupe": 1
+        },
+        {
+          "nom": "refund not received",
+          "x": 90,
+          "y": 60,
+          "groupe": 1
+        },
+        {
+          "nom": "parcel running late",
+          "x": 60,
+          "y": 16,
+          "groupe": 2
+        },
+        {
+          "nom": "delivery never arrived",
+          "x": 82,
+          "y": 26,
+          "groupe": 2
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Three customer-service sentences, with almost no words in common, describe the same login problem."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "texte": "On the map, they land in the same neighborhood; the other topics live elsewhere."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1,
+            2
+          ],
+          "texte": "Close means \"you could almost swap one for the other\": things are sorted by use, not by words."
+        }
+      ],
+      "note": "Positions made up; the real map has hundreds of dimensions."
+    },
+    {
+      "type": "carte",
+      "titre": "How \"beach\" finds photos with no caption",
+      "groupes": [
+        "Vacation",
+        "Office",
+        "Mountain"
+      ],
+      "points": [
+        {
+          "nom": "the word \"beach\"",
+          "x": 22,
+          "y": 70,
+          "groupe": 0
+        },
+        {
+          "nom": "photo of sand",
+          "x": 34,
+          "y": 84,
+          "groupe": 0
+        },
+        {
+          "nom": "photo of parasols",
+          "x": 12,
+          "y": 56,
+          "groupe": 0
+        },
+        {
+          "nom": "photo of waves",
+          "x": 36,
+          "y": 58,
+          "groupe": 0
+        },
+        {
+          "nom": "invoice screenshot",
+          "x": 82,
+          "y": 22,
+          "groupe": 1
+        },
+        {
+          "nom": "photo of a whiteboard",
+          "x": 66,
+          "y": 10,
+          "groupe": 1
+        },
+        {
+          "nom": "photo of a summit",
+          "x": 88,
+          "y": 78,
+          "groupe": 2
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "texte": "Every photo on the phone already has its point on the map, computed in the background, with no caption."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "texte": "You type \"beach\": the word becomes a point too, on the same map as the photos."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1,
+            2,
+            3
+          ],
+          "texte": "The app shows the photos that neighbor the word. It doesn't know what a beach is: it just takes the neighbors."
+        }
+      ],
+      "note": "Positions made up for the example."
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "essentiel": "Un LLM génère en <strong>boucle autorégressive</strong> : un passage avant par token donne des <em>logits</em>, le softmax les transforme en probabilités, on choisit un token et on le recolle. <strong>Température</strong>, <strong>top-k</strong> et <strong>top-p</strong> règlent ce choix ; le glouton maximise chaque étape, pas la séquence. Le <strong>KV cache</strong> évite de recalculer clés et valeurs du passé, exact grâce au masque causal. Le <strong>prefill</strong> traite le prompt en parallèle, puis le <strong>décodage</strong> sort un token par tour.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Comment une phrase se construit, un token à la fois",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Passage avant",
+          "detail": "réseau complet"
+        },
+        {
+          "nom": "Logits",
+          "detail": "un score par token"
+        },
+        {
+          "nom": "Choix du token",
+          "detail": "softmax puis tirage"
+        },
+        {
+          "nom": "Recoller",
+          "detail": "la séquence grossit"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "« Le chat »",
+          "texte": "On part de « Le chat ». Un passage avant traverse toutes les couches."
+        },
+        {
+          "actif": 1,
+          "objet": "un score par token",
+          "texte": "La sortie est un score brut par token du vocabulaire : un logit."
+        },
+        {
+          "actif": 2,
+          "objet": "« dort »",
+          "texte": "Softmax puis tirage : on obtient « dort »."
+        },
+        {
+          "actif": 3,
+          "objet": "« Le chat dort »",
+          "texte": "Le token est recollé : la séquence grossit d'un élément."
+        },
+        {
+          "actif": 0,
+          "objet": "tour suivant : « sur »",
+          "texte": "On relance sur « Le chat dort ». Arrêt sur EOS ou max_tokens : 200 tokens, 200 passages séquentiels."
+        }
+      ]
+    },
+    {
+      "type": "probabilites",
+      "titre": "Comment la température écrase ou aplatit les chances",
+      "debut": "Logits [2 ; 1 ; 0] pour trois candidats :",
+      "choix": [
+        {
+          "mot": "token 0",
+          "p": 0.665
+        },
+        {
+          "mot": "token 1",
+          "p": 0.245
+        },
+        {
+          "mot": "token 2",
+          "p": 0.09
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Softmax : e² ≈ 7,39 ; e¹ ≈ 2,72 ; e⁰ = 1 ; somme ≈ 11,11. D'où 0,665 / 0,245 / 0,090."
+        },
+        {
+          "temperature": 0.5,
+          "tire": 0,
+          "texte": "T = 0,5 : logits [4 ; 2 ; 0]. Le favori monte à 0,867."
+        },
+        {
+          "temperature": 2,
+          "tire": 2,
+          "texte": "T = 2 : logits [1 ; 0,5 ; 0]. Distribution plus plate : 0,506 / 0,307 / 0,186."
+        },
+        {
+          "temperature": 0.1,
+          "tire": 0,
+          "texte": "T → 0 : c'est un argmax. Même prompt, même texte en théorie."
+        }
+      ],
+      "note": "Les p valent pour T = 1 ; le curseur recalcule softmax(logits / T). Logits choisis pour l'exemple."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi couper la traîne : top-k contre top-p",
+      "unite": "%",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "Token 1",
+          "valeur": 50
+        },
+        {
+          "nom": "Token 2",
+          "valeur": 25
+        },
+        {
+          "nom": "Token 3",
+          "valeur": 12
+        },
+        {
+          "nom": "Token 4",
+          "valeur": 6
+        },
+        {
+          "nom": "Token 5",
+          "valeur": 4
+        },
+        {
+          "nom": "Token 6",
+          "valeur": 3
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Six tokens triés. Un token absurde à 0,1 % finit par sortir sur des centaines de tirages."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Top-k = 3 : somme 87 %, puis renormalisation : 57 / 29 / 14 %."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "accent": [
+            3
+          ],
+          "texte": "Top-p = 0,9 : cumul 50, 75, 87, 93. Le quatrième franchit le seuil : 4 tokens gardés."
+        }
+      ],
+      "note": "Probabilités inventées pour l'exemple."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Logits",
+      "definition": "Scores bruts, un par token du vocabulaire, avant le softmax.",
+      "exemple": "1 point d'écart multiplie la probabilité par e ≈ 2,7 ; seules les différences comptent."
+    },
+    {
+      "terme": "Température",
+      "definition": "Diviseur T des logits avant softmax : <code>softmax(logits / T)</code>. Bas, la distribution se resserre ; haut, elle s'aplatit.",
+      "exemple": "À T = 0,5 le favori passe de 0,665 à 0,867 ; à T = 2, il tombe à 0,506."
+    },
+    {
+      "terme": "Top-p (noyau)",
+      "definition": "On garde les plus probables jusqu'à une masse cumulée p, on renormalise, puis on tire.",
+      "exemple": "Avec p = 0,9, le cumul 0,50 → 0,75 → 0,87 → 0,93 conserve 4 tokens."
+    },
+    {
+      "terme": "Décodage glouton",
+      "definition": "Prendre à chaque tour le token le plus probable, sans viser la séquence globale.",
+      "exemple": "A (0,5) puis 0,3 donne 0,15 ; B (0,4) puis 0,9 donne 0,36 : le glouton rate B."
+    },
+    {
+      "terme": "KV cache",
+      "definition": "Mémoire des clés et valeurs par couche et par tête : seul le nouveau token calcule sa paire.",
+      "exemple": "1 000 tokens de contexte et 200 générés : environ 1 200 projections K et V par couche, contre environ 200 000 sans cache."
+    },
+    {
+      "terme": "Prefill / décodage",
+      "definition": "Prefill : prompt traité en parallèle, qui remplit le cache. Décodage : un token par tour.",
+      "exemple": "20 000 tokens de fichiers : attente au prefill, puis 50 à 100 tokens/s."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Décris la boucle de génération et ses deux conditions d'arrêt. Pourquoi 200 tokens exigent-ils 200 passages séquentiels ?",
+      "reponse": "Passage avant, logits, softmax, choix, recollage, puis on relance ; arrêt sur EOS ou max_tokens. Chaque token dépend du précédent : rien ne se parallélise."
+    },
+    {
+      "question": "Qu'évite le KV cache de recalculer, pourquoi est-ce exact, et en quoi prefill et décodage diffèrent-ils ?",
+      "reponse": "Les clés et valeurs de tout le passé ; c'est exact car le masque causal les rend indépendantes du futur. Le prefill est parallèle et limité par le calcul ; le décodage est limité par la bande passante mémoire."
+    },
+    {
+      "question": "Que fait un top-p sur une distribution aplatie par une température haute ?",
+      "reponse": "Il coupe la traîne de la distribution aplatie : variété, mais parmi des candidats plausibles."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "À température 0, deux exécutions donnent toujours le même texte.",
+      "realite": "T = 0 est un argmax, mais l'arithmétique flottante non associative sur GPU et le batching variable peuvent faire diverger les sorties. Testez des propriétés plutôt que l'égalité stricte."
+    },
+    {
+      "idee": "Le KV cache supprime le coût de l'attention sur le contexte.",
+      "realite": "Le nouveau token compare sa requête à toutes les clés stockées : le coût croît avec le contexte, et le cache occupe de la mémoire GPU. Un préfixe doit rester identique au token près pour être réutilisé."
+    }
+  ],
+  "suite": "Le masque causal et le bloc empilé viennent de l'épisode 7 (Le bloc Transformer : la pièce qu'on empile), le choix des décodeurs de l'épisode 8 (Encodeur, décodeur : BERT, GPT et T5) ; l'épisode 10 (Le pré-entraînement et les lois d'échelle) montre comment on apprend à prédire ce token suivant."
+}

@@ -1,0 +1,222 @@
+{
+  "essentiel": "A <strong>mixture of experts</strong> (MoE) model replaces the single feed-forward network in each block with 64 feed-forward networks and a router that keeps only 2 of them per token: 970 billion parameters are stored, but each token only passes through 40 billion (~4%). Compute goes down, memory does not. On the context side, there are two obstacles: <code>n × n</code> attention, which <strong>FlashAttention</strong> avoids storing, and positions never seen during training, which <strong>RoPE</strong> extension recompresses. Finally, a large window does not guarantee good use of it: the softmax dilutes attention, especially in the middle.",
+  "suite": "This episode builds on attention (episode 6, Attention: queries, keys and values), the Transformer block and RoPE (episode 7, The Transformer block: the piece we stack) and the KV cache (episode 9, Generating text: logits, sampling and KV cache); episode 13, Vision: from convolutions to Vision Transformers, follows it.",
+  "notions": [
+    {
+      "terme": "Total and active parameters",
+      "definition": "Total parameters are everything we store; active ones are what a token passes through, and they determine the compute.",
+      "exemple": "970 billion in total, 40 billion active (10 shared + 2 × 15)."
+    },
+    {
+      "terme": "Router",
+      "definition": "A learned linear layer that scores each expert, keeps the top-k and weights their outputs with a softmax.",
+      "exemple": "A balancing term in the loss keeps it from sending almost everything to 3 experts."
+    },
+    {
+      "terme": "FlashAttention",
+      "definition": "Exact attention computed block by block in SRAM, with an incremental softmax, without storing the n × n matrix.",
+      "exemple": "At n = 100,000, the matrix would be ~20 GB in 16-bit for one head and one layer; it is never written out."
+    },
+    {
+      "terme": "RoPE extension",
+      "definition": "Recompression of the rotation angles (interpolation, YaRN, base adjustment), followed by brief fine-tuning.",
+      "exemple": "128,000 positions squeezed into the 8,000 range seen during training."
+    }
+  ],
+  "questions": [
+    {
+      "question": "In an MoE layer with 64 experts and top-2, what do we save and what do we not gain?",
+      "reponse": "We save compute: ~80 GFLOPs per token versus ~800 for a 400-billion dense model. Nothing in memory: all 64 experts stay loaded."
+    },
+    {
+      "question": "What limits context length, and which technique addresses what?",
+      "reponse": "The cost of <code>n × n</code> attention and positions never seen. FlashAttention computes by blocks (linear memory, compute still quadratic); RoPE extension recompresses the angles, then we fine-tune."
+    },
+    {
+      "question": "Why does a one-million-token context not guarantee good use of it?",
+      "reponse": "The softmax spreads a weight budget of 1 over thousands of tokens: a relevant passage gets diluted. Retrieving a single isolated fact is also easier than reasoning over several scattered clues."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Each expert is specialized: one for math, one for code, one for law.",
+      "realite": "Experts mostly capture low-level regularities (syntax, token patterns). The router is more like a learned hash than a committee of specialists."
+    },
+    {
+      "idee": "An MoE with 40 billion active parameters costs as much to serve as a 40-billion model.",
+      "realite": "The compute is comparable, but the full 970 billion parameters must be hosted across several GPUs, and a large batch wakes up almost all the experts."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Why 970 billion stored parameters cost only 40 billion in compute",
+      "noeuds": [
+        {
+          "nom": "Token",
+          "detail": "vector of 4096 numbers"
+        },
+        {
+          "nom": "Router",
+          "detail": "4096 × 64 matrix"
+        },
+        {
+          "nom": "Top-2",
+          "detail": "2 experts out of 64"
+        },
+        {
+          "nom": "Weighted sum",
+          "detail": "0.7 A + 0.3 B"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "x, 4096 numbers",
+          "texte": "A token arrives as a vector of 4096 numbers, having already gone through attention."
+        },
+        {
+          "actif": 1,
+          "objet": "64 scores",
+          "texte": "The router, a linear layer, multiplies this vector by a 4096 × 64 matrix: one score per expert."
+        },
+        {
+          "actif": 2,
+          "objet": "experts A and B",
+          "texte": "We keep the 2 best scores. The other 62 experts compute nothing, but stay in memory."
+        },
+        {
+          "actif": 3,
+          "objet": "0.7 × A(x) + 0.3 × B(x)",
+          "texte": "A softmax over these two scores gives the weights. Active: 10 + 2 × 15 = 40 billion, or ~4% of 970."
+        }
+      ],
+      "note": "Rounded figures from a fictional model; real models vary (shared experts, different top-k)."
+    },
+    {
+      "type": "barres",
+      "titre": "Ten times less compute, but the full memory bill",
+      "unite": "billions of parameters",
+      "barres": [
+        {
+          "nom": "Dense: active parameters",
+          "valeur": 400
+        },
+        {
+          "nom": "MoE: active parameters",
+          "valeur": 40
+        },
+        {
+          "nom": "MoE: stored parameters",
+          "valeur": 970
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "A 400-billion dense model: about 2 FLOPs per active parameter, or ~800 GFLOPs per token."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "The MoE activates only 40 billion: ~80 GFLOPs per token, ten times less."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "But all 970 billion must be loaded: about 970 GB in 8-bit, spread across several GPUs."
+        }
+      ],
+      "note": "Rule of thumb of 2 FLOPs per active parameter; it ignores attention and the KV cache."
+    },
+    {
+      "type": "courbe",
+      "titre": "Why a fact hidden in the middle of the context is retrieved less often",
+      "illustratif": true,
+      "x": {
+        "nom": "position of the fact in the context (%)"
+      },
+      "y": {
+        "nom": "success rate (%)"
+      },
+      "series": [
+        {
+          "nom": "retrieves the hidden fact",
+          "points": [
+            [
+              0,
+              98
+            ],
+            [
+              10,
+              92
+            ],
+            [
+              25,
+              78
+            ],
+            [
+              40,
+              65
+            ],
+            [
+              50,
+              62
+            ],
+            [
+              60,
+              66
+            ],
+            [
+              75,
+              80
+            ],
+            [
+              90,
+              94
+            ],
+            [
+              100,
+              99
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 10,
+          "texte": "Needle-in-a-haystack test: a fact hidden at the start of the text is almost always retrieved."
+        },
+        {
+          "jusqua": 50,
+          "texte": "Moving it toward the center, the success rate drops."
+        },
+        {
+          "jusqua": 50,
+          "repere": {
+            "x": 50,
+            "nom": "middle: diluted weight"
+          },
+          "texte": "The softmax spreads a total budget of 1 over thousands of tokens: the weight of the right token gets diluted."
+        },
+        {
+          "texte": "Near the end, the rate climbs back: a U-shaped curve. Hence the rule: put the essentials at the beginning and the end."
+        }
+      ],
+      "note": "Typical shape, made-up values; the effect varies across models and weakens on the most recent ones."
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "essentiel": "Un réseau apprend en répétant un pas : estimer le gradient de la perte sur un <strong>mini-batch</strong>, puis déplacer les poids à l'opposé, d'une longueur fixée par le <strong>taux d'apprentissage</strong>. Trop petit, on n'avance pas ; trop grand, ça diverge. <strong>Adam</strong> lisse la direction et normalise l'échelle du pas par paramètre ; <strong>AdamW</strong> sort la décroissance de poids de ce calcul. Le <strong>surapprentissage</strong> se lit en comparant les pertes d'entraînement et de validation, et se combat par l'arrêt anticipé, le dropout et la L2.",
+  "scenes": [
+    {
+      "type": "descente",
+      "titre": "Pourquoi le taux d'apprentissage décide de tout",
+      "axe": "valeur du poids w",
+      "hauteur": "perte (w·x − y)²",
+      "etapes": [
+        {
+          "texte": "Cible y = 3x, exemple (x=2, y=6), w=0 : perte 36, gradient −24. La bonne valeur est w=3."
+        },
+        {
+          "pas": "petit",
+          "texte": "Taux 0,0001 : w n'avance que de 0,0024 par pas. Ça converge, en un temps interminable."
+        },
+        {
+          "pas": "grand",
+          "texte": "Taux 0,5 : w saute à 12, puis −24, puis 84. Chaque pas corrige trop : divergence."
+        },
+        {
+          "pas": "bon",
+          "texte": "Taux 0,01 : w passe à 0,24 puis 0,461. Le gradient rétrécit près du fond, les pas aussi."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi Adam avance à vitesse égale malgré des gradients inégaux",
+      "unite": "pas, en multiples du taux",
+      "barres": [
+        {
+          "nom": "Gradients 4, −4, 4, −4",
+          "valeur": 0.05
+        },
+        {
+          "nom": "Gradients 4, 4, 4, 4",
+          "valeur": 1
+        },
+        {
+          "nom": "Gradients à 0,004, Adam",
+          "valeur": 1
+        },
+        {
+          "nom": "Gradients à 0,004, descente simple",
+          "valeur": 0.001
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "La moyenne mobile des gradients oscille autour de 0 si le signe alterne : pas minuscule. Direction stable : grand pas."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "On divise par la racine de la moyenne des carrés : à 0,004 comme à 4, le pas reste de l'ordre du taux."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "accent": [
+            3
+          ],
+          "texte": "La descente simple suit l'échelle du gradient : mille fois plus petit, mille fois plus lent."
+        }
+      ],
+      "note": "Valeurs illustratives, sans la correction de biais d'Adam ; la barre 0,05 est approximative."
+    },
+    {
+      "type": "courbe",
+      "titre": "Lire deux courbes pour repérer le surapprentissage",
+      "illustratif": true,
+      "x": {
+        "nom": "pas d'entraînement"
+      },
+      "y": {
+        "nom": "perte"
+      },
+      "series": [
+        {
+          "nom": "entraînement",
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              10,
+              0.55
+            ],
+            [
+              20,
+              0.33
+            ],
+            [
+              30,
+              0.2
+            ],
+            [
+              40,
+              0.12
+            ],
+            [
+              50,
+              0.07
+            ],
+            [
+              60,
+              0.04
+            ]
+          ]
+        },
+        {
+          "nom": "validation",
+          "points": [
+            [
+              0,
+              1.02
+            ],
+            [
+              10,
+              0.62
+            ],
+            [
+              20,
+              0.42
+            ],
+            [
+              30,
+              0.37
+            ],
+            [
+              40,
+              0.43
+            ],
+            [
+              50,
+              0.55
+            ],
+            [
+              60,
+              0.7
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "La perte d'entraînement descend sans fin."
+        },
+        {
+          "jusqua": 30,
+          "texte": "La validation descend d'abord avec elle : le modèle apprend la loi."
+        },
+        {
+          "texte": "Puis elle remonte alors que l'entraînement baisse encore : le modèle mémorise le bruit."
+        },
+        {
+          "repere": {
+            "x": 30,
+            "nom": "arrêt anticipé ici"
+          },
+          "texte": "On garde les poids du minimum de validation, comme un revert vers le dernier commit sain."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Mini-batch",
+      "definition": "Paquet de 32 à 256 exemples dont la moyenne des gradients estime le gradient complet, sans biais mais bruitée en 1/√taille.",
+      "exemple": "Quadrupler le batch divise le bruit par 2 seulement."
+    },
+    {
+      "terme": "Taux d'apprentissage et warmup",
+      "definition": "Le taux fixe la longueur du pas ; le warmup le monte de presque 0 à sa cible sur les premiers pas.",
+      "exemple": "Avec un taux de 0,5, w saute à 12 puis −24, 84 : divergence."
+    },
+    {
+      "terme": "Adam / AdamW",
+      "definition": "Moyenne mobile des gradients divisée par la racine de la moyenne des carrés ; AdamW applique <code>w ← w − lr·λ·w</code> à part (lr : taux, λ : force de la décroissance).",
+      "exemple": "Gradient à 4 ou à 0,004 : pas de l'ordre du taux."
+    },
+    {
+      "terme": "Entraînement, validation, test",
+      "definition": "Trois jeux : gradients, choix des hyperparamètres et de l'arrêt, puis mesure finale regardée une seule fois.",
+      "exemple": "20 configurations essayées : 7 % d'erreur en validation, 8,1 % au test."
+    },
+    {
+      "terme": "Surapprentissage",
+      "definition": "Le modèle ajuste le bruit d'entraînement : l'erreur y baisse mais remonte sur données nouvelles.",
+      "exemple": "Polynôme de degré 4 par cinq points : erreur nulle, faux sur un sixième."
+    },
+    {
+      "terme": "Dropout et L2",
+      "definition": "Dropout éteint des neurones au hasard (survivants × 1/(1−p)) ; L2 ajoute <code>λ·Σw<sup>2</sup></code> à la perte.",
+      "exemple": "Dropout 50 % : (2, 4, 6, 8) devient (0, 8, 0, 16). L2 : coût 0,11 contre 0,60."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quels symptômes trahissent un taux d'apprentissage trop grand ou trop petit, ou un batch trop petit ?",
+      "reponse": "Taux trop grand : la perte oscille ou explose (NaN). Trop petit : elle baisse à peine. Batch trop petit : gradient bruyant, perte instable."
+    },
+    {
+      "question": "Qu'ajoute Adam à la descente de gradient simple ?",
+      "reponse": "Un lissage de la direction (moment d'ordre 1) et une normalisation du pas par la racine de la moyenne des carrés (ordre 2), donc un pas adapté à chaque paramètre. Coût : deux nombres de plus par poids."
+    },
+    {
+      "question": "La perte d'entraînement baisse, celle de validation remonte depuis 2 000 pas. Que conclure ?",
+      "reponse": "Surapprentissage : l'écart se creuse. On revient aux poids du minimum de validation (arrêt anticipé) et on ajoute dropout ou L2."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Une erreur d'entraînement nulle prouve que le modèle est excellent.",
+      "realite": "Elle peut signaler de la mémorisation : le polynôme de degré 4 passe par les cinq points et rate le sixième. Seule la validation compte."
+    },
+    {
+      "idee": "Un batch quatre fois plus gros rend le gradient quatre fois plus fiable.",
+      "realite": "Le bruit décroît en 1/√taille : divisé par 2 seulement. La taille est souvent dictée par la mémoire du GPU."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 1, « Du perceptron au réseau profond » (perte, gradient, règle de la chaîne) ; l'épisode 3, « Tout est tenseur : matrices, GPU et frameworks », montre comment ces calculs tournent sur GPU."
+}

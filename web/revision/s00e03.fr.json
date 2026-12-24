@@ -1,0 +1,214 @@
+{
+  "essentiel": "Un assistant IA devine la suite à partir de ce que tu écris : ta demande fait toute la différence. Une bonne demande dit l'<strong>objectif</strong>, donne le <strong>contexte</strong> qu'il ne peut pas connaître, montre deux ou trois <strong>exemples</strong> et précise le <strong>format</strong>. La première réponse est un brouillon : on la retouche en deux ou trois échanges, et on découpe les grosses tâches en étapes relues. L'assistant est un remplaçant qui a beaucoup lu mais ne sait rien de toi : il fait gagner du temps quand tu peux juger le résultat, et en fait perdre sinon.",
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Pourquoi « écris-moi une réponse » donne un mail fade",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Écris-moi une réponse à ce client."
+        },
+        {
+          "role": "assistant",
+          "texte": "Nous prenons votre remarque très au sérieux et vous prions d'accepter nos excuses. Cordialement."
+        },
+        {
+          "role": "moi",
+          "texte": "Gros compte, troisième panne du mois, je peux offrir un mois gratuit. Trois paragraphes courts, moins de 150 mots, comme mes deux mails ci-joints."
+        },
+        {
+          "role": "assistant",
+          "texte": "Bonjour, je comprends votre agacement : c'est la troisième panne ce mois-ci, et ce n'est pas acceptable. Nous vous offrons un mois gratuit et je vous rappelle jeudi."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "texte": "Demande vague : l'assistant ne sait rien du client et répond par un mail passe-partout."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "On ajoute objectif, contexte, exemples de style et format attendu."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Même assistant, meilleure demande : le mail reconnaît la panne répétée et propose le geste."
+        }
+      ],
+      "note": "Les réponses de l'assistant sont des exemples illustratifs, pas une vraie sortie d'outil."
+    },
+    {
+      "type": "flux",
+      "titre": "Améliorer une réponse décevante sans repartir de zéro",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Demander",
+          "detail": "avec le contexte"
+        },
+        {
+          "nom": "Lire",
+          "detail": "le brouillon"
+        },
+        {
+          "nom": "Nommer",
+          "detail": "ce qui cloche"
+        },
+        {
+          "nom": "Retoucher",
+          "detail": "une consigne"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "mail au client furieux",
+          "texte": "Tu envoies ta demande complète : objectif, contexte, exemples, format."
+        },
+        {
+          "actif": 1,
+          "objet": "premier jet",
+          "texte": "La réponse arrive : c'est un brouillon, pas un verdict."
+        },
+        {
+          "actif": 2,
+          "objet": "trop distant",
+          "texte": "Tu dis précisément ce qui ne va pas : « trop distant », pas « bof »."
+        },
+        {
+          "actif": 3,
+          "objet": "plus chaleureux",
+          "texte": "Une retouche ciblée : « moins sec, commence par la bonne nouvelle »."
+        },
+        {
+          "actif": 1,
+          "objet": "second jet",
+          "texte": "Tu relis. Deux ou trois tours suffisent souvent, sans tout recommencer."
+        }
+      ]
+    },
+    {
+      "type": "tri",
+      "titre": "Quand l'assistant fait gagner du temps, et quand il en fait perdre",
+      "bacs": [
+        "Fait gagner du temps",
+        "Fait perdre du temps"
+      ],
+      "objets": [
+        {
+          "nom": "Reformuler une phrase",
+          "bac": 0
+        },
+        {
+          "nom": "Résumer un texte connu",
+          "bac": 0
+        },
+        {
+          "nom": "Premier jet d'un plan",
+          "bac": 0
+        },
+        {
+          "nom": "Énorme contexte à écrire",
+          "bac": 1
+        },
+        {
+          "nom": "Chiffres non vérifiables",
+          "bac": 1
+        },
+        {
+          "nom": "Engagement client non relu",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Le test : peux-tu expliquer la tâche en deux phrases et juger le résultat d'un coup d'œil ?"
+        },
+        {
+          "range": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Oui : tu reconnais un bon résultat, l'assistant te fait gagner du temps."
+        },
+        {
+          "range": [
+            3,
+            4,
+            5
+          ],
+          "texte": "Non : trop de contexte à écrire ou rien pour vérifier, tu perds du temps ou prends un risque."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Consigne claire",
+      "definition": "Une demande qui dit l'objectif précis en toutes lettres, sans laisser l'assistant deviner.",
+      "exemple": "« Dis-moi en trois lignes si on tient vendredi et ce qui bloque » plutôt que « Fais-moi un point »."
+    },
+    {
+      "terme": "Contexte",
+      "definition": "Les informations de la situation que l'assistant ne peut pas connaître et que tu dois écrire.",
+      "exemple": "Gros compte, troisième panne du mois, geste commercial possible."
+    },
+    {
+      "terme": "Exemple",
+      "definition": "Un modèle montré pour fixer le style ; deux ou trois variés valent mieux qu'un seul, copié trop fidèlement.",
+      "exemple": "Deux mails déjà envoyés, accompagnés de « comme ça »."
+    },
+    {
+      "terme": "Format attendu",
+      "definition": "La forme voulue de la réponse : longueur, structure, ton, selon l'usage final.",
+      "exemple": "Une liste de décisions avec un responsable et une date, pas un long paragraphe."
+    },
+    {
+      "terme": "Itérer",
+      "definition": "Améliorer une réponse par retouches précises plutôt que repartir de zéro.",
+      "exemple": "Comme chez le coiffeur : « un peu plus court », puis « encore un peu sur les côtés »."
+    },
+    {
+      "terme": "Découper une tâche",
+      "definition": "Scinder un gros travail en étapes relues une à une, en redonnant les décisions déjà prises.",
+      "exemple": "Réunion client : résumer le dossier, lister les objections, rédiger l'ordre du jour."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Tu dois faire répondre l'assistant à un client mécontent. Quels éléments mets-tu dans ta demande ?",
+      "reponse": "Un objectif (garder le client), du contexte, des exemples (deux de tes réponses passées) et un format (trois paragraphes, moins de 150 mots). Sans eux, il produit le mail le plus courant, donc fade."
+    },
+    {
+      "question": "L'assistant te rend un mail trop distant. Que fais-tu, et quand repartir d'une nouvelle demande ?",
+      "reponse": "Tu nommes précisément le défaut et tu retouches en deux ou trois échanges. Si la conversation s'embrouille après beaucoup de retouches, tu repars d'une demande propre qui intègre tout."
+    },
+    {
+      "question": "Pour quelles tâches l'assistant fait-il gagner du temps, et pour lesquelles en fait-il perdre ?",
+      "reponse": "Il en fait gagner quand tu juges le résultat d'un coup d'œil. Il en fait perdre quand le contexte à écrire est énorme ou que tu ne peux pas vérifier."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Si la réponse est décevante, il faut tout recommencer.",
+      "realite": "La première réponse est un brouillon. Deux ou trois retouches précises suffisent souvent, sauf si la conversation a dérivé."
+    },
+    {
+      "idee": "L'assistant connaît déjà mon entreprise et mes habitudes, comme un collègue.",
+      "realite": "Il ne sait rien de toi : sans mémoire activée, chaque conversation repart d'une page blanche, et il peut inventer un détail plausible. Il faut relire."
+    },
+    {
+      "idee": "Demander « plus précis » corrige une réponse fausse.",
+      "realite": "Si l'assistant invente un chiffre, il peut simplement en inventer un plus précis. Vérifier est une autre démarche."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 2, « Un chatbot, ça marche comment ? Deviner la suite », et se prolonge dans l'épisode 4, « Vérifier une réponse : hallucinations et esprit critique »."
+}

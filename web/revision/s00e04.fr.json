@@ -1,0 +1,207 @@
+{
+  "essentiel": "Un modèle de langue prédit la suite la plus plausible : se rappeler un fait vrai ou en inventer un faux, c'est pour lui le même geste. Il peut donc <strong>halluciner</strong> avec aplomb, et un texte bien écrit ne prouve rien sur son exactitude. Les sources inventées en sont la forme la plus piégeante. Pour vérifier : demander ses sources, <em>ouvrir</em> le lien, recouper avec une source d'une autre nature. Plus l'erreur coûte cher, plus on vérifie.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Pourquoi il invente sans jamais hésiter",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Question",
+          "detail": "un chiffre précis"
+        },
+        {
+          "nom": "Prédiction",
+          "detail": "la suite plausible"
+        },
+        {
+          "nom": "Phrase fluide"
+        },
+        {
+          "nom": "Lecteur confiant"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "CA 2019 ?",
+          "texte": "Tu demandes un chiffre que le modèle ne retient pas avec certitude."
+        },
+        {
+          "actif": 1,
+          "objet": "un chiffre plausible",
+          "texte": "Il ne sent aucun trou : il produit ce qui ressemble le plus à une bonne réponse."
+        },
+        {
+          "actif": 2,
+          "objet": "texte propre, sûr de lui",
+          "texte": "La réponse est impeccable, sans hésitation visible : rien ne signale l'invention."
+        },
+        {
+          "actif": 3,
+          "objet": "chiffre noté sans contrôle",
+          "texte": "Séduit par la forme, on croit. Le chiffre finit dans un diaporama."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Pourquoi demander « c'est réel ? » ne prouve rien",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Donne-moi des précédents judiciaires qui appuient ma position."
+        },
+        {
+          "role": "assistant",
+          "texte": "Voici trois affaires, avec noms, dates, numéros de dossier et extraits à citer.",
+          "nom": "Assistant"
+        },
+        {
+          "role": "moi",
+          "texte": "Ces affaires sont-elles réelles ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Oui, ces affaires sont réelles et vous pouvez les citer devant le tribunal.",
+          "nom": "Assistant"
+        },
+        {
+          "role": "outil",
+          "texte": "Recherche dans la base officielle des jugements : aucun résultat pour ces trois affaires.",
+          "nom": "Base officielle"
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "L'avocat reçoit des décisions qui ont l'air authentiques : noms, dates, numéros."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Il demande confirmation. Le modèle donne la suite la plus plausible d'une telle question : « oui »."
+        },
+        {
+          "jusqua": 5,
+          "surligne": [
+            4
+          ],
+          "texte": "Seule une source d'une autre nature, la base officielle, démonte les inventions en quelques minutes."
+        }
+      ],
+      "note": "Les échanges sont reconstitués pour illustrer l'affaire de l'avocat américain, pas cités mot pour mot."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment contrôler une réponse en quatre gestes",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Réponse",
+          "detail": "étude McKinsey 2021"
+        },
+        {
+          "nom": "Demander la source"
+        },
+        {
+          "nom": "Ouvrir le lien"
+        },
+        {
+          "nom": "Recouper"
+        },
+        {
+          "nom": "Verdict"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "note de bas de page",
+          "texte": "Le stagiaire cite une étude McKinsey 2021. Vraisemblable, mais pas vérifié."
+        },
+        {
+          "actif": 1,
+          "objet": "« sur quoi te bases-tu ? »",
+          "texte": "Comme pour « le client a dit lundi » : on demande où, et on exige le lien."
+        },
+        {
+          "actif": 2,
+          "objet": "lien mort ou page muette",
+          "texte": "On ouvre et on lit : un lien inventé, ou une page qui ne dit pas cela, tranche vite."
+        },
+        {
+          "actif": 3,
+          "objet": "site officiel, humain",
+          "texte": "On confronte à une source d'une autre nature, comme pour le restaurant : appli, second site, collègue."
+        },
+        {
+          "actif": 4,
+          "objet": "confirmé ou écarté",
+          "texte": "Si tout concorde, on garde. Si une source détonne, on creuse."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Hallucination",
+      "definition": "Information fausse produite par le modèle et présentée comme exacte, sans qu'il se sache dans l'erreur.",
+      "exemple": "Le collègue qui lâche un chiffre d'affaires 2019 qui sonne juste plutôt que d'avouer qu'il ne sait pas."
+    },
+    {
+      "terme": "Aplomb sans fiabilité",
+      "definition": "Le ton assuré et la belle mise en forme d'un texte n'ont aucun rapport avec son exactitude.",
+      "exemple": "Le mail de prestataire impeccable, avec puces et résumé, qui contient une erreur de tarif."
+    },
+    {
+      "terme": "Source inventée",
+      "definition": "Référence fabriquée (auteur, titre, année, numéro) mais d'apparence authentique.",
+      "exemple": "La note du stagiaire « d'après une étude McKinsey de 2021 », ou les jugements fabriqués de l'avocat américain."
+    },
+    {
+      "terme": "Recoupement",
+      "definition": "Confronter une information à plusieurs sources indépendantes, de nature différente, avant de la croire.",
+      "exemple": "Note sur une appli, second site, avis d'une collègue avant de réserver le restaurant."
+    },
+    {
+      "terme": "Recherche web intégrée",
+      "definition": "Capacité de l'assistant à consulter des pages en ligne avant de répondre : moins d'inventions, mais pas zéro.",
+      "exemple": "Le collègue qui dit « j'ouvre la page tarifs » au lieu de répondre de mémoire."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Pourquoi un modèle invente-t-il avec assurance, alors qu'un collègue qui bluffe sait qu'il improvise ?",
+      "reponse": "Pour le modèle, se rappeler un fait vrai et en inventer un plausible est le même geste : prédire la suite vraisemblable. Aucune alarme ne sonne, donc rien dans le ton ne trahit l'invention."
+    },
+    {
+      "question": "Une réponse cite une étude. Quelle méthode appliques-tu, et pourquoi ne pas demander à l'assistant si c'est vrai ?",
+      "reponse": "Je demande la source, j'ouvre le lien et je lis, puis je recoupe avec une source d'une autre nature. Demander confirmation au modèle ne prouve rien : il répondra « oui », la suite la plus plausible."
+    },
+    {
+      "question": "Entre un titre de présentation et un chiffre pour le comité de direction, comment doses-tu ta confiance ?",
+      "reponse": "Plus l'erreur coûte cher, plus on vérifie : peu pour le titre, tout pour le chiffre. Le risque est maximal sur les sujets qu'on connaît mal, faute de filtre pour repérer l'erreur."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Si l'assistant donne une source avec un lien, l'information est fiable.",
+      "realite": "Le lien ou la référence peuvent eux-mêmes être inventés. Une source ne vaut que si on l'a ouverte et lue."
+    },
+    {
+      "idee": "Si deux assistants donnent la même réponse, c'est confirmé.",
+      "realite": "Ils peuvent avoir appris les mêmes erreurs. Il faut une source d'une autre nature : document officiel, site de référence, personne compétente."
+    },
+    {
+      "idee": "Avec la recherche web, l'IA ne se trompe plus.",
+      "realite": "Elle peut mal lire une page, tomber sur un site périmé ou déformer un résumé. On clique et on relit."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 2 (Un chatbot, ça marche comment ? Deviner la suite) et l'épisode 3 (Bien se servir d'un assistant IA au quotidien) ; il se prolonge avec l'épisode 5 : Tes données et l'IA, ce qu'on peut confier, ce qu'il faut garder."
+}

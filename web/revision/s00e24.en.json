@@ -1,0 +1,207 @@
+{
+  "essentiel": "An AI announcement is a photo taken from the best angle: the number is often true, but not necessarily for <strong>your</strong> use. Faced with a record, ask three questions: measured on what, compared to what, and by whom. A benchmark is a shared test, useful for a first sort. A demo is the best take kept in the edit. For a paper, read the abstract, the conclusion and the limitations before the charts; arXiv is a public draft, neither validated nor false. Finally, cross-check a few reliable sources.",
+  "suite": "This episode recalls episode 4 (Checking an answer: hallucinations and critical thinking) and episode 9 (Is a model any good? Errors, probabilities and measures); it closes the series, and the weekly episode on research papers continues it by reading a real paper step by step.",
+  "notions": [
+    {
+      "terme": "Hype effect",
+      "definition": "A flattering presentation of a result, with strong adjectives, that tells you less than the raw number.",
+      "exemple": "\"Our tool cuts ticket time in half\": the number came from ten easy cases."
+    },
+    {
+      "terme": "Benchmark",
+      "definition": "A standardized test taken by several models so they can be compared, true only under the test conditions.",
+      "exemple": "The car rated at 4 liters per 100 km on a track, which uses 6.5 in your traffic jams."
+    },
+    {
+      "terme": "Cherry-picked demo",
+      "definition": "A demo where you only see the best take, without the failures or the selection that came before.",
+      "exemple": "The voice assistant filmed fifteen times to book perfectly, but which gets the day wrong one time in three at your place."
+    },
+    {
+      "terme": "Preprint (arXiv)",
+      "definition": "A piece of research published online before peer review: a public draft, neither validated nor false.",
+      "exemple": "arXiv, the big bulletin board where every researcher pins up their work."
+    },
+    {
+      "terme": "Primary source",
+      "definition": "The official page or the paper itself, before anyone else rephrases it.",
+      "exemple": "To be cross-checked with a specialist journalist and an expert who explains without selling, like comparing several weather forecasts."
+    }
+  ],
+  "questions": [
+    {
+      "question": "A new record is announced. Which three questions do you ask?",
+      "reponse": "Measured on what (easy or real cases), compared to what (old method, competitor, nothing), and by whom (the vendor or a third party). They ask to see the rest of the picture behind the number."
+    },
+    {
+      "question": "You come across a research paper. In what order do you go through it?",
+      "reponse": "The abstract, then the conclusion and the \"limitations\" section. Then the main figure: what is being compared, and is the gap large?"
+    },
+    {
+      "question": "Which sources should you build up to keep learning without drowning?",
+      "reponse": "Cross three types: a primary source, a specialist journalist and an expert who explains without selling. A good newsletter plays the role of the colleague who cites their sources and admits their doubts."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "An announcement with a big number is necessarily a lie.",
+      "realite": "Most of the time the number is true, under specific conditions, and some advances are real. The goal is to ask the three questions, not to reject everything."
+    },
+    {
+      "idee": "What's on arXiv is validated research.",
+      "realite": "arXiv is a public draft: nobody has yet checked that it's solid. You'll find work that is very solid and work that is very fragile."
+    },
+    {
+      "idee": "The model that beats all the others on a benchmark will be the best for me.",
+      "realite": "It's a good sign for a first sort, not proof: the test questions may have leaked into the training data. The real test is your own examples."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Why an announcement's number doesn't hold for you",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Announcement",
+          "detail": "\"time cut in half\""
+        },
+        {
+          "nom": "Measured on what?"
+        },
+        {
+          "nom": "Compared to what?"
+        },
+        {
+          "nom": "By whom?"
+        },
+        {
+          "nom": "Verdict"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "tickets: time ÷ 2",
+          "texte": "In a meeting, someone announces that the new tool will cut ticket handling time in half."
+        },
+        {
+          "actif": 1,
+          "objet": "10 easy cases",
+          "texte": "First question: the number comes from ten easy cases, not from your real tickets."
+        },
+        {
+          "actif": 2,
+          "objet": "one good month",
+          "texte": "Second question: measured over one good month, with no solid comparison to your current method."
+        },
+        {
+          "actif": 3,
+          "objet": "the team that built it",
+          "texte": "Third question: the test was run by the people who developed the tool, not by a third party."
+        },
+        {
+          "actif": 4,
+          "objet": "true, but not for you",
+          "texte": "The number isn't false: it describes conditions that aren't yours. Propose a limited trial."
+        }
+      ],
+      "note": "The values (ten cases, one month) are those of the episode's example."
+    },
+    {
+      "type": "barres",
+      "titre": "Why a track record says nothing about your fuel consumption",
+      "unite": "liters per 100 km",
+      "max": 8,
+      "barres": [
+        {
+          "nom": "Advertised: track, no passengers",
+          "valeur": 4
+        },
+        {
+          "nom": "Your daily commute",
+          "valeur": 6.5
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "The manufacturer advertises 4 liters, measured at constant speed, with no passengers and the air conditioning off."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "In your traffic jams, you get 6.5: the number was true, but for other conditions."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            0,
+            1
+          ],
+          "texte": "An AI benchmark works the same way: true under the test conditions, to be checked on your own cases."
+        }
+      ]
+    },
+    {
+      "type": "tri",
+      "titre": "What to read first in a research paper",
+      "bacs": [
+        "Read first",
+        "Read next"
+      ],
+      "objets": [
+        {
+          "nom": "The abstract",
+          "bac": 0
+        },
+        {
+          "nom": "The conclusion",
+          "bac": 0
+        },
+        {
+          "nom": "The \"limitations\" section",
+          "bac": 0
+        },
+        {
+          "nom": "The main figure",
+          "bac": 1
+        },
+        {
+          "nom": "The other charts",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "An article is headlined \"AI beats doctors\". The paper: 200 hand-picked images, one hospital, rushed doctors. How do you find your way around?"
+        },
+        {
+          "range": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Like a medicine leaflet: the abstract says what it's for, the conclusion and limitations say for whom, and with what reservations."
+        },
+        {
+          "range": [
+            3,
+            4
+          ],
+          "texte": "The charts come after: you look at what is being compared and whether the gap is big or tiny."
+        }
+      ]
+    }
+  ]
+}

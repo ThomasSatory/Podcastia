@@ -1,0 +1,211 @@
+{
+  "essentiel": "An image never reaches the LLM as is: a <strong>vision encoder</strong> (a ViT) cuts it into patches and produces one vector per patch. A learned <strong>projector</strong> then converts these vectors into the LLM's embedding space. They occupy context positions that attention reads like tokens, which is why the cost is roughly <code>width × height / 750</code> tokens. A video is just a sequence of sampled images: it blows up the budget and forces you to downsample. Finally, an assembled model (frozen blocks, trained projector) differs from a native multimodal model. For an exact identifier or number, paste the raw text.",
+  "suite": "This episode builds on episode 13 (Vision: from convolutions to Vision Transformers), episode 14 (CLIP: text and images in the same space) and episode 15 (Audio: how a model hears and speaks); episode 17, Diffusion: generating images from noise, extends it.",
+  "notions": [
+    {
+      "terme": "Vision encoder",
+      "definition": "Module placed in front of the LLM that turns pixels into a sequence of vectors, one per patch.",
+      "exemple": "A ViT turns the 224×224 screenshot into 196 vectors of dimension 1024."
+    },
+    {
+      "terme": "Projector",
+      "definition": "A learned matrix or small MLP that translates the encoder's vectors into the LLM's embedding space.",
+      "exemple": "A 1024×4096 matrix, about 4.2 million parameters, converts each patch."
+    },
+    {
+      "terme": "Native multimodal training",
+      "definition": "Pre-training on interleaved sequences of text and images, where the whole model learns together.",
+      "exemple": "A page of 3,400 positions where the loss is on the next text token, which depends on the screenshots."
+    },
+    {
+      "terme": "Image token",
+      "definition": "A context position occupied by a patch vector; the cost of an image is counted in tokens.",
+      "exemple": "About 1,500 tokens for 1000×1000 pixels."
+    },
+    {
+      "terme": "Video downsampling",
+      "definition": "Reducing the number of frames, their resolution or their tokens to fit in the context.",
+      "exemple": "Going from 5 to 1 image per second brings 76,800 tokens down to 15,360."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How does a screenshot become something the LLM reads like text?",
+      "reponse": "It is cut into patches, the encoder produces one vector per patch, then a learned projector converts them to the LLM's dimension. Inserted between two special tokens, they occupy context positions processed by attention."
+    },
+    {
+      "question": "Why is one minute of video so expensive, and how can it be reduced?",
+      "reponse": "Every sampled frame goes through the encoder: 60 × 256 = 15,360 tokens, and 76,800 at 5 images per second. You reduce the number of frames, the resolution or the tokens, at the price of fast events becoming invisible."
+    },
+    {
+      "question": "What is the difference between an assembled model and a native multimodal model?",
+      "reponse": "The assembled one keeps the encoder and LLM frozen, trains the projector on image-caption pairs, then unfreezes for fine-tuning. The native one learns from pre-training onward on interleaved sequences, with a gradient that flows through the whole graph."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The LLM looks at the image the way we do.",
+      "realite": "It only receives continuous vectors derived from compressed patches: pixel-level precision and the count of many objects are lost."
+    },
+    {
+      "idee": "The bigger the screenshot, the better the model reads it.",
+      "realite": "Beyond the maximum size, the image is resized before encoding: you pay for the reduced image and fine text becomes unreadable. Cropping costs less and reads better."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How a screenshot becomes vectors the LLM reads",
+      "noeuds": [
+        {
+          "nom": "Patches",
+          "detail": "14 × 14 grid"
+        },
+        {
+          "nom": "ViT encoder",
+          "detail": "attention between patches"
+        },
+        {
+          "nom": "Projector",
+          "detail": "1024 to 4096"
+        },
+        {
+          "nom": "LLM",
+          "detail": "context sequence"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "196 patches of 768 values",
+          "texte": "A 224×224 screenshot gives 14 × 14 = 196 patches. Each one holds 16×16×3 = 768 values (pixels × red, green, blue channels)."
+        },
+        {
+          "actif": 1,
+          "objet": "196 vectors of dimension 1024",
+          "texte": "Linear projection, position encoding, then attention: we get one enriched vector per patch."
+        },
+        {
+          "actif": 2,
+          "objet": "196 vectors of dimension 4096",
+          "texte": "A learned 1024×4096 matrix (about 4.2 M parameters) translates each vector into the LLM's dimension."
+        },
+        {
+          "actif": 3,
+          "objet": "image start + 196 positions + end",
+          "texte": "The vectors slot in between two special tokens: 196 context positions that attention reads like text."
+        }
+      ],
+      "note": "Values for base ViT and CLIP, given as orders of magnitude; those of commercial models are not public."
+    },
+    {
+      "type": "barres",
+      "titre": "Why one minute of video is so expensive in context",
+      "unite": "tokens",
+      "barres": [
+        {
+          "nom": "1 image 1000×1000 px",
+          "valeur": 1500
+        },
+        {
+          "nom": "60 s at 1 image/s",
+          "valeur": 15360
+        },
+        {
+          "nom": "60 s at 5 images/s",
+          "valeur": 76800
+        },
+        {
+          "nom": "Total context",
+          "valeur": 200000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "A 1000×1000 pixel image already costs about 1,500 tokens."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "60 frames × 256 tokens after compression make 15,360 tokens, almost 11,000 words."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "At 5 images per second, multiply by five: 76,800 tokens for one minute."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "That is more than a third of a 200,000-token context: hence the downsampling."
+        }
+      ],
+      "note": "The 256 tokens per frame are an example, not a constant."
+    },
+    {
+      "type": "echange",
+      "titre": "Why paste the raw text when the digit matters",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "[terminal screenshot] Why does my query find nothing? The identifier is in the image."
+        },
+        {
+          "role": "assistant",
+          "texte": "The identifier is user_O42. Check that the query really uses user_O42."
+        },
+        {
+          "role": "moi",
+          "texte": "No, it's a zero, not an O. I'll paste the text: user_042."
+        },
+        {
+          "role": "assistant",
+          "texte": "Thanks. With user_042, the query should find the row: the problem came from misreading the zero."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "The screenshot arrives as compressed patches: a 16×16 pixel square becomes a single vector."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The model read an O. Between a 0 and an O there are only a few pixels of difference: the fine detail was lost in compression."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            2,
+            3
+          ],
+          "texte": "Raw text is exact: the image gives context, not a verifiable source."
+        }
+      ],
+      "note": "Illustrative exchange; the identifier is made up."
+    }
+  ]
+}

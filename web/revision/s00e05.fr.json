@@ -1,0 +1,204 @@
+{
+  "essentiel": "Ce que tu confies à un service d'IA est <strong>stocké chez un tiers</strong> et, selon les réglages et l'offre, peut être conservé, relu ou servir à <strong>améliorer le modèle</strong>. Ce qui protège, c'est l'<strong>engagement écrit</strong> et un outil validé par ton entreprise, pas le prix. Avant de coller, trie : <em>ticket de caisse</em> ou <em>carte d'identité</em> ? Les données des autres, tu n'en es que le dépositaire, et le RGPD s'applique. Protège <strong>avant</strong> d'envoyer.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Où va le contrat que tu colles dans un chatbot",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Toi",
+          "detail": "colles le contrat"
+        },
+        {
+          "nom": "Serveur",
+          "detail": "stockage daté"
+        },
+        {
+          "nom": "Équipe du fournisseur",
+          "detail": "relecture possible"
+        },
+        {
+          "nom": "Prochain modèle",
+          "detail": "version améliorée"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "contrat Dupont SA",
+          "texte": "Tu colles un contrat client dans un chatbot gratuit pour en obtenir un résumé."
+        },
+        {
+          "actif": 1,
+          "objet": "enregistrement daté",
+          "texte": "Ta conversation est stockée chez le fournisseur : elle n'est pas partie dans le vide."
+        },
+        {
+          "actif": 2,
+          "objet": "relecture possible",
+          "texte": "Pour la sécurité ou la modération, quelqu'un d'autre peut la relire plus tard."
+        },
+        {
+          "actif": 3,
+          "objet": "régularités apprises",
+          "texte": "Selon tes réglages, elle peut servir à entraîner la prochaine version. Pas un copier-coller, mais des fragments ressortent parfois."
+        }
+      ]
+    },
+    {
+      "type": "tri",
+      "titre": "Ticket de caisse ou carte d'identité : que coller ?",
+      "bacs": [
+        "Ticket de caisse",
+        "Carte d'identité"
+      ],
+      "objets": [
+        {
+          "nom": "Brouillon de mail de relance",
+          "bac": 0
+        },
+        {
+          "nom": "Contrat avec prix et clauses",
+          "bac": 1
+        },
+        {
+          "nom": "Dossier candidat : adresse, salaire, notes",
+          "bac": 1
+        },
+        {
+          "nom": "Texte de l'annonce publique",
+          "bac": 0
+        },
+        {
+          "nom": "Liste de clients avec montants",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Avant de coller, une seule question : ticket de caisse ou carte d'identité ?"
+        },
+        {
+          "range": [
+            0,
+            3
+          ],
+          "texte": "Ces textes-là, tu peux les confier sans te poser de question."
+        },
+        {
+          "range": [
+            1,
+            2,
+            4
+          ],
+          "texte": "Ceux-ci appartiennent à tes clients ou candidats : tu n'es que dépositaire. Outil validé d'abord, ou tu gardes pour toi."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Le même contrat, avant et après le marqueur noir",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Résume ce contrat : Dupont SA paiera 120 000 € à la signature, 12 rue des Lilas, signataire Mme Martin."
+        },
+        {
+          "role": "moi",
+          "texte": "Résume ce contrat : le client A paiera un montant X à la signature. J'ai retiré adresse et signataires."
+        },
+        {
+          "role": "assistant",
+          "texte": "Le client A paie le montant X dès la signature, puis viennent les clauses de livraison et de résiliation."
+        },
+        {
+          "role": "piege",
+          "texte": "« Le seul fabricant de chaussures de Romans, qui change de fournisseur après un incendie » reste identifiable.",
+          "nom": "Contexte trop précis"
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "Version brute : nom, montant, adresse et signataire partent chez un tiers."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            1,
+            2
+          ],
+          "texte": "Version masquée : « client A », « montant X ». Le résumé reste utile, et le secret reste chez toi."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Limite : un contexte trop précis suffit à deviner qui se cache derrière « client A »."
+        }
+      ],
+      "note": "Les noms et montants de l'exemple sont inventés pour illustrer le mécanisme."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Entraînement sur les données utilisateurs",
+      "definition": "Le fournisseur réutilise les conversations pour améliorer la prochaine version du modèle.",
+      "exemple": "Le boulanger relit le carnet de remarques à la caisse et ajuste ses recettes."
+    },
+    {
+      "terme": "Offre entreprise",
+      "definition": "Contrat entre ton employeur et le fournisseur, fixant par écrit entraînement, conservation et hébergement.",
+      "exemple": "La salle de réunion fermée, avec règlement et accord de confidentialité, face au café du coin."
+    },
+    {
+      "terme": "Données sensibles",
+      "definition": "Informations dont la fuite coûte cher : données personnelles, contrats, prix, dossiers de candidats.",
+      "exemple": "Le ticket de caisse que tu froisses, face à la carte d'identité que tu surveilles."
+    },
+    {
+      "terme": "RGPD",
+      "definition": "Règlement européen sur les données personnelles : raison valable, garde-fous, transparence et droits des personnes.",
+      "exemple": "Le code de la route des données, et la pharmacie où l'on peut demander ce qu'elle a sur soi."
+    },
+    {
+      "terme": "Dépositaire",
+      "definition": "Celui qui garde les données d'autrui sans pouvoir en faire ce qu'il veut.",
+      "exemple": "Le contrat de ton client, que tu ne peux pas confier à n'importe quel outil."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Tu colles un contrat dans un chatbot gratuit : que peut-il lui arriver ?",
+      "reponse": "Il est stocké chez le fournisseur, parfois relu pour la sécurité, et selon les réglages il peut servir à entraîner le modèle. Tu ne peux pas le reprendre comme un papier laissé au comptoir."
+    },
+    {
+      "question": "Comment décider si un texte peut être confié à un assistant ?",
+      "reponse": "Demande-toi : ticket de caisse ou carte d'identité ? Un brouillon de mail passe. Un contrat ou un dossier de candidat, seulement avec un outil validé par ton entreprise. Les données des autres, tu n'en es que le dépositaire."
+    },
+    {
+      "question": "Quels réglages et offres protègent tes données, et que vérifier ?",
+      "reponse": "Le réglage qui refuse l'entraînement, et surtout l'offre entreprise validée par ton employeur. Vérifie entraînement, durée de conservation, hébergement : l'engagement écrit protège, pas le prix."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Si c'est gratuit, mes données servent forcément à entraîner le modèle.",
+      "realite": "Pas universel : beaucoup de fournisseurs offrent un réglage pour refuser l'entraînement, certains n'entraînent pas du tout. Lis les conditions et les paramètres."
+    },
+    {
+      "idee": "Avec un compte payant, je peux tout coller.",
+      "realite": "Payer ne protège pas. Il faut un outil validé par ton entreprise et des clauses vérifiées. Un compte pro ouvert seul n'est pas ta salle de réunion."
+    },
+    {
+      "idee": "Si je remplace les noms, c'est anonyme.",
+      "realite": "Pas toujours : un contexte précis suffit à identifier quelqu'un. Et un texte collé ne se rappelle pas, contrairement à un mail."
+    }
+  ],
+  "suite": "Les ingrédients d'une bonne demande viennent de l'épisode 3, « Bien se servir d'un assistant IA au quotidien » ; l'épisode 6, « Apprendre à partir d'exemples : le machine learning », montre comment un filtre anti-spam apprend sans règles."
+}

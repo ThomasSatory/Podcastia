@@ -1,0 +1,210 @@
+{
+  "essentiel": "Choosing an AI tool means making trade-offs between <strong>quality, cost, speed and privacy</strong>: you rarely get all four at their best at once. A small model is often enough for simple, repetitive tasks; many teams combine a big model for the hard work and a small one for volume. An open model can be downloaded and hosted yourself, which helps with privacy and independence, if you have the hardware and the skills. The most reliable approach is still to test tools on your own examples.",
+  "suite": "This episode recalls episode 5 (Your data and AI), episode 10 (Tokens) and episode 13 (Pre-training); it continues with episode 21, Security: scams, manipulation and prompt injection.",
+  "notions": [
+    {
+      "terme": "Big and small model",
+      "definition": "They are told apart by the number of weights, the tuning knobs: hundreds of billions for a big one, a few billion for a small one.",
+      "exemple": "The senior consultant for a complex strategy, the eager intern for sorting a hundred emails."
+    },
+    {
+      "terme": "Open model (open weights)",
+      "definition": "A model whose weights you can download to run wherever you like, without getting the recipe or the training data.",
+      "exemple": "The car you buy: you choose the options, but maintenance and the garage are your business."
+    },
+    {
+      "terme": "Closed model",
+      "definition": "A model used through a website or app, which stays with its provider, who is free to change the terms or withdraw it.",
+      "exemple": "The rental car: you get in and it drives, but you can't see the engine."
+    },
+    {
+      "terme": "Local model",
+      "definition": "A model downloaded once, which answers on your machine without sending your questions to anyone, but is limited by your hardware.",
+      "exemple": "The offline GPS map: it guides you without a network, but your laptop is a tiny apartment kitchen."
+    },
+    {
+      "terme": "Cost per token",
+      "definition": "The price depends on the amount of text sent and received, and on the model's tier.",
+      "exemple": "The taxi: summarizing 100 pages is a long ride, rephrasing a sentence a short one."
+    }
+  ],
+  "questions": [
+    {
+      "question": "When choosing a tool, which four criteria do you compare, and what is the typical trade-off?",
+      "reponse": "Quality, cost, speed and privacy. You rarely get all four at their best: a big model is more capable but slower and pricier, a small one is fast and cheap."
+    },
+    {
+      "question": "What is an open model, and when does hosting it yourself make sense?",
+      "reponse": "It is a model whose weights you obtain to run at home or with a provider. It makes sense for privacy or independence, if you have the hardware and the skills."
+    },
+    {
+      "question": "Why is a small model often enough, and when is it not?",
+      "reponse": "For a simple, repetitive task (sorting, rephrasing, labeling), it is faster and almost free. For complex reasoning or a thorny case, a big model is better."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "An open model means open source: everything is public.",
+      "realite": "You mostly get the finished product, the weights, not the full recipe or the training data. Hence \"open weights\"."
+    },
+    {
+      "idee": "A local model protects everything and matches the best online services.",
+      "realite": "It keeps your questions at home, but it is generally less capable than the very large hosted models, and compressed versions lose a bit of quality."
+    },
+    {
+      "idee": "A European AI makes everything independent and better.",
+      "realite": "Chips, electricity and cables are not necessarily European, and American players sometimes remain ahead. Sovereignty means not putting all your eggs in one basket."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "tri",
+      "titre": "Who handles what: the consultant or the intern?",
+      "bacs": [
+        "Big model (consultant)",
+        "Small model (intern)"
+      ],
+      "objets": [
+        {
+          "nom": "Complex sales strategy",
+          "bac": 0
+        },
+        {
+          "nom": "Sort 100 emails into 3 categories",
+          "bac": 1
+        },
+        {
+          "nom": "Analyze a long legal file",
+          "bac": 0
+        },
+        {
+          "nom": "Label support tickets",
+          "bac": 1
+        },
+        {
+          "nom": "Rephrase a sentence",
+          "bac": 1
+        },
+        {
+          "nom": "Thorny customer complaint",
+          "bac": 0
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Six tasks come in. Do we need the consultant at $1,500 a day, or the eager intern?"
+        },
+        {
+          "range": [
+            0,
+            2,
+            5
+          ],
+          "texte": "Complex reasoning or a thorny case: the big model, slower and pricier, but more capable."
+        },
+        {
+          "range": [
+            1,
+            3,
+            4
+          ],
+          "texte": "Sorting, labeling, rephrasing: the small model does very well, faster and for almost nothing."
+        }
+      ],
+      "note": "Illustrative split: it depends on the task and the age of the model, since a recent small model can beat an older big one."
+    },
+    {
+      "type": "barres",
+      "titre": "Why the bill depends on the length of the ride",
+      "unite": "tokens (order of magnitude)",
+      "log": true,
+      "barres": [
+        {
+          "nom": "Rephrase a sentence",
+          "valeur": 50
+        },
+        {
+          "nom": "A customer email",
+          "valeur": 400
+        },
+        {
+          "nom": "100-page report",
+          "valeur": 65000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Like a taxi, you pay for distance: the text sent and received. A sentence or an email is a short ride."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Summarizing 100 pages is a very long ride, and top-tier models cost more for the same distance."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "texte": "History and attachments count too: the meter is hidden, so the bill can come as a surprise."
+        }
+      ],
+      "note": "Made-up values to illustrate the gaps; logarithmic scale because they differ by more than 100 times."
+    },
+    {
+      "type": "flux",
+      "titre": "Sorting 300 emails a day without blowing the bill",
+      "noeuds": [
+        {
+          "nom": "Incoming emails",
+          "detail": "300 per day"
+        },
+        {
+          "nom": "Small model",
+          "detail": "sort by urgency"
+        },
+        {
+          "nom": "Mid-size model",
+          "detail": "draft replies"
+        },
+        {
+          "nom": "Big model",
+          "detail": "thorny cases only"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "300 customer emails",
+          "texte": "A small business's support desk gets 300 emails a day. Sending everything to the biggest model would drive up cost and delays."
+        },
+        {
+          "actif": 1,
+          "objet": "urgent, normal, low",
+          "texte": "A small model sorts them, fast and almost for free. With customer data, it can run on your own machines."
+        },
+        {
+          "actif": 2,
+          "objet": "drafts",
+          "texte": "A mid-size model prepares draft replies, which the team reviews."
+        },
+        {
+          "actif": 3,
+          "objet": "complex complaint",
+          "texte": "Only the hard cases go up to the big model: a kitchen brigade, everyone at their own station."
+        }
+      ]
+    }
+  ]
+}

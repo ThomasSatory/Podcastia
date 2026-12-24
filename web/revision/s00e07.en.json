@@ -1,0 +1,190 @@
+{
+  "essentiel": "A model only learns what its examples contain: messy, unrepresentative data, or data labeled with mere opinions, produces a tool that reproduces those flaws, confidently and at scale. A <strong>bias</strong> doesn't need to be programmed: Amazon's CV-screening tool copied ten years of mostly male hiring. The model only spots <strong>correlations</strong>, never causes: it finds a pattern, not a reason. When facing an AI tool, the right reflex is to question where the data came from.",
+  "suite": "This episode builds on episode 6, \"Learning from examples: machine learning\", and continues with episode 8, \"Neural networks, without equations\".",
+  "notions": [
+    {
+      "terme": "Data quality",
+      "definition": "Clean, complete, consistent examples; otherwise the model learns the mess (\"garbage in, garbage out\").",
+      "exemple": "In a spreadsheet, \"Dupont SA\" and \"DUPONT S.A.\" count as two customers: the tool miscalculates without complaint."
+    },
+    {
+      "terme": "Representative data",
+      "definition": "Examples that reflect the diversity of the people who will use the tool.",
+      "exemple": "A voice assistant built mostly with a standard accent struggles with Marseille or Quebec accents."
+    },
+    {
+      "terme": "Inherited bias",
+      "definition": "An inequality from the past, present in the examples, that the model copies without anyone having programmed it.",
+      "exemple": "Amazon's tool, trained on CVs of mostly male hires, penalized CVs mentioning a women's club."
+    },
+    {
+      "terme": "Human labeling",
+      "definition": "The answer attached to each example, given by people: an opinion, not a truth.",
+      "exemple": "Ten colleagues sorting tickets as \"urgent\" or not disagree on about one ticket in four."
+    },
+    {
+      "terme": "Correlation",
+      "definition": "Two things that vary together, without one necessarily causing the other.",
+      "exemple": "Ice cream and drownings both rise in summer: the heat explains both."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How does a bias present in the data end up in the model's decisions? Consider the Amazon case.",
+      "reponse": "The model looks for what distinguishes hired candidates from the rest. Since those hired were mostly men, it made \"looking like a man\" a signal of a good profile, without anyone programming it."
+    },
+    {
+      "question": "You have to adopt an AI tool in your team. What questions do you ask about its data?",
+      "reponse": "What data did it learn from? Does it represent the people concerned? Who set the labels, and with what instructions? Was it tested by group? Does a human check, and can decisions be contested?"
+    },
+    {
+      "question": "CVs mentioning football lead to hiring more often. Why don't we conclude that football is a success criterion?",
+      "reponse": "It's a learned correlation: it may simply reflect who was hired before. The model found a pattern, not a reason; data alone doesn't prove a cause."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "AI is neutral, it just calculates.",
+      "realite": "It calculates on examples that come from humans and the past: their inequalities, opinions and gaps show up in its results, only more automated."
+    },
+    {
+      "idee": "To remove a bias, just delete the sensitive words.",
+      "realite": "At Amazon, removing the most obvious words wasn't enough: the model found other, more discreet clues. The bias is in the data."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How Amazon's past became an automatic rule",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Past CVs",
+          "detail": "ten years, mostly men"
+        },
+        {
+          "nom": "Labels",
+          "detail": "hired or not"
+        },
+        {
+          "nom": "Model",
+          "detail": "looks for what sets them apart"
+        },
+        {
+          "nom": "Signal",
+          "detail": "gender-linked words"
+        },
+        {
+          "nom": "New CVs",
+          "detail": "scored en masse"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "ten years of CVs",
+          "texte": "Starting point: ten years of CVs from a very male-dominated tech industry. Women are scarcely represented."
+        },
+        {
+          "actif": 1,
+          "objet": "recruiters' judgments",
+          "texte": "Each CV carries a label: hired or not. It isn't a truth, it's the opinion of recruiters."
+        },
+        {
+          "actif": 2,
+          "objet": "what sets them apart",
+          "texte": "The model looks for what separates the hired from the rest. It never asks why."
+        },
+        {
+          "actif": 3,
+          "objet": "\"women's club\"",
+          "texte": "It turns the mention of a women's club into a negative signal: correlated with the past, unrelated to competence."
+        },
+        {
+          "actif": 4,
+          "objet": "thousands of CVs scored",
+          "texte": "It applies the rule to every new CV, with no doubt and no fatigue. Amazon eventually abandons the tool."
+        }
+      ]
+    },
+    {
+      "type": "population",
+      "titre": "Why a model knows poorly those it has seen little of",
+      "groupes": [
+        {
+          "nom": "standard-accent voices",
+          "n": 900
+        },
+        {
+          "nom": "other accents (Marseille, Quebec, African)",
+          "n": 100
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [],
+          "texte": "A thousand recordings are used to train a voice assistant. Nobody meant to exclude anyone."
+        },
+        {
+          "montre": [
+            0
+          ],
+          "texte": "900 voices have a standard accent: the model hears them all the time and understands them very well."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Only 100 voices have other accents: too few examples, so \"Call Mom\" works less well."
+        },
+        {
+          "isole": [
+            1
+          ],
+          "texte": "This underrepresented group is poorly known to the model. At Amazon, women in tech were rare in the CVs: same flaw."
+        }
+      ],
+      "note": "The 900 and 100 recordings are made up to illustrate the mechanism."
+    },
+    {
+      "type": "echange",
+      "titre": "Why a pattern in the data is not a reason",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "In July, ice cream sales go up. So do drownings. Should we ban ice cream?"
+        },
+        {
+          "role": "assistant",
+          "texte": "No: the heat explains both. The curves rise together without one causing the other."
+        },
+        {
+          "role": "moi",
+          "texte": "And if the hiring tool sees that \"football\" on a CV goes with more hires?"
+        },
+        {
+          "role": "assistant",
+          "texte": "It turns it into a success criterion. But that may simply reflect who was hired before: a pattern, not a reason."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Two curves rising together: a hidden cause, the heat, explains both."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "The model only spots correlations. It makes football a criterion, even though nothing justifies it."
+        }
+      ],
+      "note": "The football example is illustrative, not a documented case."
+    }
+  ]
+}

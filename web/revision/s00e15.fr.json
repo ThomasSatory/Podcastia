@@ -1,0 +1,195 @@
+{
+  "essentiel": "Un modèle de raisonnement ne répond pas d'un jet : il écrit d'abord un brouillon, la <strong>chaîne de pensée</strong>, où il décompose le problème étape par étape, puis il donne sa réponse. Cette habitude s'apprend par entraînement sur des <strong>problèmes vérifiables</strong> (maths, code, énigmes) : on récompense les méthodes qui mènent à la bonne réponse. Elle aide surtout quand plusieurs contraintes se combinent et que l'erreur coûte cher, mais elle fait attendre et coûte du calcul. Et un raisonnement bien présenté n'est jamais une preuve : on relit la conclusion.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Pourquoi décomposer donne un meilleur mail au client mécontent",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Faits",
+          "detail": "ce qui s'est passé"
+        },
+        {
+          "nom": "Demande",
+          "detail": "ce que veut le client"
+        },
+        {
+          "nom": "Offre",
+          "detail": "ce qu'on peut proposer"
+        },
+        {
+          "nom": "Rédaction",
+          "detail": "le mail final"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "2e retard de livraison",
+          "texte": "Le client écrit, furieux. On commence par poser les faits : dates, retards, qui a fait quoi."
+        },
+        {
+          "actif": 1,
+          "objet": "un remboursement",
+          "texte": "Seconde étape : repérer ce qu'il réclame vraiment. Chaque étape reste facile à réussir."
+        },
+        {
+          "actif": 2,
+          "objet": "un geste autorisé",
+          "texte": "Troisième étape : choisir ce qu'on a le droit de proposer, pas ce qui échappe à chaud."
+        },
+        {
+          "actif": 3,
+          "objet": "mail relu",
+          "texte": "Seulement alors on rédige. C'est l'enchaînement des petites étapes qui fait la qualité, pour un humain comme pour un modèle."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Ce que le brouillon laisse voir avant la réponse finale",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Le client a commandé deux fois, utilisé un code promo expiré et reçu un colis partiel. Que lui proposer ?"
+        },
+        {
+          "role": "assistant",
+          "nom": "Brouillon (chaîne de pensée)",
+          "texte": "Faits : double commande, code périmé, colis incomplet. Piste : rembourser une commande ? Non, une seule est partie. Je corrige : la 2e est à annuler."
+        },
+        {
+          "role": "assistant",
+          "nom": "Réponse finale",
+          "texte": "Nous annulons la seconde commande, expédions le reste du colis et appliquons le tarif normal."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "Un dossier où plusieurs faits se croisent : le cas où réfléchir vaut le coup."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Le modèle écrit d'abord son brouillon : il pose les faits, essaie une piste, repère une incohérence et se corrige."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Seule la réponse propre est livrée. Le brouillon a servi de mémoire de travail, et n'est pas une garantie de justesse."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi un modèle qui réfléchit longtemps coûte plus cher",
+      "unite": "secondes d'attente (valeurs illustratives)",
+      "barres": [
+        {
+          "nom": "Horaires d'ouverture, mode rapide",
+          "valeur": 2
+        },
+        {
+          "nom": "Litige complexe, mode rapide",
+          "valeur": 4
+        },
+        {
+          "nom": "Litige complexe, mode réflexion",
+          "valeur": 30
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Une question simple reçoit une réponse presque instantanée : aucune réflexion n'est nécessaire."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Le mode rapide répond aussi vite au litige, mais risque de rater un fait ou une contrainte."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Le mode réflexion écrit un long brouillon : plus d'attente, de calcul et de tokens facturés. Le compteur du taxi tourne."
+        }
+      ],
+      "note": "Seule l'attente d'environ trente secondes vient de l'épisode ; les deux autres durées sont inventées pour l'exemple."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Raisonner étape par étape",
+      "definition": "Décomposer un problème en petites étapes enchaînées plutôt que de deviner la réponse finale d'un coup.",
+      "exemple": "Comme à la caisse du supermarché, on additionne ligne par ligne au lieu de deviner le total en regardant le chariot."
+    },
+    {
+      "terme": "Chaîne de pensée",
+      "definition": "Le texte de travail intermédiaire que le modèle produit avant sa réponse finale, comme un brouillon.",
+      "exemple": "Tes notes et tes ratures avant d'envoyer le mail : le client n'en voit rien."
+    },
+    {
+      "terme": "Réfléchir plus longtemps",
+      "definition": "Laisser le modèle écrire un long brouillon avant de répondre, ce qui allonge l'attente.",
+      "exemple": "Les trente secondes d'attente valent tes vingt minutes de relecture, ou le plat mijoté face au plat du jour."
+    },
+    {
+      "terme": "Problème vérifiable",
+      "definition": "Question dont la réponse se contrôle automatiquement, ce qui permet d'entraîner le modèle à grande échelle.",
+      "exemple": "Un sudoku est juste ou faux, sans discussion, et le corrigé tombe tout de suite."
+    },
+    {
+      "terme": "Modèle de raisonnement",
+      "definition": "Modèle entraîné à décomposer et à se relire avant de répondre, plus lent et plus coûteux qu'un modèle rapide.",
+      "exemple": "Le mode réflexion pour démêler le litige à trois problèmes, le mode rapide pour les horaires."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Qu'est-ce que le fait de laisser un modèle « réfléchir » change concrètement avant sa réponse ?",
+      "reponse": "Il écrit d'abord un brouillon, la chaîne de pensée : il décompose le problème et peut repérer une incohérence pour se corriger, au lieu de deviner la réponse finale d'un coup."
+    },
+    {
+      "question": "Un client demande vos horaires, un autre conteste une facture mêlant trois erreurs possibles. Quel modèle choisir pour chacun, et pourquoi ?",
+      "reponse": "Modèle rapide pour les horaires : une réponse instantanée suffit. Modèle de raisonnement pour le litige : plusieurs faits à croiser et une erreur coûteuse. Sinon, on paie en attente et en calcul pour rien."
+    },
+    {
+      "question": "Le modèle affiche un raisonnement très clair et une conclusion assurée. Peut-on s'y fier ?",
+      "reponse": "Non, pas automatiquement. Le raisonnement affiché peut partir d'une mauvaise hypothèse ou n'être qu'une explication plausible. Il faut relire la conclusion, surtout quand l'enjeu est important."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un modèle qui réfléchit plus longtemps est forcément plus savant.",
+      "realite": "Il n'ajoute aucune connaissance : il exploite mieux ce qu'il sait déjà. Si l'information lui manque, attendre plus ne change rien."
+    },
+    {
+      "idee": "Si le raisonnement affiché est logique, la réponse est juste.",
+      "realite": "Un raisonnement peut sembler impeccable et reposer sur une mauvaise hypothèse. C'est le collègue très sûr de lui : convaincant, mais faux."
+    },
+    {
+      "idee": "Il vaut toujours mieux activer le mode réflexion.",
+      "realite": "Chaque étape coûte du calcul, de l'énergie, de l'argent et du temps. Pour une tâche simple, c'est emballer de vieux journaux comme de la porcelaine."
+    }
+  ],
+  "suite": "Les notions de prédiction du mot suivant viennent de l'épisode 2 (Un chatbot, ça marche comment ? Deviner la suite) et la mise au point de l'épisode 14 (Du modèle brut à l'assistant) ; l'épisode 16 (Donner ses documents à l'IA : contexte et RAG) prolonge celui-ci."
+}

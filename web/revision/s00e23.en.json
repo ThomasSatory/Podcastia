@@ -1,0 +1,195 @@
+{
+  "essentiel": "AI mostly transforms <strong>tasks</strong> rather than entire jobs: the first draft becomes automatic, and the value shifts toward judgment, even though some highly automatable roles may shrink. The time savings are real, but they must be counted <strong>net</strong>, after subtracting review time. A single query uses little, about the same as an LED bulb left on for a few minutes, but hundreds of millions per day add up, and these figures remain orders of magnitude. To avoid losing your skills, treat AI as a coach, not a chauffeur.",
+  "suite": "The concepts recalled here come from episode 13 (Pre-training: a model that has read the Internet) and episode 20 (Choosing your tool: open and closed models, cost and speed); episode 24, \"Following AI news without being fooled\", builds on this one.",
+  "notions": [
+    {
+      "terme": "Transformed job",
+      "definition": "A job that continues to exist but whose value shifts toward other tasks.",
+      "exemple": "With GPS, drivers no longer need to know every street, but customer relations and handling the unexpected matter more."
+    },
+    {
+      "terme": "Net gain",
+      "definition": "The time saved by the tool, minus the time spent reviewing and correcting.",
+      "exemple": "The salesperson gets drafts in a few seconds, but proofreads every email before sending."
+    },
+    {
+      "terme": "Energy footprint",
+      "definition": "The electricity, and sometimes cooling water, consumed by the servers that run AI.",
+      "exemple": "One query is worth about an LED bulb on for a few minutes; hundreds of millions per day amount to entire power plants."
+    },
+    {
+      "terme": "Skill loss",
+      "definition": "The weakening of a skill you no longer practice because a tool handles it.",
+      "exemple": "Many people can no longer find their way without GPS, even in their own city."
+    },
+    {
+      "terme": "Safeguard",
+      "definition": "The ability to spot a glaring error, for example by checking an order of magnitude.",
+      "exemple": "The colleague who approves a spreadsheet because \"the AI did it\" doesn't notice the total is ten times too large."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is the difference between a task that AI transforms and one it replaces?",
+      "reponse": "Most often, AI produces the first draft and the human reviews, corrects and decides: the task is transformed. Roles concentrated on highly automatable tasks, such as transcribing calls, may however shrink."
+    },
+    {
+      "question": "What is the order of magnitude for the energy of one query, and why does the total matter?",
+      "reponse": "About an LED bulb left on for a few minutes, according to estimates. Multiplied by hundreds of millions of queries per day, it amounts to entire power plants. Figures vary depending on the model and the data center."
+    },
+    {
+      "question": "Which habit helps you improve instead of outsourcing your thinking?",
+      "reponse": "Write your draft first, then ask the AI to critique it and ask questions. Occasionally doing a task without an assistant also helps you stay in control."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "AI will eliminate jobs, just as GPS eliminated drivers.",
+      "realite": "GPS did not eliminate drivers: it shifted the value of the job. But the average hides difficult transitions for some highly automatable roles."
+    },
+    {
+      "idee": "Articles give the exact energy cost of a query.",
+      "realite": "These are orders of magnitude: everything depends on the model, the length of the answer and the source of the electricity. A figure with no source or method is an anecdote."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Why the time saved is measured after review",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Client info",
+          "detail": "name, exchange, offer"
+        },
+        {
+          "nom": "Draft",
+          "detail": "generated in seconds"
+        },
+        {
+          "nom": "Review",
+          "detail": "first name, discount, date"
+        },
+        {
+          "nom": "Send"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "3 pieces of client info",
+          "texte": "The salesperson provides three pieces of information: the name, the last exchange, the offer. That is all they write themselves."
+        },
+        {
+          "actif": 1,
+          "objet": "follow-up email",
+          "texte": "The draft arrives in a few seconds: this is the gain you see in demos."
+        },
+        {
+          "actif": 2,
+          "objet": "an error spotted",
+          "texte": "They proofread it, because the tool can be confidently wrong: wrong first name, invented discount, incorrect date."
+        },
+        {
+          "actif": 3,
+          "objet": "email approved",
+          "texte": "The real gain is the time saved minus the review: here 3 minutes per email, versus 10 by hand."
+        }
+      ],
+      "note": "The durations (10 minutes by hand, 3 for review) are example values."
+    },
+    {
+      "type": "barres",
+      "titre": "One query weighs little, but millions make it huge",
+      "unite": "× one query",
+      "log": true,
+      "illustratif": true,
+      "barres": [
+        {
+          "nom": "One query",
+          "valeur": 1
+        },
+        {
+          "nom": "One million queries",
+          "valeur": 1000000
+        },
+        {
+          "nom": "Hundreds of millions per day",
+          "valeur": 300000000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "One query: about the same as an LED bulb left on for a few minutes, according to estimates."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Multiply by a million: what seemed negligible starts to matter."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Hundreds of millions per day: that amounts to entire power plants."
+        }
+      ],
+      "note": "Logarithmic scale, illustrative relative values (300 million is taken as an example of \"hundreds of millions\"): only the principle of multiplication matters."
+    },
+    {
+      "type": "echange",
+      "titre": "The coach rather than the chauffeur: you first, the AI second",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Here is my draft summary memo. Critique it and ask me questions, without rewriting it for me."
+        },
+        {
+          "role": "assistant",
+          "texte": "Your second paragraph mixes two ideas. What is your main conclusion? Which figure supports it?"
+        },
+        {
+          "role": "moi",
+          "texte": "My conclusion: costs are falling. I'll add the figure and separate the two ideas."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "The student writes their draft first, then asks for a critique rather than a ready-made answer."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The AI plays the coach: it points out weaknesses and asks questions, without doing the work for them."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "They rewrite in their own words: the skill stays with them."
+        }
+      ],
+      "note": "Example dialogue, made up to illustrate the approach."
+    }
+  ]
+}

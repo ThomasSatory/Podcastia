@@ -1,0 +1,231 @@
+{
+  "essentiel": "Pendant le <strong>pré-entraînement</strong>, un modèle joue au jeu du mot manquant sur une montagne de textes (web, livres, forums) et ajuste ses réglages à chaque erreur : il en tire grammaire, faits et styles. Plus il est gros et plus il a lu, meilleur il est, selon des <strong>lois d'échelle</strong> régulières mais aux gains décroissants. Cela exige des milliers de <strong>GPU</strong>, des mois de calcul et des centaines de millions d'euros. Enfin, il s'arrête de lire à sa <strong>date de coupure</strong> : il ignore ensuite l'actualité, sauf si on la lui fournit.",
+  "scenes": [
+    {
+      "type": "reseau",
+      "titre": "Comment deviner le mot manquant rend le modèle savant",
+      "couches": [
+        {
+          "nom": "Phrase tronquée",
+          "n": 4
+        },
+        {
+          "nom": "Couche cachée",
+          "n": 5
+        },
+        {
+          "nom": "Mot suivant",
+          "n": 3
+        }
+      ],
+      "entrees": [
+        "je vais",
+        "prendre un",
+        "café avec",
+        "mon ..."
+      ],
+      "sorties": [
+        "collègue",
+        "chien",
+        "frigo"
+      ],
+      "etapes": [
+        {
+          "phase": "repos",
+          "texte": "On cache le dernier mot de « je vais prendre un café avec mon ». Les réglages sont au hasard."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.2,
+            0.5,
+            0.3
+          ],
+          "texte": "Le signal avance : le modèle donne le meilleur score à « chien », à tort."
+        },
+        {
+          "phase": "erreur",
+          "texte": "On montre la vraie réponse : « collègue ». L'écart avec sa prédiction mesure l'erreur."
+        },
+        {
+          "phase": "retour",
+          "texte": "L'erreur remonte : quels réglages ont poussé vers « chien » ?"
+        },
+        {
+          "phase": "ajuste",
+          "texte": "On tourne légèrement chaque réglage, puis on passe à la phrase suivante, des milliers de milliards de fois."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.6,
+            0.25,
+            0.15
+          ],
+          "texte": "Après beaucoup de phrases, « collègue » passe devant : grammaire et faits se sont déposés."
+        }
+      ],
+      "note": "Scores inventés pour l'exemple ; le vrai modèle choisit parmi des dizaines de milliers de mots."
+    },
+    {
+      "type": "courbe",
+      "titre": "Pourquoi doubler les moyens apporte de moins en moins",
+      "illustratif": true,
+      "x": {
+        "nom": "moyens (données, taille, calcul)"
+      },
+      "y": {
+        "nom": "erreur du modèle"
+      },
+      "series": [
+        {
+          "nom": "erreur de prédiction",
+          "points": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.8
+            ],
+            [
+              4,
+              0.65
+            ],
+            [
+              8,
+              0.54
+            ],
+            [
+              16,
+              0.46
+            ],
+            [
+              32,
+              0.4
+            ],
+            [
+              64,
+              0.36
+            ],
+            [
+              128,
+              0.33
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 4,
+          "texte": "Au début, doubler les moyens fait baisser l'erreur nettement : les premières semaines d'un coureur."
+        },
+        {
+          "jusqua": 32,
+          "texte": "La baisse reste régulière, donc prévisible : on estime le gain avant de dépenser."
+        },
+        {
+          "texte": "Chaque doublement rapporte moins, pour un coût qui double : les secondes du marathon."
+        }
+      ],
+      "note": "Valeurs inventées : seule la forme de la courbe compte."
+    },
+    {
+      "type": "chronologie",
+      "titre": "Pourquoi le modèle ignore ce qui s'est passé après sa lecture",
+      "reperes": [
+        {
+          "date": "Avant",
+          "nom": "les textes lus : le modèle les connaît très bien"
+        },
+        {
+          "date": "Coupure",
+          "nom": "la lecture s'arrête, ses connaissances se figent"
+        },
+        {
+          "date": "Après",
+          "nom": "événements récents : le modèle n'en sait rien"
+        },
+        {
+          "date": "Ta question",
+          "nom": "tu fournis l'info ou actives la recherche web"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "texte": "Le modèle connaît les textes lus, comme un collègue connaît les dossiers d'avant son départ."
+        },
+        {
+          "actif": 1,
+          "texte": "À la date de coupure, plus aucune donnée n'entre."
+        },
+        {
+          "actif": 2,
+          "texte": "Nouveau directeur, nouveau logiciel : tout lui échappe, et il peut répondre avec aplomb."
+        },
+        {
+          "actif": 3,
+          "texte": "Un résumé collé dans la conversation ou la recherche web le remet à niveau."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Données d'entraînement",
+      "definition": "Les énormes quantités de textes sur lesquelles le modèle apprend, et dont il reflète qualités et défauts.",
+      "exemple": "Le correcteur de ton smartphone propose des fautes si les phrases qu'il a vues en étaient pleines."
+    },
+    {
+      "terme": "Pré-entraînement",
+      "definition": "La phase où le modèle devine le mot suivant des milliers de milliards de fois et s'ajuste après chaque erreur.",
+      "exemple": "C'est la saisie prédictive de ton clavier à une échelle gigantesque, comme un enfant dans une famille bavarde."
+    },
+    {
+      "terme": "Lois d'échelle",
+      "definition": "Plus de données, de taille et de calcul font baisser l'erreur de façon prévisible, mais avec des gains modestes.",
+      "exemple": "Comme le coureur de marathon : les premières semaines font gagner des minutes, ensuite des mois pour quelques secondes."
+    },
+    {
+      "terme": "GPU et centre de données",
+      "definition": "Des puces qui font des milliers de petits calculs identiques en parallèle, réunies par milliers dans un bâtiment.",
+      "exemple": "Une cantine où des milliers d'aides épluchent chacun une carotte en même temps, là où un chef étoilé fait un seul plat."
+    },
+    {
+      "terme": "Date de coupure",
+      "definition": "Le moment où s'arrêtent les données d'entraînement : le modèle ignore la suite, sauf si on la lui donne.",
+      "exemple": "Le collègue revenu de six mois sans réseau ignore le nouveau directeur, jusqu'à ce qu'on lui fasse un résumé."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Que fait le modèle pendant le pré-entraînement, et à partir de quoi ?",
+      "reponse": "Il devine le mot manquant dans une montagne de textes, voit la vraie réponse et ajuste ses réglages. Il absorbe ainsi grammaire, faits et styles, sans qu'on les lui explique."
+    },
+    {
+      "question": "Pourquoi la taille, les données et le calcul ont-ils tant compté ?",
+      "reponse": "Les gains sont réguliers, donc prévisibles : cela justifie de miser des centaines de millions d'euros. Mais ils diminuent à chaque doublement, et ce sont des tendances, pas des garanties."
+    },
+    {
+      "question": "Que faire face à une information récente, après la date de coupure ?",
+      "reponse": "Le modèle n'a rien lu après cette date. Fournis-lui l'information dans la conversation ou active la recherche web, et recoupe si l'enjeu est important."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un modèle plus gros est forcément meilleur et règle tout.",
+      "realite": "La taille aide, avec des gains décroissants, mais n'empêche ni erreurs ni hallucinations. Pour beaucoup d'usages, un modèle plus petit suffit et coûte bien moins."
+    },
+    {
+      "idee": "Le modèle comprend le monde comme nous, puisqu'il a tout lu.",
+      "realite": "Il n'a que du texte, aucune expérience vécue : il a lu mille recettes sans jamais goûter un plat. Il prédit la suite d'un texte, il ne répond pas encore poliment."
+    },
+    {
+      "idee": "Un assistant connaît l'actualité du jour.",
+      "realite": "Ses connaissances s'arrêtent à la date de coupure, et il ne sent pas toujours le décalage. Sans info fournie ni recherche web, il peut donner des prix ou dirigeants périmés."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 2 (Un chatbot, ça marche comment ? Deviner la suite) et l'épisode 8 (Les réseaux de neurones, sans équations) ; il se poursuit avec l'épisode 14 (Du modèle brut à l'assistant : la mise au point)."
+}

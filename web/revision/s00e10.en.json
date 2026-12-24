@@ -1,0 +1,192 @@
+{
+  "essentiel": "A language model reads neither letters nor whole sentences: it reads <strong>tokens</strong>, pieces of text of varying size drawn from a vocabulary fixed in advance. Common words stay in one block, while rare words are broken into several pieces. AI services bill and set limits in tokens, counting what you send plus what you receive, and the same sentence takes more of them in languages that are less present in the vocabulary. Because the model only sees blocks, it gets things wrong about what's inside them: counting the \"r\"s in \"strawberry\", for example.",
+  "suite": "This episode builds on episode 2, \"How does a chatbot work? Guessing what comes next\": what the model guesses are tokens; the next one, episode 11, \"Embeddings: meaning becomes a map\", shows how these pieces get a meaning.",
+  "notions": [
+    {
+      "terme": "Token",
+      "definition": "A small piece of text, neither the whole sentence nor a single letter, which is the unit the model reads.",
+      "exemple": "In a chocolate bar, it's the square: you eat it neither in one block nor crumb by crumb."
+    },
+    {
+      "terme": "Subword splitting",
+      "definition": "The way text is cut into tokens: the more frequent a word is, the more likely it is to stay in one block.",
+      "exemple": "\"hello\" is a single token, \"unbelievably\" is broken into several pieces."
+    },
+    {
+      "terme": "Vocabulary",
+      "definition": "The fixed list of pieces the model knows, chosen according to what appears most often in huge amounts of text.",
+      "exemple": "It's a restaurant menu set once and for all: every dish is made from it."
+    },
+    {
+      "terme": "Price per token",
+      "definition": "The billing method of AI services built into business tools: you pay for the number of tokens sent and received.",
+      "exemple": "Like a taxi: a short question is a small ride, a 50-page report to summarize is a trip to the airport."
+    },
+    {
+      "terme": "Token limit",
+      "definition": "The maximum number of tokens the model keeps in view at once, question and answer included.",
+      "exemple": "When a conversation gets too long, you're nearing the ceiling."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is a token, and why doesn't the model see letters?",
+      "reponse": "A token is a piece of text of varying size (a common word, a chunk of a rare word, punctuation) taken from a fixed vocabulary. The model only receives these blocks: what they contain letter by letter stays hidden from it."
+    },
+    {
+      "question": "Why do AI services bill and set limits in tokens, and why does French cost a little more than English?",
+      "reponse": "The model's work depends on the number of tokens it reads and writes, so they are counted, both as input and as output. The vocabulary was mostly optimized on English: in French, the same ideas are broken into more pieces."
+    },
+    {
+      "question": "How can you work around the \"how many r's in strawberry\" mistake?",
+      "reponse": "Ask the model to spell the word out letter by letter first, which opens up the wrappers. You can also ask it to reason step by step, or have it use a tool that counts for it. The same logic applies to counting words, reversing a word or aiming for an exact length."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "A token is a word.",
+      "realite": "It's a piece of varying size: a whole common word, a chunk of a rare word, sometimes a punctuation mark. The cuts follow statistics, not grammar."
+    },
+    {
+      "idee": "The extra cost in Thai, Arabic or Hindi comes from how hard those languages are.",
+      "realite": "It comes from the vocabulary, optimized mostly on English text. Recent models are better balanced, but the gap hasn't disappeared."
+    },
+    {
+      "idee": "A model that gets a letter count wrong is stupid or broken.",
+      "realite": "It only sees blocks, not what's inside them. It may have learned that certain words contain certain letters, hence answers that are sometimes right, but unstable."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "jetons",
+      "titre": "Why a rare word is broken into pieces",
+      "morceaux": [
+        "Hello",
+        " un",
+        "believ",
+        "ably",
+        " rare"
+      ],
+      "numeros": [
+        8421,
+        1503,
+        9276,
+        4318,
+        612
+      ],
+      "etapes": [
+        {
+          "vue": "texte",
+          "texte": "You read \"Hello unbelievably rare\": three words, without thinking about it."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            0
+          ],
+          "texte": "\"Hello\" is so common that it stays a whole square: a single token."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            1,
+            2,
+            3
+          ],
+          "texte": "The long, rare word is broken into three pieces, like a big sandwich cut into slices."
+        },
+        {
+          "vue": "nombres",
+          "texte": "Each piece becomes a number on the vocabulary map: that is all the model sees."
+        }
+      ],
+      "note": "Splits and numbers are illustrative: they vary from model to model."
+    },
+    {
+      "type": "barres",
+      "titre": "Why the same sentence doesn't cost the same in every language",
+      "unite": "tokens",
+      "barres": [
+        {
+          "nom": "English",
+          "valeur": 10
+        },
+        {
+          "nom": "French",
+          "valeur": 14
+        },
+        {
+          "nom": "Hindi",
+          "valeur": 40
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "In English, the sentence takes few tokens: the vocabulary was built mostly from English text."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "In French, the same message needs a few more squares to break up."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "In Hindi, far more: the taxi meter runs longer for the same message."
+        }
+      ],
+      "note": "Made-up values to show the order of magnitude; the real gap depends on the model."
+    },
+    {
+      "type": "jetons",
+      "titre": "Why it can't count the \"r\"s in strawberry",
+      "morceaux": [
+        "str",
+        "aw",
+        "berry"
+      ],
+      "numeros": [
+        496,
+        675,
+        15717
+      ],
+      "etapes": [
+        {
+          "vue": "texte",
+          "texte": "You see \"strawberry\": ten letters, three of them \"r\"."
+        },
+        {
+          "vue": "decoupe",
+          "texte": "The model receives three wrapped blocks, for example \"str\", \"aw\" and \"berry\"."
+        },
+        {
+          "vue": "nombres",
+          "texte": "These blocks become three numbers: the letters inside are invisible to it."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            0,
+            2
+          ],
+          "texte": "Counting the \"r\"s means counting what's inside a sealed wrapper: it guesses."
+        }
+      ],
+      "note": "Split given as an example; it varies from model to model."
+    }
+  ]
+}

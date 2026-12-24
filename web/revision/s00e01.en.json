@@ -1,0 +1,190 @@
+{
+  "essentiel": "AI is already everywhere in an office day (sorting mail, suggesting replies, summarizing meetings), but it stays discreet. What sets it apart from a traditional program: its rules were <strong>discovered from examples</strong> instead of being written in advance. Every everyday AI is <strong>specialized</strong> (one task, nothing more); general AI, able to learn any job the way a human does, remains theoretical. <strong>Generative</strong> AI, like ChatGPT, produces plausible text word after word, with no guarantee that it is true. Its recent rise comes down to three ingredients: more computing power, more data, better methods.",
+  "suite": "This episode opens the series: no concept is carried over from a previous episode, and episode 2, \"How does a chatbot work? Guessing what comes next\", builds on generative AI by showing how ChatGPT guesses the next word.",
+  "notions": [
+    {
+      "terme": "Learning from examples",
+      "definition": "Instead of being given rules, the system discovers them by observing many already-labeled cases.",
+      "exemple": "The spam filter saw millions of emails marked \"spam\" or \"not spam\" and spotted what sets them apart."
+    },
+    {
+      "terme": "Traditional program",
+      "definition": "Software whose rules were written in advance by a human.",
+      "exemple": "The old filter blocked any email containing \"win an iPhone\"; \"w1n an iPh0ne\" got around it."
+    },
+    {
+      "terme": "Specialized AI",
+      "definition": "An AI that is excellent at a single task and useless for everything else.",
+      "exemple": "The GPS finds a route to Lyon but won't correct your email; the filter sorts your mail but won't guide you anywhere."
+    },
+    {
+      "terme": "General AI",
+      "definition": "A hypothetical AI able to learn any job the way a human does; it does not yet exist as a product.",
+      "exemple": "None of the tools in the typical office day is one, not even ChatGPT."
+    },
+    {
+      "terme": "Generative AI",
+      "definition": "An AI that produces new content instead of sorting what already exists.",
+      "exemple": "ChatGPT picks the most plausible word, then the next one, like your phone's predictive typing in giant form."
+    }
+  ],
+  "questions": [
+    {
+      "question": "In your inbox, how can you tell whether junk-mail sorting is AI or just a plain program?",
+      "reponse": "Ask yourself whether someone could have written the rule in advance. If so, it is a traditional program; if the rule was discovered from millions of labeled emails, it is on the AI side."
+    },
+    {
+      "question": "Why are the GPS and the spam filter called specialized AI, and what separates them from a general AI?",
+      "reponse": "Each excels at a single task and can do nothing else. A general AI would learn any job the way a human does, but it remains a theoretical goal, not a product."
+    },
+    {
+      "question": "What explains the explosion of AI over the last ten years, and what does the spellchecker example show?",
+      "reponse": "More computing power, more data and better methods. The spellchecker went from hand-written rules to learning from data, then to assistants that write a whole email."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "If a tool seems smart, it must be AI.",
+      "realite": "The criterion is how the rules were obtained: written in advance, it is a traditional program; discovered from examples, it is AI. Some products call themselves \"AI\" as a marketing ploy."
+    },
+    {
+      "idee": "ChatGPT can do everything, so it is a general AI.",
+      "realite": "It is more versatile than a GPS, but it does not learn any job the way a human does: it can write a poem and still get a sum wrong."
+    },
+    {
+      "idee": "Whatever ChatGPT says must be reliable.",
+      "realite": "It produces what is plausible, not what is verified: it sometimes invents a source, a figure or a quote without knowing it. Always proofread."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "tri",
+      "titre": "A hand-written recipe or a rule found in examples?",
+      "bacs": [
+        "Written rules",
+        "Learned from examples"
+      ],
+      "objets": [
+        {
+          "nom": "old-style spam filter",
+          "bac": 0
+        },
+        {
+          "nom": "today's spam filter",
+          "bac": 1
+        },
+        {
+          "nom": "series recommendations",
+          "bac": 1
+        },
+        {
+          "nom": "spellchecker from thirty years ago",
+          "bac": 0
+        },
+        {
+          "nom": "GPS shortest-route calculation",
+          "bac": 0
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "The test: could someone write the rule in advance, or was it discovered in examples?"
+        },
+        {
+          "range": [
+            0,
+            3,
+            4
+          ],
+          "texte": "List of banned words, dictionary, known method: a human wrote the recipe."
+        },
+        {
+          "range": [
+            1,
+            2
+          ],
+          "texte": "Millions of labeled emails, the tastes of millions of viewers: the criteria came out of the examples."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Why ChatGPT writes what is plausible, not what is verified",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "I'm on my way"
+        },
+        {
+          "role": "assistant",
+          "texte": "to"
+        },
+        {
+          "role": "assistant",
+          "texte": "I'm on my way to the station, I'll be there in ten minutes."
+        },
+        {
+          "role": "piege",
+          "nom": "Made-up figure",
+          "texte": "According to a 2019 study by the University of Lyon, 82% of delays come from the subway."
+        }
+      ],
+      "note": "The final message is an invented example to illustrate a false source; the study and the figure do not exist.",
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Like your phone's predictive typing, the model suggests the most plausible word."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Word after word, a few hundred words make a whole email: text that did not exist before."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Same mechanism for a source or a figure: plausible, but invented. You have to proofread."
+        }
+      ]
+    },
+    {
+      "type": "chronologie",
+      "titre": "One tool, three eras: from rules to assistant",
+      "reperes": [
+        {
+          "date": "30 years ago",
+          "nom": "The spellchecker underlines words missing from the dictionary"
+        },
+        {
+          "date": "Following years",
+          "nom": "It suggests the right word from context, learned from data"
+        },
+        {
+          "date": "Today",
+          "nom": "An assistant writes a whole email using very large models"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "texte": "Hand-written rules: a word missing from the dictionary is underlined in red."
+        },
+        {
+          "actif": 1,
+          "texte": "Learning from data: the spellchecker takes the context of the sentence into account."
+        },
+        {
+          "actif": 2,
+          "texte": "Very large models: the tool no longer corrects, it writes. More computing power, more data."
+        }
+      ]
+    }
+  ]
+}

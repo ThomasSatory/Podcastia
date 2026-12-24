@@ -1,0 +1,178 @@
+{
+  "essentiel": "A model doesn't read text but integers. A <strong>tokenizer</strong> splits text into intermediate-sized pieces: not characters (sequences too long, quadratic attention cost), not whole words (<code>&lt;UNK&gt;</code> inputs, a giant vocabulary). <strong>Byte Pair Encoding</strong> learns these pieces by merging the most frequent pair; the ordered list of merges IS the tokenizer. Each piece gets a fixed ID that indexes a row of embeddings. <strong>Special tokens</strong> structure the conversation into a single flat sequence. This splitting explains cost, space used in the context window, and errors like counting the \"r\"s in strawberry.",
+  "suite": "Tensors, batches and the GPU come from episode 3 (Everything is a tensor: matrices, GPUs and frameworks); episode 5 (Embeddings: meaning as coordinates) shows what these integers index.",
+  "notions": [
+    {
+      "terme": "Token",
+      "definition": "Intermediate-sized piece of text, the unit read by the model and billed by the API.",
+      "exemple": "\"strawberry\" can become \"str\", \"aw\", \"berry\"."
+    },
+    {
+      "terme": "Byte Pair Encoding (BPE)",
+      "definition": "Algorithm that merges the most frequent pair of neighboring symbols, over and over; the ordered list of merges is the tokenizer.",
+      "exemple": "On \"aaabdaaabac\": aa becomes Z, then Za becomes Y."
+    },
+    {
+      "terme": "Vocabulary",
+      "definition": "Fixed table mapping each byte string to an integer from 0 to N-1 (N between ~32,000 and ~200,000).",
+      "exemple": "\"Hello\" becomes [3920, 4213], indices into rows of the embedding matrix."
+    },
+    {
+      "terme": "Special token",
+      "definition": "Reserved vocabulary entry that marks a structure: start or end of message, role, end of sequence.",
+      "exemple": "When the model outputs <code>&lt;|endoftext|&gt;</code>, the decoding loop stops, like at an EOF."
+    },
+    {
+      "terme": "Chat template",
+      "definition": "Template that flattens system prompt, messages and tool results into one sequence of integers separated by special tokens.",
+      "exemple": "To the model, a Claude Code conversation is one long list of integers, not an array of messages."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Walk through BPE on \"aaabdaaabac\": which merges, in what order, and what does the list of rules become?",
+      "reponse": "\"aa\" (4 occurrences) becomes Z: ZabdZabac. Then \"Za\" (2 occurrences) becomes Y: YbdYbac. This ordered list is the tokenizer, replayed as is at inference time."
+    },
+    {
+      "question": "A 3,000-token prompt and a 500-token reply, at $3/M input and $15/M output: what is the cost?",
+      "reponse": "3,000 × 3 / 1,000,000 = $0.009 for input, 500 × 15 / 1,000,000 = $0.0075 for output: $0.0165 in total (fictional prices). These tokens also consume the context window."
+    },
+    {
+      "question": "What are special tokens used for in a conversation?",
+      "reponse": "They delimit messages and roles within the flat sequence of integers. The end-of-sequence token, which the model chooses to produce, stops generation."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The model is dumb: it can't even count the \"r\"s in strawberry.",
+      "realite": "It never receives the letters, only opaque integers. It learns spelling associations, but they are indirect and fragile for rare words."
+    },
+    {
+      "idee": "Token IDs carry meaning: nearby numbers mean similar words.",
+      "realite": "They are simple keys to embedding rows. \"the\", \"␣the\" and \"The\" have distinct IDs; meaning lives in the vector."
+    },
+    {
+      "idee": "You can change the vocabulary of an already-trained model.",
+      "realite": "The embeddings and layers learned with these numbers. A wrong tokenizer doesn't crash: it silently degrades the text."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "jetons",
+      "titre": "Why the model doesn't see the letters of strawberry",
+      "morceaux": [
+        "str",
+        "aw",
+        "berry"
+      ],
+      "numeros": [
+        12040,
+        4100,
+        15800
+      ],
+      "etapes": [
+        {
+          "vue": "texte",
+          "texte": "You read \"strawberry\" and count three \"r\"s, letter by letter."
+        },
+        {
+          "vue": "decoupe",
+          "texte": "The tokenizer merged the frequent sequences in its corpus: here \"str\", \"aw\", \"berry\"."
+        },
+        {
+          "vue": "nombres",
+          "texte": "Each piece becomes an integer, a key to a vector. No single letter ever reaches the model."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            0,
+            2
+          ],
+          "texte": "The \"r\"s are hidden inside opaque chunks: counting them means guessing the spelling through them."
+        }
+      ],
+      "note": "Splitting and numbers are illustrative: they vary from one tokenizer to another."
+    },
+    {
+      "type": "flux",
+      "titre": "How BPE builds its rules on \"aaabdaaabac\"",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Corpus",
+          "detail": "11 symbols"
+        },
+        {
+          "nom": "Merge 1",
+          "detail": "aa becomes Z"
+        },
+        {
+          "nom": "Merge 2",
+          "detail": "Za becomes Y"
+        },
+        {
+          "nom": "Tokenizer",
+          "detail": "ordered rules"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "aaabdaaabac",
+          "texte": "We start from characters. The pair \"aa\" appears 4 times, overlaps included: it is the most frequent."
+        },
+        {
+          "actif": 1,
+          "objet": "ZabdZabac",
+          "texte": "We replace \"aa\" with Z, left to right without overlapping: 9 symbols remain."
+        },
+        {
+          "actif": 2,
+          "objet": "YbdYbac",
+          "texte": "\"Za\" appears 2 times: it becomes Y. 7 symbols remain."
+        },
+        {
+          "actif": 3,
+          "objet": "2 ordered rules",
+          "texte": "Each merge is recorded in order. Replayed on new text, this list is the whole tokenizer."
+        }
+      ],
+      "note": "The algorithm continues until the desired vocabulary size; two merges are enough to show the mechanism."
+    },
+    {
+      "type": "barres",
+      "titre": "Why cut between characters and words: attention pairs for 4,000 words",
+      "unite": "millions of pairs",
+      "barres": [
+        {
+          "nom": "Character level (24,000)",
+          "valeur": 576
+        },
+        {
+          "nom": "Word level (4,000)",
+          "valeur": 16
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "4,000 words make about 24,000 characters. Attention compares all pairs: 24,000<sup>2</sup> ≈ 576 million, per layer and per head."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "At word level: 4,000<sup>2</sup> = 16 million, 36 times fewer. But a word dictionary produces <code>&lt;UNK&gt;</code>s."
+        }
+      ],
+      "note": "Order of magnitude, assuming about 6 characters per word, space included."
+    }
+  ]
+}

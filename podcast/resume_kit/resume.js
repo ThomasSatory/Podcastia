@@ -14,7 +14,7 @@ const L = FR
 const calme = matchMedia("(prefers-reduced-motion: reduce)");
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const doux = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-const nf = (v, d = 2) => v.toLocaleString(FR ? "fr-FR" : "en-US", { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : d });
+const nf = (v, d = 2) => v.toLocaleString(FR ? "fr-FR" : "en-US", d && v && Math.abs(v) < .01 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: Math.abs(v) >= 100 ? 0 : d });
 const pct = v => { const x = v * 100; return (x > 0 && x < 1 ? (FR ? "< 1" : "<1") : nf(x, 0)) + (FR ? " %" : "%"); };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -391,7 +391,7 @@ const SCENES = {
 
   /* Un tableau de nombres, dont on éclaire des lignes, des colonnes ou des cases. */
   matrice(vue, d) {
-    const pl = d.valeurs.flat().filter(v => v != null), m = Math.min(0, ...pl), M = Math.max(...pl), fm = v => d.format === "pct" ? pct(v) : nf(v);
+    const pl = d.valeurs.flat().filter(v => v != null), m = Math.min(0, ...pl), M = Math.max(...pl), fm = v => d.format === "pct" ? pct(M > 1 ? v / 100 : v) : nf(v);
     const tb = d.valeurs.map((l, i) => h("tr", {}, h("th", { scope: "row" }, d.lignes[i]), l.map((v, j) => v == null ? h("td", { class: "vide" }) : h("td", { style: `--f:${M > m ? (v - m) / (M - m) : 0}` }, fm(v), d.libelles?.[i]?.[j] && h("small", {}, d.libelles[i][j])))));
     const corps = h("tbody", {}, tb), th = [h("td", { style: "background:none" }), ...d.colonnes.map(c => h("th", { scope: "col" }, c))];
     vue.append(h("div", { class: "mat" }, h("table", {}, h("thead", {}, h("tr", {}, th)), corps)));

@@ -1,0 +1,178 @@
+{
+  "essentiel": "Un modèle ne lit pas du texte mais des entiers. Un <strong>tokeniseur</strong> découpe le texte en morceaux intermédiaires : ni caractères (séquences trop longues, coût quadratique de l'attention), ni mots entiers (entrée <code>&lt;UNK&gt;</code>, vocabulaire géant). Le <strong>Byte Pair Encoding</strong> apprend ces morceaux en fusionnant la paire la plus fréquente ; la liste ordonnée des fusions EST le tokeniseur. Chaque morceau reçoit un identifiant fixe qui indexe une ligne d'embeddings. Des <strong>tokens spéciaux</strong> structurent la conversation en une séquence plate. Ce découpage explique le coût, la place dans le contexte et des erreurs comme compter les « r » de strawberry.",
+  "scenes": [
+    {
+      "type": "jetons",
+      "titre": "Pourquoi le modèle ne voit pas les lettres de strawberry",
+      "morceaux": [
+        "str",
+        "aw",
+        "berry"
+      ],
+      "numeros": [
+        12040,
+        4100,
+        15800
+      ],
+      "etapes": [
+        {
+          "vue": "texte",
+          "texte": "Toi, tu lis « strawberry » et tu comptes trois « r » lettre par lettre."
+        },
+        {
+          "vue": "decoupe",
+          "texte": "Le tokeniseur a fusionné les séquences fréquentes de son corpus : ici « str », « aw », « berry »."
+        },
+        {
+          "vue": "nombres",
+          "texte": "Chaque morceau devient un entier, clé vers un vecteur. Aucune lettre isolée n'arrive au modèle."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            0,
+            2
+          ],
+          "texte": "Les « r » sont cachés dans des paquets opaques : les compter, c'est deviner l'orthographe à travers eux."
+        }
+      ],
+      "note": "Découpage et numéros illustratifs : ils changent d'un tokeniseur à l'autre."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment BPE fabrique ses règles sur « aaabdaaabac »",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Corpus",
+          "detail": "11 symboles"
+        },
+        {
+          "nom": "Fusion 1",
+          "detail": "aa devient Z"
+        },
+        {
+          "nom": "Fusion 2",
+          "detail": "Za devient Y"
+        },
+        {
+          "nom": "Tokeniseur",
+          "detail": "règles en ordre"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "aaabdaaabac",
+          "texte": "On part des caractères. La paire « aa » revient 4 fois, chevauchements compris : c'est la plus fréquente."
+        },
+        {
+          "actif": 1,
+          "objet": "ZabdZabac",
+          "texte": "On remplace « aa » par Z, de gauche à droite sans chevaucher : il reste 9 symboles."
+        },
+        {
+          "actif": 2,
+          "objet": "YbdYbac",
+          "texte": "« Za » apparaît 2 fois : il devient Y. Il reste 7 symboles."
+        },
+        {
+          "actif": 3,
+          "objet": "2 règles ordonnées",
+          "texte": "Chaque fusion est notée dans l'ordre. Rejouée sur un nouveau texte, cette liste est tout le tokeniseur."
+        }
+      ],
+      "note": "L'algorithme continue jusqu'à la taille de vocabulaire voulue ; deux fusions suffisent pour le mécanisme."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi couper entre caractères et mots : paires d'attention pour 4 000 mots",
+      "unite": "millions de paires",
+      "barres": [
+        {
+          "nom": "Niveau caractère (24 000)",
+          "valeur": 576
+        },
+        {
+          "nom": "Niveau mot (4 000)",
+          "valeur": 16
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "4 000 mots font environ 24 000 caractères. L'attention compare toutes les paires : 24 000<sup>2</sup> ≈ 576 millions, par couche et par tête."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Au niveau mot : 4 000<sup>2</sup> = 16 millions, 36 fois moins. Mais un dictionnaire de mots produit des <code>&lt;UNK&gt;</code>."
+        }
+      ],
+      "note": "Ordre de grandeur, avec environ 6 caractères par mot, espace compris."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Token",
+      "definition": "Morceau de texte de taille intermédiaire, unité lue par le modèle et facturée par l'API.",
+      "exemple": "« strawberry » peut devenir « str », « aw », « berry »."
+    },
+    {
+      "terme": "Byte Pair Encoding (BPE)",
+      "definition": "Algorithme qui fusionne la paire de symboles voisins la plus fréquente, encore et encore ; la liste ordonnée des fusions est le tokeniseur.",
+      "exemple": "Sur « aaabdaaabac » : aa devient Z, puis Za devient Y."
+    },
+    {
+      "terme": "Vocabulaire",
+      "definition": "Table figée associant chaque chaîne d'octets à un entier de 0 à N-1 (N entre ~32 000 et ~200 000).",
+      "exemple": "« Bonjour » devient [3920, 4213], des indices vers les lignes de la matrice d'embeddings."
+    },
+    {
+      "terme": "Token spécial",
+      "definition": "Entrée réservée du vocabulaire qui marque une structure : début ou fin de message, rôle, fin de séquence.",
+      "exemple": "Quand le modèle produit <code>&lt;|endoftext|&gt;</code>, la boucle de décodage s'arrête, comme à un EOF."
+    },
+    {
+      "terme": "Chat template",
+      "definition": "Gabarit qui aplatit système, messages et résultats d'outils en une séquence d'entiers séparée par des tokens spéciaux.",
+      "exemple": "Pour le modèle, une conversation Claude Code est une longue liste d'entiers, pas un tableau de messages."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Déroule BPE sur « aaabdaaabac » : quelles fusions, dans quel ordre, et que devient la liste des règles ?",
+      "reponse": "« aa » (4 occurrences) devient Z : ZabdZabac. Puis « Za » (2 occurrences) devient Y : YbdYbac. Cette liste ordonnée est le tokeniseur, rejouée telle quelle à l'inférence."
+    },
+    {
+      "question": "Un prompt de 3 000 tokens et une réponse de 500 tokens, à 3 $/M en entrée et 15 $/M en sortie : quel coût ?",
+      "reponse": "3 000 × 3 / 1 000 000 = 0,009 $ en entrée, 500 × 15 / 1 000 000 = 0,0075 $ en sortie : 0,0165 $ au total (tarifs fictifs). Ces tokens consomment aussi la fenêtre de contexte."
+    },
+    {
+      "question": "À quoi servent les tokens spéciaux dans une conversation ?",
+      "reponse": "Ils délimitent messages et rôles dans la séquence plate d'entiers. Le token de fin de séquence, que le modèle choisit de produire, arrête la génération."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le modèle est bête : il ne sait même pas compter les « r » de strawberry.",
+      "realite": "Il ne reçoit jamais les lettres, seulement des entiers opaques. Il apprend des associations orthographiques, mais indirectes et fragiles sur les mots rares."
+    },
+    {
+      "idee": "Les identifiants de tokens portent du sens : des numéros proches signifient des mots proches.",
+      "realite": "Ce sont de simples clés vers des lignes d'embeddings. « the », « ␣the » et « The » ont des identifiants distincts ; le sens vit dans le vecteur."
+    },
+    {
+      "idee": "On peut changer le vocabulaire d'un modèle déjà entraîné.",
+      "realite": "Les embeddings et les couches ont appris avec ces numéros. Un mauvais tokeniseur ne plante pas : il dégrade le texte en silence."
+    }
+  ],
+  "suite": "Les tenseurs, le batch et le GPU viennent de l'épisode 3 (Tout est tenseur : matrices, GPU et frameworks) ; l'épisode 5 (Les embeddings : le sens en coordonnées) montre ce que ces entiers indexent."
+}

@@ -1,0 +1,218 @@
+{
+  "essentiel": "A pre-trained model predicts the continuation of a web page: given \"Give me a pancake recipe\", it writes the continuation of a forum thread. <strong>Post-training</strong> builds the assistant in three stages. <strong>SFT</strong> teaches the role and the format. <strong>Preferences</strong> (RLHF, or <strong>DPO</strong>, which removes the judge and the loop) refine the answers. <strong>Reinforcement on verifiable tasks</strong> (reward of 1 or 0, GRPO) gives rise to models that reason for longer.",
+  "suite": "This episode builds on episode 10 (Pre-training and scaling laws), which produced the raw model; episode 12 (Bigger, longer: mixture of experts and long context) shows how to scale it up without activating all the parameters.",
+  "notions": [
+    {
+      "terme": "SFT (supervised fine-tuning)",
+      "definition": "Training on (instruction, good answer) pairs, with cross-entropy computed only on the answer tokens.",
+      "exemple": "10⁴ to 10⁶ example pairs."
+    },
+    {
+      "terme": "Chat template",
+      "definition": "Serialization of the conversation into tokens, with role markers and an end-of-turn token (EOS).",
+      "exemple": "Claude Code stitches the whole history into one prompt at every turn: the model is stateless."
+    },
+    {
+      "terme": "Reward model",
+      "definition": "Transformer with a scalar head that learns r(preferred) > r(rejected) via <code>−log σ(r(A) − r(B))</code>, where r is the score and σ the sigmoid.",
+      "exemple": "Gap of 2: loss ≈ 0.13; gap of 0: log 2 ≈ 0.69."
+    },
+    {
+      "terme": "GRPO / verifiable RL",
+      "definition": "Reinforcement learning where a verifier gives 1 or 0 and the advantage is computed relative to the mean of a group of answers.",
+      "exemple": "8 answers, 2 correct: advantages +0.75 and −0.25."
+    },
+    {
+      "terme": "Test-time compute",
+      "definition": "Compute spent at inference: each reasoning token is a full pass through the network.",
+      "exemple": "17 × 24 = 340 + 68 = 408, step by step."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What are the stages of post-training and what does each contribute?",
+      "reponse": "SFT teaches the role and the format. Preferences (RLHF or DPO) rank good answers against each other. Verifiable reinforcement optimizes the correctness of the final answer."
+    },
+    {
+      "question": "What does DPO simplify compared with classic RLHF?",
+      "reponse": "It removes the learned reward model and the PPO loop: a single supervised training run on pairs, with log-ratios measured against the reference model, which plays the role of the KL penalty."
+    },
+    {
+      "question": "Why does verifiable reinforcement produce models that reason for longer?",
+      "reponse": "Answers that lay out steps, check their work and backtrack are correct more often, so they are rewarded more. Each generated token adds a pass of computation."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "SFT teaches the model knowledge.",
+      "realite": "Knowledge comes from pre-training (about 10¹³ tokens versus 10⁴ to 10⁶ examples). SFT teaches style and format; answers beyond the model's reach push it to answer with confidence anyway, a source of hallucinations."
+    },
+    {
+      "idee": "The model natively distinguishes system, user and tool.",
+      "realite": "It only sees tokens and respects roles only statistically: hence prompt injections, and silent degradation if the inference template differs from the training one."
+    },
+    {
+      "idee": "A reasoning model was programmed to think.",
+      "realite": "Verification and backtracking emerge from verifiable RL. The chain of thought is not necessarily faithful to the internal computation, and it costs latency and tokens."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "barres",
+      "titre": "Why SFT lowers the loss on \"Paris\"",
+      "unite": "%",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "Paris",
+          "valeur": 40
+        },
+        {
+          "nom": "Lyon",
+          "valeur": 25
+        },
+        {
+          "nom": "a",
+          "valeur": 20
+        },
+        {
+          "nom": "located",
+          "valeur": 15
+        }
+      ],
+      "etapes": [
+        {
+          "accent": [
+            0
+          ],
+          "texte": "Before SFT, the model gives \"Paris\" 40%: the loss <code>−log p</code> is about 0.92."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            65,
+            15,
+            12,
+            8
+          ],
+          "texte": "SFT pushes up the probability of the correct token in the answer, and only that one: the instruction tokens are masked."
+        },
+        {
+          "accent": [
+            0
+          ],
+          "valeurs": [
+            90,
+            4,
+            3,
+            3
+          ],
+          "texte": "After a few gradient steps, \"Paris\" rises to 90%: the loss drops to about 0.11."
+        }
+      ],
+      "note": "Toy case with a single token; the 40% and then 90% come from the episode, the other three words and their probabilities are made up."
+    },
+    {
+      "type": "flux",
+      "titre": "How an RLHF loop improves pancake recipes",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Policy",
+          "detail": "generates recipes"
+        },
+        {
+          "nom": "Judge",
+          "detail": "reward model"
+        },
+        {
+          "nom": "Advantage",
+          "detail": "score − mean"
+        },
+        {
+          "nom": "PPO",
+          "detail": "adjusts, under KL penalty"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "2 pancake recipes",
+          "texte": "For one prompt, the policy (the model coming out of SFT) generates several recipes."
+        },
+        {
+          "actif": 1,
+          "objet": "r = +2 and r = −1",
+          "texte": "The reward model, trained on human pairs, scores each recipe."
+        },
+        {
+          "actif": 2,
+          "objet": "+1.5 and −1.5",
+          "texte": "We subtract the mean (0.5): this baseline reduces the gradient variance without biasing it."
+        },
+        {
+          "actif": 3,
+          "objet": "reward = r − β·KL",
+          "texte": "PPO makes the first recipe more likely and the second less likely. The KL penalty keeps the model close to the SFT model."
+        },
+        {
+          "actif": 0,
+          "objet": "updated policy",
+          "texte": "The updated policy generates new recipes: a new round begins."
+        }
+      ],
+      "note": "Two recipes for readability; in practice, dozens of answers per prompt."
+    },
+    {
+      "type": "barres",
+      "titre": "What DPO measures: the margin between preferred and rejected",
+      "unite": "loss",
+      "barres": [
+        {
+          "nom": "Margin −1 (rejected favored)",
+          "valeur": 1.31
+        },
+        {
+          "nom": "Margin 0 (indifferent)",
+          "valeur": 0.69
+        },
+        {
+          "nom": "Margin +1 (preferred favored)",
+          "valeur": 0.31
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            2
+          ],
+          "texte": "Log-ratios +0.5 and −0.5, β = 1: margin 1, loss <code>−log σ(1) ≈ 0.31</code>."
+        },
+        {
+          "montre": [
+            1,
+            2
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "With no preference, the margin is zero: the loss is log 2 ≈ 0.69."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0
+          ],
+          "texte": "If the model favors the rejected answer (margin −1), the loss rises to 1.31: the gradient widens the gap."
+        }
+      ],
+      "note": "Illustrative log-ratios; on real sequences, these are sums over hundreds of tokens."
+    }
+  ]
+}

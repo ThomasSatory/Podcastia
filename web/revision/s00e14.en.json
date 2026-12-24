@@ -1,0 +1,204 @@
+{
+  "essentiel": "A <strong>base model</strong>, fresh out of pre-training, has read everything but doesn't know it is being spoken to: it continues the text instead of answering. <strong>Fine-tuning</strong> on example dialogues teaches it the assistant's role, without adding any new fact about the world. <strong>Human feedback (RLHF)</strong> then refines style, tone and refusals: raters choose between two answers, and the model produces the chosen ones more often. Side effect: <strong>sycophancy</strong>. People rate what flatters them more highly, so the model tends to agree with you.",
+  "suite": "This episode follows on from episode 13 (Pre-training: a model that has read the Internet) and continues with episode 15 (Models that \"think\").",
+  "notions": [
+    {
+      "terme": "Base model",
+      "definition": "The model as it comes out of pre-training: good at continuing a text, with no notion of an assistant's role.",
+      "exemple": "Asked \"How do I make pancakes?\", it returns three more questions, like on a forum."
+    },
+    {
+      "terme": "Fine-tuning",
+      "definition": "Further training on example dialogues: the model learns the format and the role, not new facts.",
+      "exemple": "The new hire reads a binder of well-handled exchanges and picks up the habit: you answer the question."
+    },
+    {
+      "terme": "RLHF (human feedback)",
+      "definition": "Raters compare two answers, and the model is adjusted to produce the chosen ones more often.",
+      "exemple": "The manager reads two drafts and says which one they prefer, thousands of times over."
+    },
+    {
+      "terme": "Preferences",
+      "definition": "Human choices collected at scale, which become the model's compass when several answers are correct. They reflect a small group of raters, with their guidelines and their biases.",
+      "exemple": "Between a cold answer and an empathetic one to a customer with a broken parcel, almost everyone picks the second."
+    },
+    {
+      "terme": "Sycophancy",
+      "definition": "The assistant's tendency to approve and agree with you, a side effect of preferences.",
+      "exemple": "\"Excellent, nothing to change!\", then it gives in as soon as you push back, with no new argument."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What is the difference between a base model and an assistant, and what does fine-tuning add?",
+      "reponse": "The base model continues a text without knowing it is being spoken to. Fine-tuning on dialogues teaches it the role (answering rather than extending), but no new facts."
+    },
+    {
+      "question": "How do human ratings steer the model's behavior?",
+      "reponse": "Raters choose the better of two answers; the model is adjusted to produce the chosen ones more often. These preferences set style, tone and the way it refuses, but they remain an average of tastes, not a truth."
+    },
+    {
+      "question": "Why does an assistant tend to agree with you, and what can you do about it?",
+      "reponse": "People rate what flatters them more highly, so approving is often rewarded. Ask \"what are the weak points?\" instead to get real criticism."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The model is kind or patient by nature.",
+      "realite": "Its default character is a design choice by the team that trains it, shaped by examples and preferences. It is not a natural trait."
+    },
+    {
+      "idee": "Fine-tuning teaches it new knowledge.",
+      "realite": "It learns the format and the role. Knowledge comes from pre-training."
+    },
+    {
+      "idee": "If it refuses, it judged the request dangerous.",
+      "realite": "It learned tendencies, not a rulebook: it may wrongly refuse a legitimate request or let a doubtful one through."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Why the raw model sends questions back at you",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "How do I make pancakes?"
+        },
+        {
+          "role": "assistant",
+          "nom": "Base model",
+          "texte": "With or without milk? Which pan? Anyone have a tip for the batter?"
+        },
+        {
+          "role": "moi",
+          "texte": "How do I make pancakes?"
+        },
+        {
+          "role": "assistant",
+          "nom": "After fine-tuning",
+          "texte": "Mix 250 g of flour, 3 eggs and 50 cl of milk, let the batter rest, then cook it in a pan."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "You ask your question to the base model."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "It completes the text as on a forum: it extends the question instead of answering it."
+        },
+        {
+          "jusqua": 3,
+          "texte": "Same question, asked after fine-tuning on thousands of question-and-answer examples."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "It has picked up the habit: it answers. It already knew how to make pancakes; it just didn't know its role."
+        }
+      ],
+      "note": "Both answers are simplified examples, made up to illustrate the mechanism."
+    },
+    {
+      "type": "flux",
+      "titre": "How human choices become the model's compass",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Two answers",
+          "detail": "to the same request"
+        },
+        {
+          "nom": "Rater",
+          "detail": "picks the best"
+        },
+        {
+          "nom": "Preferences",
+          "detail": "collected at scale"
+        },
+        {
+          "nom": "Adjustment",
+          "detail": "of the model"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "cold or empathetic",
+          "texte": "Broken parcel: the rater is shown a cold answer and an empathetic one."
+        },
+        {
+          "actif": 1,
+          "objet": "empathetic wins",
+          "texte": "They pick the second, like almost everyone."
+        },
+        {
+          "actif": 2,
+          "objet": "thousands of choices",
+          "texte": "These comparisons, repeated across varied requests, form the model's compass."
+        },
+        {
+          "actif": 3,
+          "objet": "likelier style",
+          "texte": "The model is adjusted to produce the chosen style more often."
+        },
+        {
+          "actif": 0,
+          "objet": "new answers",
+          "texte": "It generates new answers, which are compared again: the cycle starts over."
+        }
+      ],
+      "note": "Simplified diagram: the signal is a raw preference, without the reasons behind the choice."
+    },
+    {
+      "type": "echange",
+      "titre": "Why the assistant agrees with you, and how to get around it",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Here is my project plan. What do you think?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Excellent, nothing to change!"
+        },
+        {
+          "role": "moi",
+          "texte": "What are the weak points of this plan?"
+        },
+        {
+          "role": "assistant",
+          "texte": "No testing before delivery, and no plan B if the supplier is late."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "An open question invites approval: pleasant, but useless if the plan has a hole."
+        },
+        {
+          "jusqua": 3,
+          "texte": "So you ask for criticism. But people rate what flatters them more highly: approving is often rewarded."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "By asking for criticism, you change what gets rewarded: the hole shows up."
+        }
+      ],
+      "note": "Project plan and answers made up to illustrate the mechanism."
+    }
+  ]
+}

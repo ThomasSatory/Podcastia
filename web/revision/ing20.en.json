@@ -1,0 +1,231 @@
+{
+  "essentiel": "An LLM system has no stack trace and no useful <code>assertEqual</code>: \"be more concise\" can break an implicit behavior (asking for clarification) without a single test turning red. So you build a <strong>domain-specific evaluation set</strong>: real requests, criteria rather than exact answers, one more case for every incident, results read by slice. On top of it you combine programmatic checkers, operational metrics, an <strong>LLM judge</strong> calibrated against humans, and blind human evaluation. Public benchmarks are for a first screening, not for deciding. Every prompt change goes back through CI, then canary.",
+  "suite": "This episode builds on episode 18 (An end-to-end RAG) and episode 19 (Tool use, MCP and agents: what happens on the model side); episode 21, \"Prompt, RAG or fine-tuning: choosing your lever\", uses these measurements to decide what to change.",
+  "notions": [
+    {
+      "terme": "Domain-specific evaluation set",
+      "definition": "Cases representative of your use, each with criteria (must contain, must avoid) rather than an exact answer.",
+      "exemple": "200 anonymized support requests, plus every production incident turned into a case."
+    },
+    {
+      "terme": "pass@k",
+      "definition": "Probability that at least one of k generated solutions passes the tests.",
+      "exemple": "pass@1 at 40% and pass@10 at 75%: the model can do it, but not reliably on the first try."
+    },
+    {
+      "terme": "LLM judge",
+      "definition": "A second model that scores an answer against a rubric or picks between two versions; stochastic, so it needs calibration.",
+      "exemple": "A 1-to-5 score for faithfulness to the retrieved documents."
+    },
+    {
+      "terme": "Cohen's kappa",
+      "definition": "Chance-corrected agreement: <code>κ = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>)</code>, where p<sub>o</sub> is observed agreement and p<sub>e</sub> is the agreement expected by chance.",
+      "exemple": "75% agreement with 50% expected by chance: κ = (0.75 − 0.5) / (1 − 0.5) = 0.5."
+    },
+    {
+      "terme": "Contamination",
+      "definition": "Benchmark questions leaking into the training data: the model recalls the answer instead of reasoning.",
+      "exemple": "A public math benchmark whose answers circulated on the web."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How do you build an evaluation set: where do the cases come from, what does each one contain, how do you read the results?",
+      "reponse": "Real anonymized requests, enriched with every incident and with adversarial cases added by hand. Each case carries criteria. Results are read by slice (task, language, difficulty), not as a global average."
+    },
+    {
+      "question": "How do you limit an LLM judge's position bias, and check that it is reliable?",
+      "reponse": "Present each pair in the order A,B then B,A and keep only the consistent verdicts. Calibrate it on about 100 cases annotated by humans (agreement or kappa), separating clear-cut cases from ambiguous ones."
+    },
+    {
+      "question": "A model scores 95% on a public benchmark. Why doesn't that prove it suits your use case?",
+      "reponse": "The benchmark may have leaked into the training data, it is often saturated and over-optimized (Goodhart's law), and it measures a different task from yours."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "At temperature zero the system is deterministic: an assertEqual is enough.",
+      "realite": "GPU computation can still vary slightly, and above all several phrasings are correct. You need criteria, not a reference string."
+    },
+    {
+      "idee": "A rising global score proves the new version is better.",
+      "realite": "The net hides the broken cases and the slices that collapse. With 18 fixed against 12 broken, the gap is close to noise (McNemar test on only the cases that flip)."
+    },
+    {
+      "idee": "The LLM judge is objective since it applies the same rubric to everyone.",
+      "realite": "It is stochastic and biased (position, length, self-preference). These biases vary by model and task: you have to measure them on your own data."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How one line in a prompt breaks a behavior without any alert",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Prompt",
+          "detail": "\"be more concise\""
+        },
+        {
+          "nom": "JSON tests",
+          "detail": "all green"
+        },
+        {
+          "nom": "Deployment"
+        },
+        {
+          "nom": "Ambiguous question"
+        },
+        {
+          "nom": "Made-up answer"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "one line added",
+          "texte": "We add \"be more concise\" to the system prompt. The change looks harmless."
+        },
+        {
+          "actif": 1,
+          "objet": "valid JSON",
+          "texte": "The format tests pass. Nothing turns red: no error, no stack trace."
+        },
+        {
+          "actif": 2,
+          "objet": "pushed to prod",
+          "texte": "No test covered \"when the request is ambiguous, ask a question\": that behavior was implicit."
+        },
+        {
+          "actif": 3,
+          "objet": "\"how do I log in?\"",
+          "texte": "A customer forgets to say which API they mean. Before, the assistant would ask which one."
+        },
+        {
+          "actif": 4,
+          "objet": "plausible but wrong answer",
+          "texte": "Being concise, it makes something up. The bug is in the behavior, not in the format."
+        }
+      ]
+    },
+    {
+      "type": "matrice",
+      "titre": "A decent average can hide a slice that collapses",
+      "lignes": [
+        "Simple procedure",
+        "Ambiguous question",
+        "Out of scope"
+      ],
+      "colonnes": [
+        "Before",
+        "After \"concise\""
+      ],
+      "valeurs": [
+        [
+          92,
+          94
+        ],
+        [
+          88,
+          30
+        ],
+        [
+          90,
+          89
+        ]
+      ],
+      "format": "pct",
+      "etapes": [
+        {
+          "texte": "Pass rate on the evaluation set, by task-type slice."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "texte": "Two slices barely move. If ambiguous questions are rare, the overall average stays close to 90%."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "texte": "Ambiguous questions drop from 88% to 30%. Only reading by slice reveals it."
+        }
+      ],
+      "note": "Made-up values to illustrate the mechanism; the episode gives no per-slice figures."
+    },
+    {
+      "type": "flux",
+      "titre": "Why a positive net result isn't enough to merge",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Pull request",
+          "detail": "prompt modified"
+        },
+        {
+          "nom": "CI",
+          "detail": "200 cases, 2 versions"
+        },
+        {
+          "nom": "Diff by slice"
+        },
+        {
+          "nom": "Reading the broken"
+        },
+        {
+          "nom": "5% canary"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "versioned prompt",
+          "texte": "The prompt lives in Git like code: every change goes through a pull request."
+        },
+        {
+          "actif": 1,
+          "objet": "old vs new",
+          "texte": "CI runs the same 200 cases on both versions."
+        },
+        {
+          "actif": 2,
+          "objet": "+18 fixed, −12 broken",
+          "texte": "A net of +6 cases, i.e. +3 points, reported by slice."
+        },
+        {
+          "actif": 3,
+          "objet": "12 cases read one by one",
+          "texte": "We read the 12 broken cases like a git diff: they may be your most sensitive customers."
+        },
+        {
+          "actif": 4,
+          "objet": "5% of traffic",
+          "texte": "The canary catches the unexpected, with automatic rollback. But the exposed user has already experienced the error."
+        }
+      ]
+    }
+  ]
+}

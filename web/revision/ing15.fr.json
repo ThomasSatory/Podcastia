@@ -1,0 +1,236 @@
+{
+  "essentiel": "Un modèle ne manipule jamais « du son » : il manipule des nombres. La parole est échantillonnée à 16 kHz, puis convertie en <strong>spectrogramme log-Mel</strong>, une image temps × fréquence de 80 bandes. <strong>Whisper</strong> est un transformeur encodeur-décodeur : l'encodeur lit cette image, le décodeur écrit le texte par attention croisée. Pour produire du son, un <strong>codec neuronal</strong> transforme l'onde en tokens entiers (environ 400 par seconde dans l'exemple de l'épisode) qu'un transformeur prédit comme des mots.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Pourquoi 16 000 mesures par seconde suffisent pour la parole",
+      "noeuds": [
+        {
+          "nom": "Micro",
+          "detail": "tension électrique"
+        },
+        {
+          "nom": "Échantillonneur",
+          "detail": "16 kHz"
+        },
+        {
+          "nom": "Tableau",
+          "detail": "flottants"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "pression de l'air",
+          "texte": "Le micro traduit la pression de l'air en une tension qui varie. Il faut ensuite la mesurer."
+        },
+        {
+          "actif": 1,
+          "objet": "2 × 8 000 = 16 000/s",
+          "texte": "Nyquist : au moins 2 échantillons par période. La parole utile tient sous 8 kHz, donc 16 000 mesures par seconde."
+        },
+        {
+          "actif": 2,
+          "objet": "48 000 nombres pour 3 s",
+          "texte": "Chaque mesure va dans un tableau : 3 secondes de parole donnent 48 000 flottants."
+        },
+        {
+          "actif": 1,
+          "objet": "10 kHz devient 6 kHz",
+          "texte": "Avec moins de 2 échantillons par période, un son à 10 kHz réapparaît à 16 000 − 10 000 = 6 kHz : c'est le repliement."
+        }
+      ],
+      "note": "Le filtre anti-repliement et la quantification sur 16 bits ne sont pas détaillés ici."
+    },
+    {
+      "type": "matrice",
+      "titre": "Du tableau de 480 000 nombres à une image que le modèle lit",
+      "lignes": [
+        "Fenêtre 0",
+        "Fenêtre 1",
+        "Fenêtre 2",
+        "Fenêtre 3"
+      ],
+      "colonnes": [
+        "Graves",
+        "Médiums",
+        "Aigus",
+        "Très aigus"
+      ],
+      "valeurs": [
+        [
+          0.9,
+          0.4,
+          0.1,
+          0.0
+        ],
+        [
+          0.8,
+          0.7,
+          0.2,
+          0.1
+        ],
+        [
+          0.3,
+          0.5,
+          0.8,
+          0.6
+        ],
+        [
+          0.2,
+          0.3,
+          0.9,
+          0.8
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "Fenêtres de 25 ms (400 échantillons), décalées de 10 ms : un spectre toutes les 10 ms, soit 100 colonnes par seconde."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "texte": "Une voyelle apparaît comme de l'énergie concentrée dans les graves et les médiums."
+        },
+        {
+          "cellules": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "texte": "Une fricative comme « s » étale du bruit dans les aigus : chaque phonème a une signature visuelle."
+        },
+        {
+          "texte": "Pour 30 s : 3 000 colonnes × 80 bandes Mel = 240 000 valeurs, contre 480 000 échantillons. C'est l'entrée de Whisper."
+        }
+      ],
+      "note": "Matrice réduite à 4 × 4, valeurs inventées pour l'illustration ; le vrai spectrogramme de Whisper fait 3 000 × 80."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment l'onde devient des entiers qu'un modèle de langage prédit",
+      "noeuds": [
+        {
+          "nom": "Encodeur",
+          "detail": "convolutif"
+        },
+        {
+          "nom": "Quantificateur RVQ",
+          "detail": "8 dictionnaires"
+        },
+        {
+          "nom": "Tokens",
+          "detail": "entiers"
+        },
+        {
+          "nom": "Décodeur",
+          "detail": "reconstruit l'onde"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "50 vecteurs par seconde",
+          "texte": "L'encodeur convolutif compresse l'onde à 24 kHz en environ 50 vecteurs continus par seconde."
+        },
+        {
+          "actif": 1,
+          "objet": "index dans 1 024 entrées",
+          "texte": "On garde l'index du vecteur le plus proche dans un dictionnaire, puis on quantifie l'erreur restante avec un deuxième dictionnaire, et ainsi de suite."
+        },
+        {
+          "actif": 2,
+          "objet": "50 × 8 = 400 tokens/s",
+          "texte": "Avec 8 niveaux, chaque seconde donne 400 entiers : l'esquisse d'abord, le détail ensuite. Trois secondes font 1 200 tokens."
+        },
+        {
+          "actif": 3,
+          "objet": "onde reconstruite",
+          "texte": "Le décodeur refait l'onde à partir des tokens. Un transformeur peut donc prédire du son comme des mots."
+        }
+      ],
+      "note": "Chiffres de l'épisode pour un codec à 24 kHz ; d'autres codecs utilisent moins de tokens par seconde."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Échantillonnage",
+      "definition": "Mesure de la tension du micro à intervalles réguliers, qui produit un tableau de flottants.",
+      "exemple": "À 16 kHz, une minute de parole donne 960 000 nombres."
+    },
+    {
+      "terme": "Spectrogramme log-Mel",
+      "definition": "Image temps × fréquence : FFT (décomposition en fréquences) sur fenêtres glissantes, puis bandes Mel, plus fines dans les graves.",
+      "exemple": "30 s d'audio deviennent une matrice 3 000 × 80."
+    },
+    {
+      "terme": "Attention croisée",
+      "definition": "Mécanisme par lequel le décodeur interroge les vecteurs de l'encodeur à chaque token généré.",
+      "exemple": "Whisper écrit « bienvenue » en se concentrant sur le passage audio qui le contient."
+    },
+    {
+      "terme": "Codec neuronal",
+      "definition": "Autoencodeur appris qui compresse l'onde en tokens discrets et sait la reconstruire, avec perte comme un MP3.",
+      "exemple": "Environ 50 vecteurs par seconde, soit 400 tokens avec 8 niveaux."
+    },
+    {
+      "terme": "Quantification vectorielle résiduelle (RVQ)",
+      "definition": "Chaîne de dictionnaires dont chacun quantifie l'erreur laissée par le précédent.",
+      "exemple": "Dictionnaires de 1 024 entrées, 8 niveaux : 8 entiers par trame."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Pourquoi le spectrogramme est-il l'entrée naturelle d'un modèle audio ?",
+      "reponse": "Dans le signal brut, un même phonème donne des suites de nombres différentes selon la voix. Dans le spectrogramme, il a une signature visuelle stable."
+    },
+    {
+      "question": "Comment est construit Whisper, et qu'est-ce qui pilote sa tâche ?",
+      "reponse": "L'encodeur transforme la matrice 3 000 × 80 en vecteurs, le décodeur génère le texte token par token. Un préfixe de tokens spéciaux (langue, transcribe ou translate, horodatages) oriente la tâche sans changer de poids, sans garantie."
+    },
+    {
+      "question": "Comment un codec neuronal produit-il des tokens qu'un modèle de langue peut prédire ?",
+      "reponse": "La RVQ convertit chaque vecteur en entiers : index du plus proche dans un dictionnaire, puis quantification des résidus. Cela donne environ 80 fois plus de tokens que le texte transporté."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Whisper est une IA à part, différente des LLM.",
+      "realite": "C'est un transformeur encodeur-décodeur comme en traduction ; seule la source change : une matrice 3 000 × 80 au lieu de tokens de texte."
+    },
+    {
+      "idee": "Chaque token audio a un sens, et chaque niveau RVQ une propriété nommée.",
+      "realite": "Un token isolé n'est pas interprétable, et le niveau 3 n'est pas « le timbre ». Les premiers niveaux portent l'esquisse, les suivants le détail."
+    },
+    {
+      "idee": "Cascade vocale et modèle audio natif ne diffèrent que par la vitesse.",
+      "realite": "Passer par le texte écrase ton, hésitation et ironie. Le modèle natif est full-duplex (latence 200-300 ms), mais plus difficile à déboguer."
+    }
+  ],
+  "suite": "Cet épisode rappelait le 8 (Encodeur, décodeur : BERT, GPT et T5) pour l'attention croisée et le 13 (La vision : des convolutions aux Vision Transformers) pour les filtres sur image ; le 16, « Les modèles nativement multimodaux et la vidéo », le prolonge."
+}

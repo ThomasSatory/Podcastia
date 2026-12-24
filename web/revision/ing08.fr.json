@@ -1,0 +1,272 @@
+{
+  "essentiel": "Le Transformer d'origine (2017) combine un <strong>encodeur</strong> qui lit toute l'entrée et un <strong>décodeur</strong> qui écrit la sortie, reliés par l'<strong>attention croisée</strong>. BERT garde l'encodeur seul : attention bidirectionnelle, mots masqués, embeddings pour classer et chercher. GPT garde le décodeur seul : un <strong>masque causal</strong> cache le futur, donc toutes les positions s'entraînent en une passe sur un seul objectif, prédire le token suivant. T5 garde les deux piles. Les LLM actuels sont des décodeurs : le cache KV et l'apprentissage sur 100 % des positions facilitent le passage à l'échelle.",
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "Pourquoi un décodeur ne peut pas tricher sur le futur",
+      "lignes": [
+        "Le",
+        "chat",
+        "dort",
+        "ici"
+      ],
+      "colonnes": [
+        "Le",
+        "chat",
+        "dort",
+        "ici"
+      ],
+      "valeurs": [
+        [
+          1,
+          null,
+          null,
+          null
+        ],
+        [
+          0.4,
+          0.6,
+          null,
+          null
+        ],
+        [
+          0.2,
+          0.5,
+          0.3,
+          null
+        ],
+        [
+          0.1,
+          0.3,
+          0.2,
+          0.4
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "Phrase de 4 tokens : la matrice des scores fait 4 × 4. Chaque ligne est un token qui regarde les colonnes."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "texte": "Avant le softmax, ces cases au-dessus de la diagonale passent à −∞ : leur poids vaut 0. Elles sont vides ici."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ]
+          ],
+          "texte": "La ligne 1 n'a qu'une case utile : le premier token ne voit que lui-même."
+        },
+        {
+          "cellules": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "texte": "La ligne 4 en a quatre. Chaque ligne somme à 1 : le triangle autorisé suffit."
+        },
+        {
+          "texte": "À l'entraînement, sur 4 000 tokens, les 4 000 positions prédisent leur suivant en une passe, sans voir la réponse."
+        }
+      ],
+      "note": "Poids illustratifs ; seul le motif triangulaire est exact."
+    },
+    {
+      "type": "barres",
+      "titre": "Comment le décodeur va chercher le verbe dans la source",
+      "unite": "% du mélange",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "The",
+          "valeur": 5
+        },
+        {
+          "nom": "cat",
+          "valeur": 15
+        },
+        {
+          "nom": "sleeps",
+          "valeur": 80
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [],
+          "texte": "L'encodeur a lu « The cat sleeps ». Le décodeur a écrit « Le chat » et doit choisir le mot suivant."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Sa requête Q (« le verbe de la source ») est comparée aux clés K de l'encodeur : « sleeps » pèse 0,80."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            0,
+            1,
+            2
+          ],
+          "texte": "Résultat : <code>0,05·V<sub>The</sub> + 0,15·V<sub>cat</sub> + 0,80·V<sub>sleeps</sub></code>, un JOIN doux. Le décodeur sort « dort »."
+        }
+      ],
+      "note": "Poids inventés pour l'exemple ; Q vient du décodeur, K et V de l'encodeur."
+    },
+    {
+      "type": "flux",
+      "titre": "Pourquoi le cache KV exige un masque causal",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Nouveau token",
+          "detail": "ajouté en fin"
+        },
+        {
+          "nom": "Sa ligne",
+          "detail": "Q, K, V du seul token"
+        },
+        {
+          "nom": "Cache",
+          "detail": "K et V du passé"
+        },
+        {
+          "nom": "Token suivant",
+          "detail": "tiré, puis ajouté"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "token n°2001",
+          "texte": "Un prompt de 2 000 tokens est déjà traité. On ajoute le token 2001."
+        },
+        {
+          "actif": 1,
+          "objet": "1 nouvelle ligne",
+          "texte": "On ne calcule que la nouvelle ligne, pas les 2 000 précédentes."
+        },
+        {
+          "actif": 2,
+          "objet": "2 000 lignes en cache",
+          "texte": "Avec le masque causal, K et V du passé ne changent jamais : on les relit."
+        },
+        {
+          "actif": 3,
+          "objet": "token n°2002",
+          "texte": "Le suivant est tiré et ajouté : on recommence avec une ligne de plus."
+        },
+        {
+          "actif": 1,
+          "objet": "tout invalidé",
+          "texte": "Contre-exemple : en bidirectionnel, ajouter un token changerait tous les précédents. Le cache serait invalidé à chaque étape."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Attention bidirectionnelle",
+      "definition": "Chaque token regarde tous les autres, à gauche comme à droite, sans case interdite.",
+      "exemple": "BERT retrouve « renvoie » dans « Le serveur [MASK] une erreur 404 » grâce à « serveur » et « erreur 404 »."
+    },
+    {
+      "terme": "Masque causal",
+      "definition": "−∞ au-dessus de la diagonale des scores avant le softmax : chaque token ne voit que le passé.",
+      "exemple": "Sur 4 tokens, la ligne 1 a une case utile, la ligne 4 en a quatre."
+    },
+    {
+      "terme": "Attention croisée",
+      "definition": "Attention où Q vient du décodeur et K, V de l'encodeur : un JOIN doux entre les piles.",
+      "exemple": "Pour produire « dort », 80 % du mélange vient de « sleeps »."
+    },
+    {
+      "terme": "Prédiction du token suivant",
+      "definition": "Objectif autorégressif : distribution sur le vocabulaire, tirage d'un token, ajout, on recommence.",
+      "exemple": "Après « Le », la perte −ln(p) vaut ≈ 2,3 si « chat » a p = 0,10, ≈ 0,1 si p = 0,90."
+    },
+    {
+      "terme": "Cache KV",
+      "definition": "Clés et valeurs déjà calculées, réutilisables car le masque causal les rend immuables.",
+      "exemple": "Pour un prompt de 2 000 tokens, on ajoute une ligne au lieu de tout recalculer."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Donne un modèle pour chaque famille (encodeur, décodeur, encodeur-décodeur) et dis ce qu'elle fait de l'entrée.",
+      "reponse": "BERT (encodeur) lit tout, un vecteur par token. GPT (décodeur) écrit de gauche à droite sous masque causal. T5 (encodeur-décodeur) lit la source puis écrit la sortie via l'attention croisée."
+    },
+    {
+      "question": "Que fait le masque causal, et pourquoi permet-il d'entraîner sur toutes les positions à la fois ?",
+      "reponse": "Il met −∞ au-dessus de la diagonale, donc un poids de 0 après softmax. Aucune position ne lit sa réponse : toutes prédisent leur suivant en parallèle, en une passe."
+    },
+    {
+      "question": "Classer des tickets, retrouver les plus proches d'une question, rédiger une réponse : quelle architecture ?",
+      "reponse": "Classer et chercher : un encodeur, un embedding par texte. Rédiger : un décodeur, token par token. Traduire ou résumer : un encodeur-décodeur convient aussi."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "ChatGPT et Claude sont des Transformers identiques à celui de 2017.",
+      "realite": "Ce sont des descendants amputés : seulement la pile décodeur, sans encodeur ni attention croisée."
+    },
+    {
+      "idee": "Les décodeurs l'emportent car l'encodeur-décodeur serait théoriquement inférieur.",
+      "realite": "T5 reste excellent en traduction et résumé. Le choix tient à la simplicité d'échelle : un objectif, une interface, 100 % des positions apprises. Le cache KV coûte de la mémoire GPU."
+    },
+    {
+      "idee": "Un modèle entraîné à prédire le token suivant est déjà un assistant fiable.",
+      "realite": "Il complète du plausible, pas du vrai : il peut inventer un appel d'API avec aplomb. Il faut un réglage par instructions et préférences."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 6 (L'attention : requêtes, clés et valeurs) et l'épisode 7 (Le bloc Transformer : la pièce qu'on empile) ; l'épisode 9, « Générer du texte : logits, échantillonnage et KV cache », en montre la suite."
+}

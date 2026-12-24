@@ -1,0 +1,266 @@
+{
+  "essentiel": "Un tokenizer produit des entiers qui ne sont que des étiquettes. La <strong>table d'embedding</strong>, une matrice V × d lue par indice, les transforme en vecteurs sur lesquels le réseau calcule. Ses valeurs démarrent au hasard, sont apprises par descente de gradient, puis figées. La <strong>similarité cosinus</strong> compare des directions : 1 pour la même, 0 pour des vecteurs orthogonaux. Le mot « embedding » recouvre deux objets : le token d'un LLM (statique, contextualisé ensuite par l'attention) et la phrase d'un modèle d'embedding, utilisée pour la recherche.",
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "Comment « def foo » devient une matrice de nombres",
+      "lignes": [
+        "id 0",
+        "id 1",
+        "id 2",
+        "id 3",
+        "id 4"
+      ],
+      "colonnes": [
+        "dim 0",
+        "dim 1",
+        "dim 2"
+      ],
+      "valeurs": [
+        [
+          0.2,
+          0.9,
+          -0.1
+        ],
+        [
+          -0.6,
+          0.3,
+          0.8
+        ],
+        [
+          0.1,
+          -0.3,
+          0.5
+        ],
+        [
+          0.4,
+          0.4,
+          0.4
+        ],
+        [
+          0.7,
+          0.2,
+          -0.4
+        ]
+      ],
+      "format": "nombre",
+      "etapes": [
+        {
+          "texte": "Table de 5 tokens en dimension 3, une ligne par id. À l'échelle réelle : 100 000 × 4 096, environ 0,8 Go en bf16."
+        },
+        {
+          "lignes": [
+            2,
+            4
+          ],
+          "texte": "Le tokenizer transforme « def foo » en ids [2, 4]. On ne lit que ces deux lignes."
+        },
+        {
+          "cellules": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "texte": "La ligne 2, (0,1 ; −0,3 ; 0,5), est lue par indice : un accès mémoire, sans multiplication."
+        },
+        {
+          "lignes": [
+            2,
+            4
+          ],
+          "texte": "Empilées dans l'ordre du texte, les lignes 2 et 4 forment une matrice 2 × 3 : l'entrée du premier bloc transformer."
+        }
+      ],
+      "note": "Valeurs de la table inventées pour l'exemple ; seuls les ids 2 et 4 et leurs deux lignes viennent de l'épisode."
+    },
+    {
+      "type": "flux",
+      "titre": "Calculer le cosinus : la longueur ne compte pas, la direction oui",
+      "noeuds": [
+        {
+          "nom": "Produit scalaire",
+          "detail": "a·b"
+        },
+        {
+          "nom": "Normes",
+          "detail": "||a|| et ||b||"
+        },
+        {
+          "nom": "Division",
+          "detail": "a·b / (||a||·||b||)"
+        },
+        {
+          "nom": "Cosinus",
+          "detail": "entre −1 et 1"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "a=(1,2), b=(2,4)",
+          "texte": "a·b = 1×2 + 2×4 = 10. On multiplie coordonnée par coordonnée, puis on additionne."
+        },
+        {
+          "actif": 1,
+          "objet": "√5 et √20",
+          "texte": "||a|| = √5 et ||b|| = √20. Leur produit vaut √100 = 10."
+        },
+        {
+          "actif": 2,
+          "objet": "10 / 10",
+          "texte": "10 / 10 = 1 : même direction, bien que b soit deux fois plus long que a."
+        },
+        {
+          "actif": 3,
+          "objet": "cos(a,c) = 0",
+          "texte": "Avec c=(2,−1) : a·c = 1×2 + 2×(−1) = 0. Les vecteurs sont orthogonaux, sans lien."
+        }
+      ]
+    },
+    {
+      "type": "carte",
+      "titre": "Retrouver « revenir en arrière » sans aucun mot en commun",
+      "groupes": [
+        "Annuler",
+        "Branches",
+        "Versions"
+      ],
+      "points": [
+        {
+          "nom": "annuler un commit",
+          "x": 22,
+          "y": 70,
+          "groupe": 0
+        },
+        {
+          "nom": "revenir à l'état précédent",
+          "x": 34,
+          "y": 62,
+          "groupe": 0
+        },
+        {
+          "nom": "git revert",
+          "x": 16,
+          "y": 52,
+          "groupe": 0
+        },
+        {
+          "nom": "créer une branche",
+          "x": 78,
+          "y": 76,
+          "groupe": 1
+        },
+        {
+          "nom": "fusionner une branche",
+          "x": 86,
+          "y": 42,
+          "groupe": 1
+        },
+        {
+          "nom": "numéro de version",
+          "x": 55,
+          "y": 12,
+          "groupe": 2
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "texte": "Chaque chunk de la doc est vectorisé puis rangé : sens proche, position proche."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "cible": 0,
+          "texte": "La requête « annuler un commit » est vectorisée par le même modèle, même version, et prend sa place."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1,
+            2
+          ],
+          "texte": "Ses plus proches voisins : « revenir à l'état précédent », sans mot commun, et « git revert »."
+        }
+      ],
+      "note": "Carte 2D schématique : les vrais vecteurs ont 768 à 1 536 dimensions."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Table d'embedding",
+      "definition": "Matrice V × d dont chaque ligne est le vecteur d'un token, lue par indice et apprise comme un paramètre.",
+      "exemple": "« def foo » donne les lignes 2 et 4 de la table."
+    },
+    {
+      "terme": "Vecteur dense",
+      "definition": "Vecteur de centaines de nombres tous non nuls, où le sens est réparti sans axe interprétable.",
+      "exemple": "1 536 dimensions en float32 = 6 Ko par document, contre 50 000 colonnes presque nulles en bag-of-words."
+    },
+    {
+      "terme": "Similarité cosinus",
+      "definition": "Produit scalaire divisé par le produit des normes : l'angle entre deux vecteurs, indépendamment de leur longueur.",
+      "exemple": "a=(1,2), b=(2,4) : cos = 1 ; a et c=(2,−1) : cos = 0."
+    },
+    {
+      "terme": "Embedding de token",
+      "definition": "Ligne de table associée à un id, identique quel que soit le contexte, contextualisée ensuite par l'attention.",
+      "exemple": "« banque » a toujours la même ligne, rivière ou argent."
+    },
+    {
+      "terme": "Embedding de phrase",
+      "definition": "Vecteur de taille fixe obtenu en agrégeant les sorties d'un encodeur (mean pooling).",
+      "exemple": "(1,0), (3,2), (2,4) donnent (2 ; 2), que la phrase fasse 5 ou 500 tokens."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Qu'est-ce qu'une table d'embedding, et comment ses valeurs sont-elles obtenues ?",
+      "reponse": "Une matrice V × d dont on lit la ligne de chaque id de token. Ses valeurs démarrent aléatoires et sont ajustées par rétropropagation pendant l'entraînement à prédire le token suivant, puis figées."
+    },
+    {
+      "question": "Calcule le cosinus de a = (1, 2) et c = (2, −1). Que conclus-tu ?",
+      "reponse": "a·c = 1×2 + 2×(−1) = 0, donc cos = 0 : orthogonaux. Avec b = (2, 4), colinéaire à a, on obtiendrait 1 malgré la différence de longueur."
+    },
+    {
+      "question": "En quoi l'embedding d'un token de LLM diffère-t-il de l'embedding de phrase d'un modèle d'embedding ?",
+      "reponse": "Le premier est une ligne de table statique, contextualisée ensuite par l'attention. Le second est calculé sur tout le texte par un encodeur entraîné par apprentissage contrastif, puis agrégé en un vecteur de taille fixe."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "La coordonnée 12 d'un embedding représente un concept précis, comme « Git ».",
+      "realite": "Les axes d'un vecteur dense ne sont pas des concepts nommés : le sens est réparti. On compare les vecteurs, on ne les lit pas."
+    },
+    {
+      "idee": "Un cosinus élevé garantit que le passage est pertinent.",
+      "realite": "Il mesure une ressemblance de direction, pas la vérité. Un code exact comme ERR-742 est mieux retrouvé par BM25, d'où la recherche hybride avec reranker."
+    },
+    {
+      "idee": "Le modèle ajuste sa table d'embedding quand on l'utilise.",
+      "realite": "À l'inférence, les poids sont figés ; ce qui s'adapte vient du contexte."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 3 (Tout est tenseur : matrices, GPU et frameworks) et l'épisode 4 (La tokenisation : du texte aux entiers) ; il se prolonge avec l'épisode 6, L'attention : requêtes, clés et valeurs."
+}

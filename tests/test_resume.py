@@ -116,3 +116,14 @@ def test_publication(tmp_path):
     R.publier(src, dest)
     assert "En images" in (dest / "a.fr.html").read_text(encoding="utf-8")
     assert (dest / "b.fr.html").read_text() == "ancienne b" and not (dest / "c.fr.html").exists()
+
+
+def test_entites_deja_echappees():
+    assert R.riche("un <code>&lt;UNK&gt;</code>") == "un <code>&lt;UNK&gt;</code>"
+    assert R.riche("&lt;script&gt; a & b") == "&lt;script&gt; a &amp; b"
+
+
+def test_log_a_la_racine_refuse():
+    d = copy.deepcopy(S.EXEMPLES["courbe"][1])
+    assert S.probleme(d) is None or S.probleme(d) == ""
+    assert "racine" in S.probleme({**d, "log": True})

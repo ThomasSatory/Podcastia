@@ -1,0 +1,193 @@
+{
+  "essentiel": "Un modèle de langue ne lit ni des lettres ni des phrases entières : il lit des <strong>tokens</strong>, des morceaux de texte de taille variable piochés dans un vocabulaire fixé à l'avance. Les mots fréquents restent d'un seul bloc, les mots rares sont cassés en plusieurs bouts. Les services d'IA facturent et limitent en tokens, ce qu'on envoie plus ce qu'on reçoit, et une même phrase en demande davantage dans les langues peu présentes dans le vocabulaire. Comme le modèle ne voit que des blocs, il se trompe sur ce qu'ils contiennent : compter les « r » de « strawberry », par exemple.",
+  "scenes": [
+    {
+      "type": "jetons",
+      "titre": "Pourquoi un mot rare est cassé en morceaux",
+      "morceaux": [
+        "Bonjour",
+        " anti",
+        "constitution",
+        "nelle",
+        "ment"
+      ],
+      "numeros": [
+        8421,
+        1503,
+        9276,
+        4318,
+        612
+      ],
+      "etapes": [
+        {
+          "vue": "texte",
+          "texte": "Toi, tu lis « Bonjour anticonstitutionnellement » : deux mots, sans y penser."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            0
+          ],
+          "texte": "« Bonjour » est si courant qu'il reste un carré entier : un seul token."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "texte": "Le mot long et rare est cassé en quatre bouts, comme un gros sandwich en parts."
+        },
+        {
+          "vue": "nombres",
+          "texte": "Chaque morceau devient un numéro de la carte du vocabulaire : c'est tout ce que le modèle voit."
+        }
+      ],
+      "note": "Découpage et numéros illustratifs : ils varient selon les modèles."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi la même phrase ne coûte pas pareil selon la langue",
+      "unite": "tokens",
+      "barres": [
+        {
+          "nom": "Anglais",
+          "valeur": 10
+        },
+        {
+          "nom": "Français",
+          "valeur": 14
+        },
+        {
+          "nom": "Hindi",
+          "valeur": 40
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "En anglais, la phrase passe en peu de tokens : le vocabulaire a surtout été bâti sur ces textes."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "En français, le même message demande un peu plus de carrés à casser."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "En hindi, bien plus : le compteur du taxi tourne plus longtemps pour le même message."
+        }
+      ],
+      "note": "Valeurs inventées pour montrer l'ordre de grandeur ; l'écart réel dépend du modèle."
+    },
+    {
+      "type": "jetons",
+      "titre": "Pourquoi il ne peut pas compter les « r » de strawberry",
+      "morceaux": [
+        "str",
+        "aw",
+        "berry"
+      ],
+      "numeros": [
+        496,
+        675,
+        15717
+      ],
+      "etapes": [
+        {
+          "vue": "texte",
+          "texte": "Toi, tu vois « strawberry » : dix lettres, dont trois « r »."
+        },
+        {
+          "vue": "decoupe",
+          "texte": "Le modèle reçoit trois blocs emballés, par exemple « str », « aw » et « berry »."
+        },
+        {
+          "vue": "nombres",
+          "texte": "Ces blocs deviennent trois numéros : les lettres à l'intérieur lui sont invisibles."
+        },
+        {
+          "vue": "decoupe",
+          "surligne": [
+            0,
+            2
+          ],
+          "texte": "Compter les « r », c'est compter ce qu'il y a dans un emballage fermé : il devine."
+        }
+      ],
+      "note": "Découpage donné à titre d'exemple ; il varie selon les modèles."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Token",
+      "definition": "Un petit morceau de texte, ni la phrase entière ni la lettre isolée, qui est l'unité lue par le modèle.",
+      "exemple": "Dans une tablette de chocolat, c'est le carré : on ne la mange ni en bloc ni miette par miette."
+    },
+    {
+      "terme": "Découpage en morceaux de mots",
+      "definition": "La façon de couper le texte en tokens : plus un mot est fréquent, plus il reste d'un seul bloc.",
+      "exemple": "« bonjour » est un seul token, « anticonstitutionnellement » est cassé en plusieurs bouts."
+    },
+    {
+      "terme": "Vocabulaire",
+      "definition": "La liste fixe des morceaux que le modèle connaît, choisis d'après ce qui revient le plus dans d'énormes quantités de textes.",
+      "exemple": "C'est la carte d'un restaurant établie une fois pour toutes : on compose tous les plats avec elle."
+    },
+    {
+      "terme": "Prix au token",
+      "definition": "Le mode de facturation des services d'IA intégrés aux outils d'entreprise : on paie le nombre de tokens envoyés et reçus.",
+      "exemple": "Comme un taxi : une question courte est une petite course, un rapport de 50 pages à résumer est un trajet à l'aéroport."
+    },
+    {
+      "terme": "Limite de tokens",
+      "definition": "La quantité maximale de tokens que le modèle garde sous les yeux à la fois, question et réponse comprises.",
+      "exemple": "Quand une conversation devient trop longue, on approche du plafond."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Qu'est-ce qu'un token, et pourquoi le modèle ne voit-il pas des lettres ?",
+      "reponse": "Un token est un morceau de texte de taille variable (mot courant, bout de mot rare, ponctuation) pris dans un vocabulaire fixe. Le modèle ne reçoit que ces blocs : ce qu'ils contiennent lettre par lettre lui reste caché."
+    },
+    {
+      "question": "Pourquoi les services d'IA facturent et limitent-ils en tokens, et pourquoi le français coûte-t-il un peu plus que l'anglais ?",
+      "reponse": "Le travail du modèle dépend du nombre de tokens qu'il lit et qu'il écrit, donc on les compte, en entrée comme en sortie. Le vocabulaire a surtout été optimisé sur l'anglais : en français, les mêmes idées sont cassées en plus de morceaux."
+    },
+    {
+      "question": "Comment contourner l'erreur du « combien de r dans strawberry » ?",
+      "reponse": "On demande au modèle d'épeler d'abord le mot lettre par lettre, ce qui ouvre les emballages. On peut aussi lui demander de raisonner étape par étape, ou lui faire utiliser un outil qui compte à sa place. Même logique pour compter les mots, inverser un mot ou viser une longueur exacte."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un token, c'est un mot.",
+      "realite": "C'est un morceau de taille variable : un mot courant entier, un bout de mot rare, parfois un signe de ponctuation. Les coupures suivent des statistiques, pas la grammaire."
+    },
+    {
+      "idee": "Le surcoût en thaï, arabe ou hindi vient de la difficulté de ces langues.",
+      "realite": "Il vient du vocabulaire, optimisé surtout à partir de textes anglais. Les modèles récents sont mieux équilibrés, mais l'écart n'a pas disparu."
+    },
+    {
+      "idee": "Le modèle qui rate le compte des lettres est bête ou défaillant.",
+      "realite": "Il ne voit que des blocs, pas leur contenu. Il peut avoir appris que certains mots contiennent certaines lettres, d'où des réponses parfois justes, mais instables."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 2, « Un chatbot, ça marche comment ? Deviner la suite » : ce que le modèle devine, ce sont des tokens ; le prochain, l'épisode 11, « Les embeddings : le sens devient une carte », montre comment ces morceaux reçoivent un sens."
+}

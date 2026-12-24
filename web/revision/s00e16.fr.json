@@ -1,0 +1,187 @@
+{
+  "essentiel": "Un modèle n'a jamais vu vos documents internes. Au lieu d'avouer son ignorance, il devine de façon plausible. Deux façons de les lui donner : les <strong>coller dans la conversation</strong> (limité par la fenêtre de contexte, oublié à la fermeture) ou passer par le <strong>RAG</strong>, où un outil de recherche retrouve les bons passages avant que le modèle ne rédige. Les citations rendent la réponse vérifiable, à condition d'aller voir la page. Le RAG échoue surtout quand le document est périmé ou quand il faut tout trouver.",
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Pourquoi il répond avec aplomb sans connaître votre entreprise",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Qui signe un avenant chez nous ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "En général, c'est le directeur juridique ou le directeur général."
+        },
+        {
+          "role": "moi",
+          "texte": "Voici notre procédure : article 7, l'avenant est signé par le responsable du service concerné. Qui signe ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "D'après l'article 7 que vous m'avez fourni, c'est le responsable du service concerné."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "texte": "Sans document, le modèle comble le vide avec ce qui se fait d'habitude : plausible, mais deviné."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "On glisse la feuille sous son nez : la procédure entre dans la conversation. C'est le contexte."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Il s'appuie sur le texte fourni et le dit. Fermez la conversation : il n'en gardera rien."
+        }
+      ],
+      "note": "Conversation imaginée pour illustrer le mécanisme."
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi tout coller ne tient pas : le bureau est limité",
+      "unite": "pages",
+      "barres": [
+        {
+          "nom": "Le bureau (fenêtre de contexte)",
+          "valeur": 40
+        },
+        {
+          "nom": "Les procédures de l'entreprise",
+          "valeur": 300
+        },
+        {
+          "nom": "Les trois extraits du RAG",
+          "valeur": 3
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Le bureau de l'ami n'accueille que quelques dizaines de pages. Au-delà, l'outil peut refuser ou couper en silence."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "texte": "Trois cents pages ne tiennent pas. Même ce qui tient coûte du temps et de l'argent."
+        },
+        {
+          "accent": [
+            2
+          ],
+          "texte": "Le RAG ne pose que l'utile sur le bureau : bibliothèque immense, contexte petit."
+        }
+      ],
+      "note": "Valeurs illustratives : la taille réelle d'une fenêtre de contexte varie selon le modèle et se mesure en tokens."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment le RAG trouve d'abord, puis répond",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "Question",
+          "detail": "posée par vous"
+        },
+        {
+          "nom": "Recherche",
+          "detail": "le documentaliste"
+        },
+        {
+          "nom": "Extraits",
+          "detail": "trois passages choisis"
+        },
+        {
+          "nom": "Rédaction",
+          "detail": "le modèle répond"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "devis pour 12 000 euros ?",
+          "texte": "Vous demandez combien de devis il faut pour un achat de douze mille euros."
+        },
+        {
+          "actif": 1,
+          "objet": "300 pages comparées",
+          "texte": "L'outil compare la question aux passages des 300 pages, par ressemblance de sens, comme sur la carte des embeddings."
+        },
+        {
+          "actif": 2,
+          "objet": "achats, seuils, fournisseurs",
+          "texte": "Il ramène trois extraits : procédure achats, seuils de validation, fournisseurs référencés."
+        },
+        {
+          "actif": 3,
+          "objet": "deux devis, page 142",
+          "texte": "Le modèle ne voit que ces extraits, rédige et cite : deux devis au-dessus de dix mille euros."
+        }
+      ],
+      "note": "Exemple de l'épisode : seuil, extraits et numéro de page sont illustratifs."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Contexte",
+      "definition": "Le texte que le modèle a sous les yeux pendant la conversation : votre question et les documents ajoutés.",
+      "exemple": "Glisser une feuille sous le nez de l'ami cultivé : « Tiens, lis ça, puis réponds-moi »."
+    },
+    {
+      "terme": "Fenêtre de contexte",
+      "definition": "La quantité maximale de texte, mesurée en tokens, que le modèle peut lire d'un coup. Au-delà, l'outil refuse ou coupe.",
+      "exemple": "L'ami n'a qu'un bureau limité : quelques dizaines de pages, pas toute l'armoire."
+    },
+    {
+      "terme": "RAG",
+      "definition": "Génération augmentée par la recherche : on retrouve d'abord les bons passages, puis le modèle répond avec eux.",
+      "exemple": "Le bibliothécaire ramène deux ou trois pages, puis un expert les lit et répond."
+    },
+    {
+      "terme": "Retrouver puis répondre",
+      "definition": "Les deux gestes du RAG. Si la recherche se trompe de passage, la rédaction sera fluide mais hors sujet.",
+      "exemple": "Le premier agent remonte le mauvais dossier, le second écrit une belle réponse sur le mauvais sujet."
+    },
+    {
+      "terme": "Citation",
+      "definition": "Le renvoi à la page ou à l'article source, qui permet de contrôler vite la réponse sans prouver qu'elle est juste.",
+      "exemple": "« D'après la procédure achats, article 4, il faut deux devis » : on contrôle en dix secondes."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Pourquoi un modèle ne connaît-il pas vos documents, et quelles sont les deux façons de les lui donner ?",
+      "reponse": "Vos documents ne faisaient pas partie de son entraînement, et il devine plutôt que d'avouer. On peut les coller dans la conversation, dans la limite de la fenêtre de contexte, ou passer par le RAG, où un outil de recherche choisit les passages."
+    },
+    {
+      "question": "Décrivez le RAG en deux étapes. Que se passe-t-il si la première se trompe ?",
+      "reponse": "D'abord retrouver les bons passages, puis le modèle répond en s'appuyant sur eux. Si la recherche ramène le mauvais passage, la réponse sera bien rédigée mais sur le mauvais sujet."
+    },
+    {
+      "question": "Comment vérifier une réponse grâce à ses citations, et quels sont deux échecs typiques du RAG ?",
+      "reponse": "On ouvre la page citée, surtout si l'enjeu compte : une citation affichée n'est pas une preuve. Échecs typiques : un mauvais document (ancienne version) et une réponse incomplète présentée comme complète."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "L'assistant a tout lu, il connaît forcément les règles de mon entreprise.",
+      "realite": "Il n'a jamais vu vos procédures. Sans document, il complète avec l'habituel, et sa réponse semble sûre alors qu'elle est devinée."
+    },
+    {
+      "idee": "Avec le RAG, la réponse est citée, donc elle est forcément exacte.",
+      "realite": "Une citation rend la vérification rapide, elle ne la remplace pas : renvoi imprécis, document périmé ou réponse incomplète restent possibles."
+    }
+  ],
+  "suite": "Les notions rappelées viennent des épisodes 4 (Vérifier une réponse : hallucinations et esprit critique), 11 (Les embeddings : le sens devient une carte) et 12 (L'attention : comment le modèle relie les mots entre eux) ; la suite est l'épisode 17, Les agents : quand l'IA passe à l'action."
+}
