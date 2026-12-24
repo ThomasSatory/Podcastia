@@ -103,6 +103,9 @@ def test_episode_de_la_semaine(monkeypatch, bac, avec_papier):
     p = Paper("2612.1", "Un papier", "Résumé")
     monkeypatch.setattr(M, "decide", lambda *a: ([(p, {"score": 8}, "texte du papier")] if avec_papier else [], []))
     monkeypatch.setattr(M, "actus_semaine", lambda *a: [une(texte="La loi est votée.")])
+    # Un essai précédent de la même semaine : son « essentiel » ne doit pas être repris.
+    lundi = date.today() - timedelta(days=date.today().weekday())
+    C.write_json(C.SCRIPTS_DIR / f"{lundi}-semaine.essentiel.json", {"actus": [], "papiers": []})
     assert M.cmd_weekly(SimpleNamespace(**ARGS), bac.cfg) == 0
     script = bac.demandes[0]
     assert "La loi est votée." in script and "Fellow News" in script
