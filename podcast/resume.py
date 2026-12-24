@@ -78,7 +78,7 @@ def _exigences(cfg: dict[str, Any]) -> str:
 # --- Validation ----------------------------------------------------------------
 
 BALISES = "strong|em|code|sub|sup"
-MAX_MOTS = 900
+MAX_MOTS = 1000
 # champ → (minimum, maximum, champs de texte de chaque élément)
 LISTES = {"notions": (3, 7, ("terme", "definition", "exemple")), "questions": (2, 4, ("question", "reponse")),
           "pieges": (1, 4, ("idee", "realite"))}
@@ -95,7 +95,9 @@ def riche(texte: Any) -> str:
         elif not pile or pile.pop() != nom:
             pile = ["mal fermé"]
             break
-    return html.escape(re.sub(rf"</?({BALISES})>", "", brut), quote=False) if pile else out
+    if pile:
+        out = html.escape(re.sub(rf"</?({BALISES})>", "", brut), quote=False)
+    return re.sub(r"&amp;(lt|gt|amp);", r"&\1;", out)  # le modèle a parfois déjà échappé « <UNK> »
 
 
 def _mots(valeur: Any) -> int:
