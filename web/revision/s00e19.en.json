@@ -1,0 +1,208 @@
+{
+  "essentiel": "A language model can also <strong>see</strong>: the image is cut into small tiles, turned into numbers just like words, then processed together with your question. <strong>Speech recognition</strong> guesses the most likely words, and <strong>speech synthesis</strong> creates a natural-sounding voice. Chained together (voice, text, answer, voice), these building blocks make conversations with no dead air. <strong>Voice cloning</strong> can give someone their voice back, or be used to scam: smooth doesn't mean right.",
+  "suite": "This episode builds on episode 10 (Tokens: how a model cuts up text) and episode 11 (Embeddings: meaning becomes a map), and continues in episode 20: Choosing your tool: open vs. closed models, cost and speed.",
+  "notions": [
+    {
+      "terme": "Multimodal model",
+      "definition": "A model that handles several types of content (text, image, sound), not just text.",
+      "exemple": "You send the photo of the failed dish with \"what went wrong?\" and it reasons about both."
+    },
+    {
+      "terme": "Speech recognition",
+      "definition": "Turning spoken sound into text by guessing the most likely words.",
+      "exemple": "Automatic subtitles that write \"in good voice\" instead of \"on the right path\"."
+    },
+    {
+      "terme": "Speech synthesis",
+      "definition": "Creating a natural voice, with rhythm, pauses and intonation, from a text.",
+      "exemple": "An app that reads a long email aloud for a visually impaired or dyslexic person."
+    },
+    {
+      "terme": "Voice cloning",
+      "definition": "Reproducing the tone and rhythm of a voice from a few seconds of recording.",
+      "exemple": "The fake call from the grandson to his grandmother, or the voice recorded before losing speech."
+    },
+    {
+      "terme": "Real-time voice conversation",
+      "definition": "A spoken exchange with no dead air, where the AI answers quickly and can be interrupted.",
+      "exemple": "The customer who speaks freely to a voice agent about a late package."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How can a text model \"see\" an image without eyes?",
+      "reponse": "The image is cut into small tiles, each turned into numbers like a word. They mix with those of the question and the model processes everything together. It can be confidently wrong about a detail."
+    },
+    {
+      "question": "What are the steps of a voice conversation, and what makes it smooth?",
+      "reponse": "Voice, text, answer, voice. It becomes smooth when the answer is prepared while you finish your sentence and the AI listens continuously: so you can interrupt it."
+    },
+    {
+      "question": "Give one useful use and one risk of voice cloning, and one protection.",
+      "reponse": "Useful: recording your voice before losing it. Risk: the scam of a fake relative in distress. Protection: a family password, and calling back on the usual number."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "If the AI read my PDF or my photo, what it says about it is reliable.",
+      "realite": "It can summarize wrongly without warning, misread an amount or describe a detail that doesn't exist. Anything involving money, you check in the document itself."
+    },
+    {
+      "idee": "A voice that speaks well is a speaker who understands and is right.",
+      "realite": "Good diction doesn't prove it's correct: a voice can make false text sound convincing too. And turning sound into text is not the same as understanding its meaning."
+    },
+    {
+      "idee": "If it's my relative's voice on the phone, it must be them.",
+      "realite": "A few seconds of recording are enough to clone a voice. Faced with an urgent money request, hang up and call back on the usual number."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How a text model manages to look at a photo",
+      "noeuds": [
+        {
+          "nom": "Photo",
+          "detail": "the failed dish"
+        },
+        {
+          "nom": "Tiles",
+          "detail": "a cut-up mosaic"
+        },
+        {
+          "nom": "Numbers",
+          "detail": "like tokens"
+        },
+        {
+          "nom": "Model",
+          "detail": "image + question"
+        },
+        {
+          "nom": "Answer",
+          "detail": "as text"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "gray sauce, pale meat",
+          "texte": "You send the photo of the failed dish with your question: \"what went wrong?\""
+        },
+        {
+          "actif": 1,
+          "objet": "small tiles",
+          "texte": "The image is cut into small tiles, like a mosaic."
+        },
+        {
+          "actif": 2,
+          "objet": "lists of numbers",
+          "texte": "Each tile becomes a list of numbers, just like a word (episodes 10 and 11)."
+        },
+        {
+          "actif": 3,
+          "objet": "image + question",
+          "texte": "The image's numbers mix with those of your question: the model processes both together."
+        },
+        {
+          "actif": 4,
+          "objet": "split sauce",
+          "texte": "It answers: split sauce, meat cooked over too low a heat. But it can be confidently wrong: always double-check."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Why voice conversation now feels as smooth as a phone call",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Your voice",
+          "detail": "the raw sound"
+        },
+        {
+          "nom": "Text",
+          "detail": "speech recognition"
+        },
+        {
+          "nom": "Answer",
+          "detail": "written by the model"
+        },
+        {
+          "nom": "AI voice",
+          "detail": "speech synthesis"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "my package is late",
+          "texte": "A customer calls customer service and speaks freely, with no \"press 1, press 2\"."
+        },
+        {
+          "actif": 1,
+          "objet": "text of the request",
+          "texte": "The system guesses the most likely words and gets the text of the request."
+        },
+        {
+          "actif": 2,
+          "objet": "text answer",
+          "texte": "The model prepares its answer, even while the sentence is still ending."
+        },
+        {
+          "actif": 3,
+          "objet": "natural voice",
+          "texte": "The text becomes voice again, with the rhythm and pauses of a real person."
+        },
+        {
+          "actif": 0,
+          "objet": "the customer interrupts",
+          "texte": "The AI listens continuously: if you interrupt it, it stops and picks up from there. No more dead air."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "A cloned voice: same technology, two opposite stories",
+      "messages": [
+        {
+          "role": "piege",
+          "nom": "Fake grandson",
+          "texte": "Grandma, I had an accident, I need money right now!"
+        },
+        {
+          "role": "moi",
+          "nom": "Grandma",
+          "texte": "That's definitely his voice... but I'm hanging up and calling him back on his usual number."
+        },
+        {
+          "role": "outil",
+          "nom": "Recorded voice",
+          "texte": "A person who is about to lose their speech recorded their voice: they type their sentences, and their loved ones hear it."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "A few seconds of recording, taken for example from a public video, are enough to clone the grandson's voice, with the same intonations."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The right reflex: hang up, then call back yourself. A family password helps too."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Same technology, opposite use: keeping your own voice when you're about to lose it."
+        }
+      ]
+    }
+  ]
+}

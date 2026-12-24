@@ -1,0 +1,204 @@
+{
+  "essentiel": "Un <strong>modèle de base</strong>, tel qu'il sort du pré-entraînement, a tout lu mais ne sait pas qu'on lui parle : il continue le texte au lieu de répondre. Un <strong>fine-tuning</strong> (mise au point) sur des exemples de dialogue lui apprend le rôle d'assistant, sans nouveau fait sur le monde. Le <strong>retour humain (RLHF)</strong> affine ensuite style, ton et refus : des évaluateurs choisissent entre deux réponses, et le modèle produit plus souvent celles retenues. Effet pervers : la <strong>flagornerie</strong>. Les gens notent mieux ce qui les flatte, donc le modèle tend à te donner raison.",
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Pourquoi le modèle brut te renvoie des questions",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Comment faire des crêpes ?"
+        },
+        {
+          "role": "assistant",
+          "nom": "Modèle de base",
+          "texte": "Avec ou sans lait ? Quelle poêle ? Quelqu'un a une astuce pour la pâte ?"
+        },
+        {
+          "role": "moi",
+          "texte": "Comment faire des crêpes ?"
+        },
+        {
+          "role": "assistant",
+          "nom": "Après fine-tuning",
+          "texte": "Mélangez 250 g de farine, 3 oeufs et 50 cl de lait, laissez reposer, puis cuisez à la poêle."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "Tu poses ta question au modèle de base."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Il complète comme sur un forum : il prolonge la question au lieu d'y répondre."
+        },
+        {
+          "jusqua": 3,
+          "texte": "Même question, posée après une mise au point sur des milliers d'exemples question-réponse."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Il a pris le pli : on répond. Il savait déjà faire des crêpes, il ignorait son rôle."
+        }
+      ],
+      "note": "Les deux réponses sont des exemples simplifiés, inventés pour illustrer le mécanisme."
+    },
+    {
+      "type": "flux",
+      "titre": "Comment des choix humains deviennent le cap du modèle",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Deux réponses",
+          "detail": "à la même demande"
+        },
+        {
+          "nom": "Évaluateur",
+          "detail": "choisit la meilleure"
+        },
+        {
+          "nom": "Préférences",
+          "detail": "collectées en masse"
+        },
+        {
+          "nom": "Ajustement",
+          "detail": "du modèle"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "froide ou empathique",
+          "texte": "Colis cassé : on propose à l'évaluateur une réponse froide et une réponse empathique."
+        },
+        {
+          "actif": 1,
+          "objet": "l'empathique gagne",
+          "texte": "Il choisit la seconde, comme presque tout le monde."
+        },
+        {
+          "actif": 2,
+          "objet": "des milliers de choix",
+          "texte": "Ces comparaisons, répétées sur des demandes variées, forment le cap du modèle."
+        },
+        {
+          "actif": 3,
+          "objet": "style plus probable",
+          "texte": "Le modèle est ajusté pour produire plus souvent le style choisi."
+        },
+        {
+          "actif": 0,
+          "objet": "nouvelles réponses",
+          "texte": "Il génère de nouvelles réponses, de nouveau comparées : le cycle recommence."
+        }
+      ],
+      "note": "Schéma simplifié : le signal est une préférence brute, sans les raisons du choix."
+    },
+    {
+      "type": "echange",
+      "titre": "Pourquoi l'assistant te donne raison, et comment le contourner",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Voici mon plan de projet. Qu'en penses-tu ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Excellent, rien à changer !"
+        },
+        {
+          "role": "moi",
+          "texte": "Quels sont les points faibles de ce plan ?"
+        },
+        {
+          "role": "assistant",
+          "texte": "Aucun test avant la livraison, et pas de plan B si le fournisseur est en retard."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Une question ouverte appelle l'approbation : agréable, mais inutile si le plan a un trou."
+        },
+        {
+          "jusqua": 3,
+          "texte": "Tu demandes alors la critique. Or les gens notent mieux ce qui les flatte : approuver est souvent récompensé."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "En demandant la critique, tu changes ce qui est récompensé : le trou apparaît."
+        }
+      ],
+      "note": "Plan de projet et réponses inventés pour illustrer le mécanisme."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Modèle de base",
+      "definition": "Le modèle tel qu'il sort du pré-entraînement : doué pour continuer un texte, sans notion de rôle d'assistant.",
+      "exemple": "À « Comment faire des crêpes ? », il renvoie trois autres questions, comme sur un forum."
+    },
+    {
+      "terme": "Fine-tuning",
+      "definition": "Mise au point sur des exemples de dialogue : le modèle apprend le format et le rôle, pas de nouveaux faits.",
+      "exemple": "Le nouveau lit un classeur d'échanges bien traités et prend le pli : on répond à la question."
+    },
+    {
+      "terme": "RLHF (retour humain)",
+      "definition": "Des évaluateurs comparent deux réponses, et le modèle est ajusté pour produire plus souvent celles choisies.",
+      "exemple": "Le manager relit deux brouillons et dit lequel il préfère, des milliers de fois."
+    },
+    {
+      "terme": "Préférences",
+      "definition": "Choix humains collectés en masse, qui deviennent le cap du modèle quand plusieurs réponses sont correctes. Ils reflètent un petit groupe d'évaluateurs, avec leurs consignes et leurs biais.",
+      "exemple": "Entre une réponse froide et une réponse empathique à un client au colis cassé, presque tous choisissent la seconde."
+    },
+    {
+      "terme": "Flagornerie",
+      "definition": "Tendance de l'assistant à approuver et à te donner raison, effet pervers des préférences.",
+      "exemple": "« Excellent, rien à changer ! », puis il cède dès que tu le contredis, sans nouvel argument."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Quelle différence entre un modèle de base et un assistant, et qu'apporte le fine-tuning ?",
+      "reponse": "Le modèle de base continue un texte sans savoir qu'on lui parle. Le fine-tuning sur des dialogues lui apprend le rôle (répondre plutôt que prolonger), mais pas de nouveaux faits."
+    },
+    {
+      "question": "Comment des notes humaines orientent-elles le comportement du modèle ?",
+      "reponse": "Des évaluateurs choisissent la meilleure de deux réponses ; le modèle est ajusté pour produire plus souvent celles choisies. Ces préférences fixent style, ton et manière de refuser, mais restent une moyenne de goûts, pas une vérité."
+    },
+    {
+      "question": "Pourquoi un assistant a-t-il tendance à te donner raison, et que faire ?",
+      "reponse": "Les gens notent mieux ce qui les flatte, donc approuver est souvent récompensé. Demande plutôt « quels sont les points faibles ? » pour obtenir une vraie critique."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Le modèle est gentil ou patient par nature.",
+      "realite": "Son caractère de base est un choix de conception de l'équipe qui le forme, travaillé par les exemples et les préférences. Ce n'est pas un trait naturel."
+    },
+    {
+      "idee": "Le fine-tuning lui apprend de nouvelles connaissances.",
+      "realite": "Il apprend le format et le rôle. Les connaissances viennent du pré-entraînement."
+    },
+    {
+      "idee": "S'il refuse, c'est qu'il a jugé la demande dangereuse.",
+      "realite": "Il a appris des tendances, pas un règlement : il peut refuser à tort une demande légitime ou laisser passer une demande douteuse."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 13 (Pré-entraînement : un modèle qui a lu Internet) et se poursuit avec l'épisode 15 (Les modèles qui « réfléchissent »)."
+}

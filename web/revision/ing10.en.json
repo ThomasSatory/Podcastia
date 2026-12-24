@@ -1,0 +1,239 @@
+{
+  "essentiel": "<strong>Pretraining</strong> teaches a single task: predicting the next token across ~15 trillion filtered, deduplicated tokens. All of the <em>base model</em>'s knowledge comes from this text, errors and biases included; it continues a text but does not follow an instruction. The cost can be forecast: <code>C ≈ 6·N·D</code> (N parameters, D tokens), or ~6.3·10<sup>24</sup> FLOPs for 70 B parameters, and scaling laws extrapolate the loss before you pay. Chinchilla aims for ~20 tokens per parameter, but inference pushes toward over-training small models. The compute is spread across thousands of GPUs, with checkpoints to guard against failures.",
+  "suite": "This episode builds on episode 3 (Everything is a tensor: matrices, GPUs and frameworks) and episode 8 (Encoder, decoder: BERT, GPT and T5); it continues with episode 11, Post-training: from raw model to assistant.",
+  "notions": [
+    {
+      "terme": "Base model",
+      "definition": "Model produced by pretraining alone: it continues text without following instructions.",
+      "exemple": "If you write it a question, it may continue with another question, as on a forum."
+    },
+    {
+      "terme": "Next-token prediction",
+      "definition": "Task whose loss is the cross-entropy <code>−log p(correct token)</code>, a self-generated test at every position.",
+      "exemple": "Probability 0.9 on the correct token: loss ≈ 0.1; probability 0.01: ≈ 4.6."
+    },
+    {
+      "terme": "Training FLOPs",
+      "definition": "Total compute <code>C ≈ 6·N·D</code>: 2 FLOPs in the forward pass plus 4 in backpropagation, per parameter and per token.",
+      "exemple": "70 B × 15,000 B × 6 ≈ 6.3·10<sup>24</sup> FLOPs, ~100 days on 1,800 GPUs."
+    },
+    {
+      "terme": "Scaling law",
+      "definition": "Power-law relationship between compute and loss, a straight line in log-log, used for extrapolation.",
+      "exemple": "Small runs predict the loss of a training run costing tens of millions of euros."
+    },
+    {
+      "terme": "Chinchilla trade-off",
+      "definition": "For a fixed budget, the optimum is ~20 tokens per parameter, i.e. <code>C = 120·N²</code>.",
+      "exemple": "6·10<sup>23</sup> FLOPs: ~70 B parameters, ~1,400 B tokens; GPT-3 (175 B on ~300 B tokens) was under-trained."
+    },
+    {
+      "terme": "ZeRO / FSDP",
+      "definition": "Sharding of weights, gradients, and optimizer states across GPUs, gathered on demand.",
+      "exemple": "A 70 B model weighs ~16 bytes per parameter, over a terabyte: impossible on one 80 GB GPU."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Where does a base model's knowledge come from, and what can or can't it do before fine-tuning?",
+      "reponse": "It comes from the filtered pretraining text, through next-token prediction. It continues a text plausibly, but does not follow instructions and cannot say that it doesn't know."
+    },
+    {
+      "question": "What do scaling laws say, and what does Chinchilla change about the choice between size and data?",
+      "reponse": "Loss falls as a power law with compute, which allows extrapolation from small runs. Chinchilla shows that for a fixed budget, you need ~20 tokens per parameter rather than a large under-trained model."
+    },
+    {
+      "question": "List the ways to spread training across several GPUs.",
+      "reponse": "Data parallelism (model copies, all-reduce of gradients), tensor parallelism (split matrix multiplication), pipeline parallelism (layers as an assembly line), and ZeRO/FSDP state sharding (each GPU keeps a slice)."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Predicting the next word is just autocomplete: nothing deep to learn.",
+      "realite": "Succeeding sometimes requires multiplying 17 × 24 or understanding a half-written function. But minimizing loss guarantees neither truthfulness nor understanding."
+    },
+    {
+      "idee": "Chinchilla always requires 20 tokens per parameter.",
+      "realite": "That is the optimum for training cost alone. Since inference is paid on every request, models are over-trained: our 70 B on 15,000 B tokens is at ~200 tokens per parameter, an 8 B on 15,000 B at ~2,000."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "From raw crawl to 15 trillion useful tokens",
+      "noeuds": [
+        {
+          "nom": "Raw crawl",
+          "detail": "billions of HTML pages"
+        },
+        {
+          "nom": "Extraction",
+          "detail": "text and language"
+        },
+        {
+          "nom": "Deduplication",
+          "detail": "exact, then MinHash"
+        },
+        {
+          "nom": "Quality filters",
+          "detail": "rules and classifiers"
+        },
+        {
+          "nom": "Corpus",
+          "detail": "~15,000 B tokens"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "HTML, menus, spam",
+          "texte": "The crawl brings back everything: navigation, duplicates, spam, generated text."
+        },
+        {
+          "actif": 1,
+          "objet": "plain text",
+          "texte": "Tags and menus are stripped, then the language is detected to balance the mix."
+        },
+        {
+          "actif": 2,
+          "objet": "duplicates removed",
+          "texte": "Hashing for exact copies, MinHash for near-copies: less rote memorization."
+        },
+        {
+          "actif": 3,
+          "objet": "over 90% discarded",
+          "texte": "Rules and quality classifiers: often more than 90% of the raw data is thrown away."
+        },
+        {
+          "actif": 4,
+          "objet": "~60 TB of text",
+          "texte": "Storage is easy; the hard part is reading fast enough to feed the GPUs."
+        }
+      ],
+      "note": "The ~4 bytes per token is an estimate that varies with tokenizer, code, and languages."
+    },
+    {
+      "type": "barres",
+      "titre": "Breakdown of the compute budget for our 70 B model",
+      "unite": "10²⁴ FLOPs",
+      "barres": [
+        {
+          "nom": "Forward pass (2·N·D)",
+          "valeur": 2.1
+        },
+        {
+          "nom": "Backpropagation (4·N·D)",
+          "valeur": 4.2
+        },
+        {
+          "nom": "Total (6·N·D)",
+          "valeur": 6.3
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "70·10⁹ × 15·10¹² × 2 ≈ 2.1·10²⁴: about 2 FLOPs per parameter per token in the forward pass."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Backpropagation costs double: about 4 FLOPs per parameter per token, or 4.2·10²⁴."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Total ≈ 6.3·10²⁴. At 400 real TFLOPs per GPU: ~4.4 M GPU-hours, ~100 days on 1,800 GPUs."
+        }
+      ]
+    },
+    {
+      "type": "courbe",
+      "titre": "Why we can predict the loss before paying",
+      "illustratif": true,
+      "x": {
+        "nom": "compute (FLOPs, log scale)"
+      },
+      "y": {
+        "nom": "reducible loss (log scale)"
+      },
+      "log": true,
+      "series": [
+        {
+          "nom": "measured small models",
+          "points": [
+            [
+              1,
+              1
+            ],
+            [
+              10,
+              0.89
+            ],
+            [
+              100,
+              0.79
+            ],
+            [
+              1000,
+              0.71
+            ]
+          ]
+        },
+        {
+          "nom": "extrapolation of final run",
+          "points": [
+            [
+              1000,
+              0.71
+            ],
+            [
+              10000,
+              0.63
+            ],
+            [
+              100000,
+              0.56
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "Cheap small runs line up on a straight line in log-log: a power law."
+        },
+        {
+          "series": [
+            0,
+            1
+          ],
+          "texte": "We extend the line to predict the loss of a run 100 to 1,000 times larger."
+        },
+        {
+          "repere": {
+            "x": 10,
+            "nom": "×10 compute"
+          },
+          "texte": "With an exponent of 0.05, each ×10 of compute multiplies the reducible loss by ~0.89: −11%."
+        }
+      ],
+      "note": "Illustrative values, computed with an exponent of 0.05; the real exponent depends on data and architecture."
+    }
+  ]
+}

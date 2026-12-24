@@ -1,0 +1,203 @@
+{
+  "essentiel": "What you entrust to an AI service is <strong>stored by a third party</strong> and, depending on the settings and the plan, may be kept, reviewed, or used to <strong>improve the model</strong>. What protects you is the <strong>written commitment</strong> and a tool approved by your company, not the price. Before you paste, sort it: <em>receipt</em> or <em>ID card</em>? Other people's data is something you only hold in trust, and the GDPR applies. Protect it <strong>before</strong> you send.",
+  "suite": "The ingredients of a good request come from episode 3, \"Using an AI assistant well day to day\"; episode 6, \"Learning from examples: machine learning\", shows how a spam filter learns without rules.",
+  "notions": [
+    {
+      "terme": "Training on user data",
+      "definition": "The provider reuses conversations to improve the next version of the model.",
+      "exemple": "The baker reads the comment book at the register and adjusts his recipes."
+    },
+    {
+      "terme": "Enterprise plan",
+      "definition": "A contract between your employer and the provider, setting out in writing training, retention and hosting.",
+      "exemple": "The closed meeting room, with house rules and a confidentiality agreement, versus the corner café."
+    },
+    {
+      "terme": "Sensitive data",
+      "definition": "Information that is costly if leaked: personal data, contracts, prices, candidate files.",
+      "exemple": "The receipt you crumple up, versus the ID card you keep an eye on."
+    },
+    {
+      "terme": "GDPR",
+      "definition": "The European regulation on personal data: valid reason, safeguards, transparency and individuals' rights.",
+      "exemple": "The highway code of data, and the pharmacy where you can ask what it holds on you."
+    },
+    {
+      "terme": "Custodian",
+      "definition": "Someone who keeps other people's data without being free to do whatever they want with it.",
+      "exemple": "Your client's contract, which you can't hand over to just any tool."
+    }
+  ],
+  "questions": [
+    {
+      "question": "You paste a contract into a free chatbot: what can happen to it?",
+      "reponse": "It is stored by the provider, sometimes reviewed for security, and depending on the settings it may be used to train the model. You can't take it back like a paper left on the counter."
+    },
+    {
+      "question": "How do you decide whether a text can be entrusted to an assistant?",
+      "reponse": "Ask yourself: receipt or ID card? A draft email is fine. A contract or a candidate file, only with a tool approved by your company. Other people's data is something you only hold in trust."
+    },
+    {
+      "question": "Which settings and plans protect your data, and what should you check?",
+      "reponse": "The setting that opts out of training, and above all the enterprise plan approved by your employer. Check training, retention period, hosting: the written commitment protects you, not the price."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "If it's free, my data is necessarily used to train the model.",
+      "realite": "Not universal: many providers offer a setting to opt out of training, and some don't train at all. Read the terms and the settings."
+    },
+    {
+      "idee": "With a paid account, I can paste anything.",
+      "realite": "Paying doesn't protect you. You need a tool approved by your company and verified clauses. A professional account you opened yourself is not your meeting room."
+    },
+    {
+      "idee": "If I replace the names, it's anonymous.",
+      "realite": "Not always: precise context is enough to identify someone. And a pasted text can't be recalled, unlike an email."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Where the contract you paste into a chatbot goes",
+      "boucle": false,
+      "noeuds": [
+        {
+          "nom": "You",
+          "detail": "paste the contract"
+        },
+        {
+          "nom": "Server",
+          "detail": "timestamped storage"
+        },
+        {
+          "nom": "Provider's team",
+          "detail": "review possible"
+        },
+        {
+          "nom": "Next model",
+          "detail": "improved version"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "Dupont Inc. contract",
+          "texte": "You paste a client contract into a free chatbot to get a summary."
+        },
+        {
+          "actif": 1,
+          "objet": "timestamped record",
+          "texte": "Your conversation is stored by the provider: it didn't vanish into thin air."
+        },
+        {
+          "actif": 2,
+          "objet": "review possible",
+          "texte": "For security or moderation, someone else may read it later."
+        },
+        {
+          "actif": 3,
+          "objet": "learned patterns",
+          "texte": "Depending on your settings, it may be used to train the next version. Not a copy-paste, but fragments sometimes come back out."
+        }
+      ]
+    },
+    {
+      "type": "tri",
+      "titre": "Receipt or ID card: what should you paste?",
+      "bacs": [
+        "Receipt",
+        "ID card"
+      ],
+      "objets": [
+        {
+          "nom": "Draft follow-up email",
+          "bac": 0
+        },
+        {
+          "nom": "Contract with prices and clauses",
+          "bac": 1
+        },
+        {
+          "nom": "Candidate file: address, salary, notes",
+          "bac": 1
+        },
+        {
+          "nom": "Text of the public job ad",
+          "bac": 0
+        },
+        {
+          "nom": "Client list with amounts",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Before you paste, ask just one question: receipt or ID card?"
+        },
+        {
+          "range": [
+            0,
+            3
+          ],
+          "texte": "These texts you can entrust without a second thought."
+        },
+        {
+          "range": [
+            1,
+            2,
+            4
+          ],
+          "texte": "These belong to your clients or candidates: you only hold them in trust. Approved tool first, or keep it to yourself."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "The same contract, before and after the black marker",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Summarize this contract: Dupont Inc. will pay €120,000 on signing, 12 Lilac Street, signatory Ms. Martin."
+        },
+        {
+          "role": "moi",
+          "texte": "Summarize this contract: client A will pay an amount X on signing. I removed the address and signatories."
+        },
+        {
+          "role": "assistant",
+          "texte": "Client A pays amount X upon signing, followed by the delivery and termination clauses."
+        },
+        {
+          "role": "piege",
+          "texte": "\"The only shoe manufacturer in Romans, which is changing suppliers after a fire\" is still identifiable."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "Raw version: name, amount, address and signatory all go to a third party."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            1,
+            2
+          ],
+          "texte": "Masked version: \"client A\", \"amount X\". The summary is still useful, and the secret stays with you."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Limit: context that is too specific is enough to guess who hides behind \"client A\"."
+        }
+      ],
+      "note": "The names and amounts in the example are made up to illustrate the mechanism."
+    }
+  ]
+}

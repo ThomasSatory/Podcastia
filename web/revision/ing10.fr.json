@@ -1,0 +1,239 @@
+{
+  "essentiel": "Le <strong>pré-entraînement</strong> apprend une seule tâche : prédire le token suivant sur ~15 000 milliards de tokens filtrés et dédupliqués. Toute la connaissance du <em>modèle de base</em> vient de ce texte, erreurs et biais compris ; il continue un texte mais n'obéit pas à une consigne. Le coût se prévoit : <code>C ≈ 6·N·D</code> (N paramètres, D tokens), soit ~6,3·10<sup>24</sup> FLOPs pour 70 G de paramètres, et les lois d'échelle extrapolent la perte avant de payer. Chinchilla vise ~20 tokens par paramètre, mais l'inférence pousse à sur-entraîner de petits modèles. Le calcul se répartit sur des milliers de GPU, avec des checkpoints contre les pannes.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Du crawl brut aux 15 000 milliards de tokens utiles",
+      "noeuds": [
+        {
+          "nom": "Crawl brut",
+          "detail": "milliards de pages HTML"
+        },
+        {
+          "nom": "Extraction",
+          "detail": "texte et langue"
+        },
+        {
+          "nom": "Déduplication",
+          "detail": "exacte puis MinHash"
+        },
+        {
+          "nom": "Filtres qualité",
+          "detail": "règles et classifieurs"
+        },
+        {
+          "nom": "Corpus",
+          "detail": "~15 000 G tokens"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "HTML, menus, spam",
+          "texte": "Le crawl ramène tout : navigation, doublons, spam, texte généré."
+        },
+        {
+          "actif": 1,
+          "objet": "texte nu",
+          "texte": "On retire balises et menus, puis on détecte la langue pour doser le mélange."
+        },
+        {
+          "actif": 2,
+          "objet": "doublons supprimés",
+          "texte": "Hachage pour les copies exactes, MinHash pour les quasi-copies : moins de récitation par cœur."
+        },
+        {
+          "actif": 3,
+          "objet": "plus de 90 % jeté",
+          "texte": "Règles et classifieurs de qualité : on jette souvent plus de 90 % du brut."
+        },
+        {
+          "actif": 4,
+          "objet": "~60 To de texte",
+          "texte": "Le stockage est facile ; le difficile est de lire assez vite pour nourrir les GPU."
+        }
+      ],
+      "note": "Les ~4 octets par token sont une estimation qui varie selon tokenizer, code et langues."
+    },
+    {
+      "type": "barres",
+      "titre": "Déroulé du budget de calcul de notre modèle de 70 G",
+      "unite": "10²⁴ FLOPs",
+      "barres": [
+        {
+          "nom": "Passe avant (2·N·D)",
+          "valeur": 2.1
+        },
+        {
+          "nom": "Rétropropagation (4·N·D)",
+          "valeur": 4.2
+        },
+        {
+          "nom": "Total (6·N·D)",
+          "valeur": 6.3
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "70·10⁹ × 15·10¹² × 2 ≈ 2,1·10²⁴ : environ 2 FLOPs par paramètre et par token en passe avant."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "La rétropropagation coûte le double : environ 4 FLOPs par paramètre et par token, soit 4,2·10²⁴."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Total ≈ 6,3·10²⁴. À 400 TFLOPs réels par GPU : ~4,4 M d'heures-GPU, ~100 jours sur 1 800 GPU."
+        }
+      ]
+    },
+    {
+      "type": "courbe",
+      "titre": "Pourquoi on peut prévoir la perte avant de payer",
+      "illustratif": true,
+      "x": {
+        "nom": "calcul (FLOPs, échelle log)"
+      },
+      "y": {
+        "nom": "perte réductible (échelle log)"
+      },
+      "log": true,
+      "series": [
+        {
+          "nom": "petits modèles mesurés",
+          "points": [
+            [
+              1,
+              1
+            ],
+            [
+              10,
+              0.89
+            ],
+            [
+              100,
+              0.79
+            ],
+            [
+              1000,
+              0.71
+            ]
+          ]
+        },
+        {
+          "nom": "extrapolation du run final",
+          "points": [
+            [
+              1000,
+              0.71
+            ],
+            [
+              10000,
+              0.63
+            ],
+            [
+              100000,
+              0.56
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "Des petits runs bon marché s'alignent sur une droite en log-log : une loi de puissance."
+        },
+        {
+          "series": [
+            0,
+            1
+          ],
+          "texte": "On prolonge la droite pour prédire la perte d'un run 100 à 1 000 fois plus gros."
+        },
+        {
+          "repere": {
+            "x": 10,
+            "nom": "×10 de calcul"
+          },
+          "texte": "Avec un exposant de 0,05, chaque ×10 de calcul multiplie la perte réductible par ~0,89 : −11 %."
+        }
+      ],
+      "note": "Valeurs illustratives, calculées avec l'exposant 0,05 ; l'exposant réel dépend des données et de l'architecture."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Modèle de base",
+      "definition": "Modèle issu du seul pré-entraînement : il continue du texte, sans suivre de consigne.",
+      "exemple": "Si on lui écrit une question, il peut continuer par une autre question, comme sur un forum."
+    },
+    {
+      "terme": "Prédiction du token suivant",
+      "definition": "Tâche dont la perte est l'entropie croisée <code>−log p(bon token)</code>, un test auto-généré par position.",
+      "exemple": "Probabilité 0,9 sur le bon token : perte ≈ 0,1 ; probabilité 0,01 : ≈ 4,6."
+    },
+    {
+      "terme": "FLOPs d'entraînement",
+      "definition": "Calcul total <code>C ≈ 6·N·D</code> : 2 FLOPs en passe avant plus 4 en rétropropagation, par paramètre et par token.",
+      "exemple": "70 G × 15 000 G × 6 ≈ 6,3·10<sup>24</sup> FLOPs, ~100 jours sur 1 800 GPU."
+    },
+    {
+      "terme": "Loi d'échelle",
+      "definition": "Relation en loi de puissance entre calcul et perte, droite en log-log, qui sert à extrapoler.",
+      "exemple": "De petits runs prédisent la perte d'un entraînement à des dizaines de millions d'euros."
+    },
+    {
+      "terme": "Compromis Chinchilla",
+      "definition": "À budget fixé, l'optimum est ~20 tokens par paramètre, soit <code>C = 120·N²</code>.",
+      "exemple": "6·10<sup>23</sup> FLOPs : ~70 G de paramètres, ~1 400 G de tokens ; GPT-3 (175 G sur ~300 G de tokens) était sous-entraîné."
+    },
+    {
+      "terme": "ZeRO / FSDP",
+      "definition": "Partage des poids, gradients et états d'optimiseur entre GPU, rassemblés à la demande.",
+      "exemple": "Un 70 G pèse ~16 octets par paramètre, plus d'un To : impossible sur un GPU de 80 Go."
+    }
+  ],
+  "questions": [
+    {
+      "question": "D'où vient la connaissance d'un modèle de base, et que sait-il faire ou non avant la mise au point ?",
+      "reponse": "Elle vient du texte filtré du pré-entraînement, via la prédiction du token suivant. Il continue un texte de façon plausible, mais ne suit pas de consigne et ne sait pas dire qu'il ignore."
+    },
+    {
+      "question": "Que disent les lois d'échelle, et que change Chinchilla au choix entre taille et données ?",
+      "reponse": "La perte baisse en loi de puissance avec le calcul, ce qui permet d'extrapoler depuis de petits runs. Chinchilla montre qu'à budget fixé, il faut ~20 tokens par paramètre plutôt qu'un gros modèle sous-entraîné."
+    },
+    {
+      "question": "Citez les façons de répartir un entraînement sur plusieurs GPU.",
+      "reponse": "Parallélisme de données (copies du modèle, all-reduce des gradients), de tenseurs (multiplication découpée), de pipeline (couches en chaîne de montage), et partage des états ZeRO/FSDP (chaque GPU garde une tranche)."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Prédire le mot suivant, c'est de l'autocomplétion : rien de profond à apprendre.",
+      "realite": "Réussir exige parfois de multiplier 17 × 24 ou de comprendre une fonction à moitié écrite. Mais minimiser la perte ne garantit ni véracité ni compréhension."
+    },
+    {
+      "idee": "Chinchilla impose toujours 20 tokens par paramètre.",
+      "realite": "C'est l'optimum pour le seul coût d'entraînement. L'inférence étant payée à chaque requête, on sur-entraîne : notre 70 G sur 15 000 G de tokens est à ~200 tokens par paramètre, un 8 G sur 15 000 G à ~2 000."
+    }
+  ],
+  "suite": "Cet épisode s'appuie sur l'épisode 3 (Tout est tenseur : matrices, GPU et frameworks) et l'épisode 8 (Encodeur, décodeur : BERT, GPT et T5) ; il se prolonge avec l'épisode 11, Le post-entraînement : du modèle brut à l'assistant."
+}

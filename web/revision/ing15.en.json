@@ -1,0 +1,236 @@
+{
+  "essentiel": "A model never handles \"sound\": it handles numbers. Speech is sampled at 16 kHz, then converted into a <strong>log-Mel spectrogram</strong>, a time × frequency image with 80 bands. <strong>Whisper</strong> is an encoder-decoder transformer: the encoder reads this image, and the decoder writes the text through cross-attention. To produce sound, a <strong>neural codec</strong> turns the waveform into integer tokens (about 400 per second in this episode's example), which a transformer predicts just like words.",
+  "suite": "This episode recalled episode 8 (Encoder, decoder: BERT, GPT and T5) for cross-attention and episode 13 (Vision: from convolutions to Vision Transformers) for filters on images; episode 16, \"Natively multimodal models and video\", extends it.",
+  "notions": [
+    {
+      "terme": "Sampling",
+      "definition": "Measuring the microphone voltage at regular intervals, which produces an array of floats.",
+      "exemple": "At 16 kHz, one minute of speech gives 960,000 numbers."
+    },
+    {
+      "terme": "Log-Mel spectrogram",
+      "definition": "A time × frequency image: FFT (frequency decomposition) over sliding windows, then Mel bands, which are finer in the bass.",
+      "exemple": "30 s of audio becomes a 3,000 × 80 matrix."
+    },
+    {
+      "terme": "Cross-attention",
+      "definition": "Mechanism by which the decoder queries the encoder's vectors at each generated token.",
+      "exemple": "Whisper writes \"welcome\" while focusing on the stretch of audio that contains it."
+    },
+    {
+      "terme": "Neural codec",
+      "definition": "A learned autoencoder that compresses the waveform into discrete tokens and can reconstruct it, with loss like an MP3.",
+      "exemple": "About 50 vectors per second, i.e. 400 tokens with 8 levels."
+    },
+    {
+      "terme": "Residual vector quantization (RVQ)",
+      "definition": "A chain of codebooks, each of which quantizes the error left by the previous one.",
+      "exemple": "Codebooks of 1,024 entries, 8 levels: 8 integers per frame."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Why is the spectrogram the natural input for an audio model?",
+      "reponse": "In the raw signal, the same phoneme gives different sequences of numbers depending on the voice. In the spectrogram, it has a stable visual signature."
+    },
+    {
+      "question": "How is Whisper built, and what drives its task?",
+      "reponse": "The encoder turns the 3,000 × 80 matrix into vectors, and the decoder generates the text token by token. A prefix of special tokens (language, transcribe or translate, timestamps) steers the task without changing any weights, though without guarantees."
+    },
+    {
+      "question": "How does a neural codec produce tokens that a language model can predict?",
+      "reponse": "RVQ converts each vector into integers: the index of the nearest entry in a codebook, then quantization of the residuals. This gives roughly 80 times more tokens than the text being carried."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Whisper is a separate kind of AI, different from LLMs.",
+      "realite": "It is an encoder-decoder transformer like those used in translation; only the source changes: a 3,000 × 80 matrix instead of text tokens."
+    },
+    {
+      "idee": "Each audio token has a meaning, and each RVQ level has a named property.",
+      "realite": "A single token cannot be interpreted, and level 3 is not \"the timbre\". The first levels carry the sketch, the later ones the detail."
+    },
+    {
+      "idee": "A voice cascade and a native audio model differ only in speed.",
+      "realite": "Going through text flattens tone, hesitation and irony. The native model is full-duplex (200-300 ms latency), but harder to debug."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Why 16,000 measurements per second are enough for speech",
+      "noeuds": [
+        {
+          "nom": "Microphone",
+          "detail": "electrical voltage"
+        },
+        {
+          "nom": "Sampler",
+          "detail": "16 kHz"
+        },
+        {
+          "nom": "Array",
+          "detail": "floats"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "air pressure",
+          "texte": "The microphone turns air pressure into a varying voltage. That voltage then has to be measured."
+        },
+        {
+          "actif": 1,
+          "objet": "2 × 8,000 = 16,000/s",
+          "texte": "Nyquist: at least 2 samples per period. Useful speech fits below 8 kHz, so 16,000 measurements per second."
+        },
+        {
+          "actif": 2,
+          "objet": "48,000 numbers for 3 s",
+          "texte": "Each measurement goes into an array: 3 seconds of speech give 48,000 floats."
+        },
+        {
+          "actif": 1,
+          "objet": "10 kHz becomes 6 kHz",
+          "texte": "With fewer than 2 samples per period, a 10 kHz sound reappears at 16,000 − 10,000 = 6 kHz: this is aliasing."
+        }
+      ],
+      "note": "The anti-aliasing filter and 16-bit quantization are not detailed here."
+    },
+    {
+      "type": "matrice",
+      "titre": "From an array of 480,000 numbers to an image the model can read",
+      "lignes": [
+        "Window 0",
+        "Window 1",
+        "Window 2",
+        "Window 3"
+      ],
+      "colonnes": [
+        "Bass",
+        "Mids",
+        "Highs",
+        "Very high"
+      ],
+      "valeurs": [
+        [
+          0.9,
+          0.4,
+          0.1,
+          0.0
+        ],
+        [
+          0.8,
+          0.7,
+          0.2,
+          0.1
+        ],
+        [
+          0.3,
+          0.5,
+          0.8,
+          0.6
+        ],
+        [
+          0.2,
+          0.3,
+          0.9,
+          0.8
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "25 ms windows (400 samples), shifted by 10 ms: one spectrum every 10 ms, i.e. 100 columns per second."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "texte": "A vowel shows up as energy concentrated in the bass and mids."
+        },
+        {
+          "cellules": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "texte": "A fricative like \"s\" spreads noise across the highs: each phoneme has a visual signature."
+        },
+        {
+          "texte": "For 30 s: 3,000 columns × 80 Mel bands = 240,000 values, versus 480,000 samples. This is Whisper's input."
+        }
+      ],
+      "note": "Matrix reduced to 4 × 4, values made up for illustration; Whisper's real spectrogram is 3,000 × 80."
+    },
+    {
+      "type": "flux",
+      "titre": "How a waveform becomes integers that a language model predicts",
+      "noeuds": [
+        {
+          "nom": "Encoder",
+          "detail": "convolutional"
+        },
+        {
+          "nom": "RVQ quantizer",
+          "detail": "8 codebooks"
+        },
+        {
+          "nom": "Tokens",
+          "detail": "integers"
+        },
+        {
+          "nom": "Decoder",
+          "detail": "rebuilds the waveform"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "50 vectors per second",
+          "texte": "The convolutional encoder compresses the 24 kHz waveform into about 50 continuous vectors per second."
+        },
+        {
+          "actif": 1,
+          "objet": "index into 1,024 entries",
+          "texte": "We keep the index of the nearest vector in a codebook, then quantize the remaining error with a second codebook, and so on."
+        },
+        {
+          "actif": 2,
+          "objet": "50 × 8 = 400 tokens/s",
+          "texte": "With 8 levels, each second yields 400 integers: the sketch first, the detail after. Three seconds make 1,200 tokens."
+        },
+        {
+          "actif": 3,
+          "objet": "rebuilt waveform",
+          "texte": "The decoder rebuilds the waveform from the tokens. A transformer can therefore predict sound just like words."
+        }
+      ],
+      "note": "Figures from the episode for a 24 kHz codec; other codecs use fewer tokens per second."
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "essentiel": "Une RAG est un pipeline : on <strong>découpe</strong> les documents en chunks, on les <strong>indexe</strong> comme vecteurs, on <strong>cherche</strong> (HNSW et BM25, fusionnés par RRF), un <strong>cross-encoder</strong> reclasse 50 à 100 candidats, puis on <strong>construit le prompt</strong>. La réponse est plafonnée par la première étape qui perd l'information. Avant de toucher au prompt, on mesure le <strong>rappel à k</strong> sur un jeu annoté et on classe les échecs par étape.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Où se perd la phrase « 60 requêtes par minute »",
+      "noeuds": [
+        {
+          "nom": "Découpage",
+          "detail": "chunks de 400 tokens"
+        },
+        {
+          "nom": "Indexation",
+          "detail": "embedding + base"
+        },
+        {
+          "nom": "Recherche",
+          "detail": "HNSW + BM25"
+        },
+        {
+          "nom": "Reranking",
+          "detail": "cross-encoder"
+        },
+        {
+          "nom": "Prompt",
+          "detail": "5 chunks + question"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "« Plan gratuit : 60 req/min »",
+          "texte": "La phrase doit tenir entière dans au moins un chunk, sinon tout le reste est condamné."
+        },
+        {
+          "actif": 1,
+          "objet": "vecteur de 1536 floats",
+          "texte": "Le chunk devient un vecteur, stocké avec son texte et ses métadonnées."
+        },
+        {
+          "actif": 2,
+          "objet": "une centaine de candidats",
+          "texte": "Si le chunk n'est pas dans cette liste, il est perdu pour de bon."
+        },
+        {
+          "actif": 3,
+          "objet": "4e place devenue 1re",
+          "texte": "Le cross-encoder lit question et chunk ensemble et place la vraie réponse en tête."
+        },
+        {
+          "actif": 4,
+          "objet": "environ 2 350 tokens",
+          "texte": "Consigne, 5 chunks sourcés et question forment le prompt."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Pourquoi HNSW visite des centaines de points, pas des millions",
+      "unite": "points examinés",
+      "log": true,
+      "barres": [
+        {
+          "nom": "Recherche exacte",
+          "valeur": 10000000
+        },
+        {
+          "nom": "HNSW, efSearch = 50",
+          "valeur": 300
+        },
+        {
+          "nom": "HNSW, efSearch = 200",
+          "valeur": 1200
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Exact : 10 M de vecteurs × 1536 multiplications, environ 15 milliards d'opérations par requête."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "HNSW entre par la couche clairsemée, glisse de voisin en voisin, descend : quelques centaines de points."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "efSearch de 50 à 200 : rappel de 90 % à 98 %, pour environ 4 fois plus de latence."
+        }
+      ],
+      "note": "Les nombres de points visités sont des ordres de grandeur illustratifs ; seuls le rappel et le facteur 4 viennent de l'épisode."
+    },
+    {
+      "type": "matrice",
+      "titre": "Pourquoi fusionner par les rangs plutôt que par les scores",
+      "lignes": [
+        "Chunk X",
+        "Chunk Y"
+      ],
+      "colonnes": [
+        "Rang dense",
+        "Rang BM25",
+        "RRF (×1000)"
+      ],
+      "valeurs": [
+        [
+          1,
+          10,
+          31
+        ],
+        [
+          2,
+          null,
+          16
+        ]
+      ],
+      "libelles": [
+        [
+          "1/61",
+          "1/70",
+          "somme"
+        ],
+        [
+          "1/62",
+          "absent",
+          "1/62 seul"
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "Un cosinus vaut entre 0 et 1, un score BM25 peut valoir 14,2 : on ne peut pas les additionner."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "texte": "On ne garde que les rangs : X est 1er côté dense et 10e côté BM25."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              2
+            ]
+          ],
+          "texte": "RRF = Σ 1/(60 + rang) ≈ 0,0164 + 0,0143 ≈ 0,031 : l'accord des deux méthodes est récompensé."
+        },
+        {
+          "cellules": [
+            [
+              1,
+              2
+            ]
+          ],
+          "texte": "Y, présent dans une seule liste (2e côté dense), vaut 1/62 ≈ 0,016 et passe derrière X."
+        }
+      ],
+      "note": "Les rangs de X et Y sont illustratifs. La dernière colonne est le score RRF multiplié par 1000, arrondi."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Chunk et overlap",
+      "definition": "Morceau de document vectorisé ; le chevauchement recopie la fin du chunk précédent pour ne pas couper une information courte.",
+      "exemple": "400 tokens, overlap de 50 : environ 29 chunks au lieu de 25 pour 10 000 tokens (+14 %)."
+    },
+    {
+      "terme": "HNSW",
+      "definition": "Index approximatif en graphe de voisins empilé en couches, parcouru du grossier au fin ; efSearch règle rappel contre latence.",
+      "exemple": "Quelques centaines de points visités au lieu de 10 millions."
+    },
+    {
+      "terme": "BM25",
+      "definition": "Score lexical sur index inversé : fréquence du terme saturée, rareté (idf), normalisation par la longueur.",
+      "exemple": "ERR_CONN_RESET_4012 retrouve la seule page qui contient la chaîne."
+    },
+    {
+      "terme": "Reciprocal Rank Fusion",
+      "definition": "Fusion de listes par les rangs : <code>score = Σ 1/(60 + rang)</code>, somme sur chaque liste où le document apparaît.",
+      "exemple": "Évite de comparer un cosinus à un score BM25 de 14,2."
+    },
+    {
+      "terme": "Cross-encoder",
+      "definition": "Modèle qui lit question et chunk ensemble, avec attention croisée ; précis mais lent (environ 20 ms par paire), réservé à 50-100 candidats.",
+      "exemple": "Le chunk « Plan gratuit : 60 requêtes par minute » passe de la 4e à la 1re place."
+    },
+    {
+      "terme": "Rappel à k",
+      "definition": "Part des questions dont le bon chunk figure parmi les k premiers résultats.",
+      "exemple": "Un rappel à 100 de 78 % : 22 % des échecs sont joués avant que le modèle lise."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Pourquoi des chunks de 400 tokens avec 50 d'overlap, et que ne sauve pas l'overlap ?",
+      "reponse": "Un chunk n'a qu'un vecteur : trop grand il dilue le sens, trop petit (« return None ») il n'en a plus. L'overlap protège les informations de moins de 50 tokens, pas une procédure de 800 tokens."
+    },
+    {
+      "question": "Qu'apportent la recherche hybride et le reranking ?",
+      "reponse": "BM25 retrouve les chaînes exactes rares, l'embedding retrouve le sens sans mots communs, la RRF fusionne par rangs. Le cross-encoder départage ensuite les chunks du même thème, sur 50-100 candidats seulement à cause de son coût."
+    },
+    {
+      "question": "Ta RAG répond à côté une fois sur cinq : par quoi commences-tu ?",
+      "reponse": "Par journaliser et mesurer le rappel à k sur un jeu annoté, avant de retoucher le prompt. On classe les échecs : jamais indexé, absent du top 100, mal classé, présent mais ignoré, puis on corrige la cause la plus fréquente."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Si le cosinus est élevé, le chunk répond à la question.",
+      "realite": "Le cosinus mesure un voisinage thématique : « inclus » et « non inclus » peuvent être voisins. Un seuil fixe est fragile."
+    },
+    {
+      "idee": "Une réponse à côté se corrige en réécrivant le prompt.",
+      "realite": "Si le bon chunk n'est pas indexé entier ou pas dans le top 100, aucun prompt ni reranker ne le récupère."
+    }
+  ],
+  "suite": "Cet épisode réutilise les embeddings et le cosinus de l'épisode 5 (Les embeddings : le sens en coordonnées) et le budget de contexte de l'épisode 12 (Plus grand, plus long : mixture of experts et contexte long) ; il se prolonge avec l'épisode 19, Tool use, MCP et agents : ce qui se passe côté modèle."
+}

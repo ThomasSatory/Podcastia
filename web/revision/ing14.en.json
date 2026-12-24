@@ -1,0 +1,265 @@
+{
+  "essentiel": "CLIP trains <strong>two encoders</strong> (a Vision Transformer and a text Transformer) on 400 million image-caption pairs from the web. A <strong>contrastive</strong> loss forces them to produce comparable 512-float vectors: within a batch, only the diagonal of the similarity matrix is true. Image and text live in the same space, where similarity is a dot product of normalized vectors. Without any retraining, this gives us <strong>text-to-image search</strong> and <strong>zero-shot classification</strong>.",
+  "suite": "This episode builds on episode 5 (Embeddings: meaning as coordinates) for the cosine and on episode 13 (Vision: from convolutions to Vision Transformers) for the image encoder; it continues in episode 15 (Audio: how a model hears and speaks).",
+  "notions": [
+    {
+      "terme": "Contrastive learning",
+      "definition": "Pull true pairs together and push false pairs apart, with no label other than the pairing itself.",
+      "exemple": "A batch of 32,768 pairs: only the diagonal is true."
+    },
+    {
+      "terme": "Two encoders",
+      "definition": "Two networks with separate weights but the same output: a 512-float vector.",
+      "exemple": "ViT-B/32 reads 49 patches + 1 class token; the text side takes up to 77 tokens."
+    },
+    {
+      "terme": "Shared embedding space",
+      "definition": "A space where images and texts are normalized points, compared by dot product.",
+      "exemple": "\"dog\" · dog photo = 0.785, versus 0.185 with the beach."
+    },
+    {
+      "terme": "Zero-shot classification",
+      "definition": "Sorting into categories given at run time as sentences, without retraining.",
+      "exemple": "\"a photo of a dog / cat / horse\": the cat exceeds 99.9%."
+    },
+    {
+      "terme": "Text-based search",
+      "definition": "Comparing a query vector against precomputed image vectors in a nearest-neighbor index.",
+      "exemple": "100,000 photos ≈ 205 MB, about 51 million multiplications in exhaustive search."
+    }
+  ],
+  "questions": [
+    {
+      "question": "In a CLIP batch, what plays the role of the label, and what does the loss do?",
+      "reponse": "The label is the position in the batch: the diagonal of the matrix is true. One cross-entropy per row, then per column, pushes the diagonal up and everything else down."
+    },
+    {
+      "question": "How does CLIP classify an image into categories never seen during training?",
+      "reponse": "You write one sentence per class, encode it, then compare the image to each one by cosine. After the scale factor and a softmax, the closest one wins. Changing tasks just means changing the list."
+    },
+    {
+      "question": "Why is FAISS or pgvector enough to search images by text?",
+      "reponse": "Image and text are normalized 512-float vectors in the same space. The index compares vectors by dot product, without knowing which modality they came from."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Each dimension of the CLIP embedding corresponds to a readable concept, like \"animal\".",
+      "realite": "The axes have no meaning of their own: meaning is distributed across all 512 dimensions. Close means \"often associated\", not \"equivalent\"."
+    },
+    {
+      "idee": "The zero-shot percentage tells you whether the image truly belongs to the class.",
+      "realite": "The softmax splits 100% among the candidates: a car shown against dog, cat, horse will be classified with confidence anyway. An \"other\" class or the raw score helps."
+    },
+    {
+      "idee": "CLIP understands the scene like a human.",
+      "realite": "It learns what humans say about images, noisy captions included. \"Dog to the left of the skateboard\" and the reverse give very similar vectors."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "How a batch learns to pull images and captions together",
+      "lignes": [
+        "Image A (dog skateboarding)",
+        "Image B (beach)"
+      ],
+      "colonnes": [
+        "Caption a",
+        "Caption b"
+      ],
+      "valeurs": [
+        [
+          0.9,
+          0.2
+        ],
+        [
+          0.1,
+          0.8
+        ]
+      ],
+      "format": "nombre",
+      "libelles": [
+        [
+          "true pair",
+          "false pair"
+        ],
+        [
+          "false pair",
+          "true pair"
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "A batch of 2 pairs: we compute the similarity of each image with each caption."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "texte": "The diagonal holds the true pairs: the label is simply the position in the batch."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "texte": "Row A: softmax(0.9; 0.2) gives about 0.67 to the right caption. We want 1."
+        },
+        {
+          "texte": "One cross-entropy per row, then one per column, pushes the diagonal up. For real: 32,768 × 32,768 similarities."
+        }
+      ],
+      "note": "Similarities invented for the example; in practice they are multiplied by a learned scale factor (about 100) before the softmax."
+    },
+    {
+      "type": "carte",
+      "titre": "Why a photo and a word can be neighbors",
+      "groupes": [
+        "Dog",
+        "Beach"
+      ],
+      "points": [
+        {
+          "nom": "word \"dog\"",
+          "x": 85,
+          "y": 15,
+          "groupe": 0
+        },
+        {
+          "nom": "photo of a dog",
+          "x": 80,
+          "y": 25,
+          "groupe": 0
+        },
+        {
+          "nom": "golden retriever photo",
+          "x": 70,
+          "y": 12,
+          "groupe": 0
+        },
+        {
+          "nom": "photo of a beach",
+          "x": 12,
+          "y": 85,
+          "groupe": 1
+        },
+        {
+          "nom": "word \"beach\"",
+          "x": 25,
+          "y": 92,
+          "groupe": 1
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0,
+            1,
+            3
+          ],
+          "texte": "Words and images are points in the same space: \"dog\" (0.9; 0.1), dog photo (0.85; 0.2), beach photo (0.1; 0.95)."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            1
+          ],
+          "texte": "Dot product: 0.9×0.85 + 0.1×0.2 = 0.785. With normalized vectors, this is the cosine."
+        },
+        {
+          "cible": 0,
+          "voisins": [
+            3
+          ],
+          "texte": "With the beach: 0.9×0.1 + 0.1×0.95 = 0.185. Much farther away."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "cible": 0,
+          "voisins": [
+            1,
+            2
+          ],
+          "texte": "A photo with no caption still sits next to the word: the search is semantic, not lexical."
+        }
+      ],
+      "note": "Computed in 2D; the real space has 512 dimensions, with no readable axis. Map positions are illustrative."
+    },
+    {
+      "type": "barres",
+      "titre": "How sentences become classes without any training",
+      "unite": "% after softmax",
+      "max": 100,
+      "barres": [
+        {
+          "nom": "a photo of a dog",
+          "valeur": 0.1
+        },
+        {
+          "nom": "a photo of a cat",
+          "valeur": 99.9
+        },
+        {
+          "nom": "a photo of a horse",
+          "valeur": 0
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [],
+          "texte": "A photo of a cat, three sentences encoded as queries. None of these classes was seen during training."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "valeurs": [
+            38,
+            34,
+            28
+          ],
+          "texte": "Raw cosines 0.18; 0.31; 0.12: a direct softmax gives almost a tie, with the cat at only 34%."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            1
+          ],
+          "valeurs": [
+            0.1,
+            99.9,
+            0
+          ],
+          "texte": "Multiplied by 100: 18; 31; 12. The gap of 13 goes through the exponential: the cat exceeds 99.9%."
+        }
+      ],
+      "note": "Values in the 2nd step are approximate; the last one rounds the actual result (dog about 0.2%, horse about 0%)."
+    }
+  ]
+}

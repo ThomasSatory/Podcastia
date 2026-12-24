@@ -1,0 +1,254 @@
+{
+  "essentiel": "The original Transformer (2017) combines an <strong>encoder</strong> that reads the whole input and a <strong>decoder</strong> that writes the output, linked by <strong>cross-attention</strong>. BERT keeps the encoder alone: bidirectional attention, masked words, embeddings for classifying and searching. GPT keeps the decoder alone: a <strong>causal mask</strong> hides the future, so every position trains in a single pass on a single objective, predicting the next token. T5 keeps both stacks. Today's LLMs are decoders: the KV cache and learning from 100% of positions make them easier to scale.",
+  "suite": "This episode builds on episode 6 (Attention: queries, keys and values) and episode 7 (The Transformer block: the piece you stack); episode 9, “Generating text: logits, sampling and KV cache”, shows what comes next.",
+  "notions": [
+    {
+      "terme": "Bidirectional attention",
+      "definition": "Each token looks at all the others, left and right, with no forbidden cell.",
+      "exemple": "BERT recovers “returns” in “The server [MASK] a 404 error” thanks to “server” and “404 error”."
+    },
+    {
+      "terme": "Causal mask",
+      "definition": "−∞ above the diagonal of the scores before the softmax: each token sees only the past.",
+      "exemple": "On 4 tokens, row 1 has one useful cell, row 4 has four."
+    },
+    {
+      "terme": "Cross-attention",
+      "definition": "Attention where Q comes from the decoder and K, V from the encoder: a soft JOIN between the stacks.",
+      "exemple": "To produce “sleeps”, 80% of the mix comes from “dort”."
+    },
+    {
+      "terme": "Next-token prediction",
+      "definition": "Autoregressive objective: a distribution over the vocabulary, sample a token, append it, start over.",
+      "exemple": "After “The”, the loss −ln(p) is ≈ 2.3 if “cat” has p = 0.10, ≈ 0.1 if p = 0.90."
+    },
+    {
+      "terme": "KV cache",
+      "definition": "Keys and values already computed, reusable because the causal mask makes them immutable.",
+      "exemple": "For a 2,000-token prompt, we add one row instead of recomputing everything."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Give one model for each family (encoder, decoder, encoder-decoder) and say what it does with the input.",
+      "reponse": "BERT (encoder) reads everything, one vector per token. GPT (decoder) writes left to right under a causal mask. T5 (encoder-decoder) reads the source then writes the output via cross-attention."
+    },
+    {
+      "question": "What does the causal mask do, and why does it allow training on all positions at once?",
+      "reponse": "It puts −∞ above the diagonal, hence a weight of 0 after the softmax. No position reads its own answer: all of them predict their next token in parallel, in a single pass."
+    },
+    {
+      "question": "Classifying tickets, finding the closest ones to a question, writing a reply: which architecture?",
+      "reponse": "Classifying and searching: an encoder, one embedding per text. Writing: a decoder, token by token. Translating or summarizing: an encoder-decoder also fits."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "ChatGPT and Claude are Transformers identical to the 2017 one.",
+      "realite": "They are trimmed-down descendants: only the decoder stack, with no encoder and no cross-attention."
+    },
+    {
+      "idee": "Decoders win because the encoder-decoder is supposedly theoretically inferior.",
+      "realite": "T5 remains excellent at translation and summarization. The choice comes down to ease of scaling: one objective, one interface, 100% of positions learned from. The KV cache costs GPU memory."
+    },
+    {
+      "idee": "A model trained to predict the next token is already a reliable assistant.",
+      "realite": "It completes what is plausible, not what is true: it can confidently invent an API call. It needs tuning on instructions and preferences."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "Why a decoder can't cheat by looking at the future",
+      "lignes": [
+        "The",
+        "cat",
+        "sleeps",
+        "here"
+      ],
+      "colonnes": [
+        "The",
+        "cat",
+        "sleeps",
+        "here"
+      ],
+      "valeurs": [
+        [
+          1,
+          null,
+          null,
+          null
+        ],
+        [
+          0.4,
+          0.6,
+          null,
+          null
+        ],
+        [
+          0.2,
+          0.5,
+          0.3,
+          null
+        ],
+        [
+          0.1,
+          0.3,
+          0.2,
+          0.4
+        ]
+      ],
+      "etapes": [
+        {
+          "texte": "A 4-token sentence: the score matrix is 4 × 4. Each row is a token looking at the columns."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "texte": "Before the softmax, these cells above the diagonal are set to −∞: their weight is 0. They are empty here."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ]
+          ],
+          "texte": "Row 1 has only one useful cell: the first token sees only itself."
+        },
+        {
+          "cellules": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "texte": "Row 4 has four. Each row sums to 1: the allowed triangle is enough."
+        },
+        {
+          "texte": "During training, on 4,000 tokens, all 4,000 positions predict their next token in a single pass, without seeing the answer."
+        }
+      ],
+      "note": "Illustrative weights; only the triangular pattern is exact."
+    },
+    {
+      "type": "attention",
+      "titre": "How the decoder looks up the verb in the source",
+      "mots": [
+        "Le",
+        "chat",
+        "dort"
+      ],
+      "etapes": [
+        {
+          "texte": "The encoder has read “Le chat dort”. The decoder has written “The cat” and must choose the next word."
+        },
+        {
+          "de": 0,
+          "poids": [
+            0.05,
+            0.15,
+            0.8
+          ],
+          "texte": "Its query Q (“the verb of the source”) is compared with the encoder's keys K: “dort” weighs 0.80."
+        },
+        {
+          "de": 0,
+          "poids": [
+            0.05,
+            0.15,
+            0.8
+          ],
+          "texte": "Result: <code>0.05·V<sub>Le</sub> + 0.15·V<sub>chat</sub> + 0.80·V<sub>dort</sub></code>, a soft JOIN. The decoder outputs “sleeps”."
+        }
+      ],
+      "note": "Weights made up for the example; Q comes from the decoder, K and V from the encoder. The starting point “de” represents the decoder's position, not a word of the source."
+    },
+    {
+      "type": "flux",
+      "titre": "Why the KV cache requires a causal mask",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "New token",
+          "detail": "appended at the end"
+        },
+        {
+          "nom": "Its row",
+          "detail": "Q, K, V of that token only"
+        },
+        {
+          "nom": "Cache",
+          "detail": "K and V of the past"
+        },
+        {
+          "nom": "Next token",
+          "detail": "sampled, then appended"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "token #2001",
+          "texte": "A 2,000-token prompt has already been processed. We add token 2001."
+        },
+        {
+          "actif": 1,
+          "objet": "1 new row",
+          "texte": "We compute only the new row, not the previous 2,000."
+        },
+        {
+          "actif": 2,
+          "objet": "2,000 rows in cache",
+          "texte": "With the causal mask, the past K and V never change: we just reread them."
+        },
+        {
+          "actif": 3,
+          "objet": "token #2002",
+          "texte": "The next one is sampled and appended: we start over with one more row."
+        },
+        {
+          "actif": 1,
+          "objet": "everything invalidated",
+          "texte": "Counter-example: with bidirectional attention, adding a token would change all the previous ones. The cache would be invalidated at every step."
+        }
+      ]
+    }
+  ]
+}

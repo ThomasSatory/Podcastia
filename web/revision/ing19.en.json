@@ -1,0 +1,221 @@
+{
+  "essentiel": "A <strong>tool call</strong> is not an execution: the model generates a structured block of text (tool name, JSON arguments) followed by an end-of-turn marker. The <strong>harness</strong>, the host program, executes it, applies permissions and sends the result back as a new message. An agent is a <code>while</code> loop around the model; MCP only standardizes how tools are plugged in. The model keeps nothing between two calls: the whole state is the history sent back each time, which is why context management matters so much. Constrained decoding guarantees the shape of outputs, not their correctness.",
+  "suite": "This episode reuses the special tokens from episode 4 (Tokenization: from text to integers), the conversation format from episode 11 (Post-training: from raw model to assistant) and the context window from episode 12 (Bigger, longer: mixture of experts and long context); it continues with episode 20, Evaluating an LLM system.",
+  "notions": [
+    {
+      "terme": "Harness",
+      "definition": "The host program around the model: it detects tool calls, executes them, validates them and manages permissions.",
+      "exemple": "Claude Code runs <code>wc -l main.py</code> and adds \"142 main.py\" to the conversation."
+    },
+    {
+      "terme": "Tool schema",
+      "definition": "A JSON card injected into the context (name, description, typed parameters): everything the model knows about the tool.",
+      "exemple": "50 tools at ~200 tokens make 10,000 tokens of preamble per request, hence prompt caching."
+    },
+    {
+      "terme": "Agentic loop",
+      "definition": "A <code>while</code> loop: call the model, run the requested tool, append the result, repeat until a response contains no call.",
+      "exemple": "20,000 tokens re-read 15 times make 300,000 input tokens."
+    },
+    {
+      "terme": "MCP",
+      "definition": "Model Context Protocol: a standard protocol between a client and tool servers, M+N integrations instead of M×N, like the LSP.",
+      "exemple": "The client sends <code>tools/list</code>, injects the schemas, relays each call via <code>tools/call</code>."
+    },
+    {
+      "terme": "Compaction",
+      "definition": "Summarizing or truncating the history near the window limit, like a cache eviction: detail is lost.",
+      "exemple": "A window of about 200,000 tokens saturated with pytest logs: we summarize the history and restart from there."
+    },
+    {
+      "terme": "Constrained decoding",
+      "definition": "At each step, masking the tokens that violate a grammar, then renormalizing the softmax.",
+      "exemple": "true 40%, True 35%, yes 25%: we mask the last two, true goes to 100%."
+    }
+  ],
+  "questions": [
+    {
+      "question": "When Claude Code \"runs\" wc -l main.py, who does what?",
+      "reponse": "The model generates a JSON block then an end-of-turn marker. The harness detects the block, executes it, applies permissions and sends the output back as a new message."
+    },
+    {
+      "question": "Describe an agent's loop and say where MCP fits.",
+      "reponse": "The model is called with the history; with no tool call we stop, otherwise we execute, append the result and loop again. MCP sits on the harness side: it standardizes <code>tools/list</code> and <code>tools/call</code>."
+    },
+    {
+      "question": "Why is context management the crux of an agent?",
+      "reponse": "Everything accumulates in a fixed window that is re-read at every turn: it is costly and less reliable with long contexts. On-demand skills, compaction and sub-agents keep it short."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The model runs the commands on my machine.",
+      "realite": "It only generates text. Execution, validation and permissions are the job of the harness, which is deterministic."
+    },
+    {
+      "idee": "Prompt caching solves the problem of large tool preambles.",
+      "realite": "It reduces the price and compute time of the repeated prefix, not the space it takes in the window; changing a single character of the prefix invalidates the cache."
+    },
+    {
+      "idee": "With constrained decoding, the output is correct.",
+      "realite": "The guarantee covers the form (valid JSON), not the substance: a value can still be wrong."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "The model writes a request, the harness runs it",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "How many lines are in main.py?"
+        },
+        {
+          "role": "assistant",
+          "nom": "model",
+          "texte": "{\"name\":\"bash\",\"input\":{\"command\":\"wc -l main.py\"}} then an end-of-turn marker. Generation stops."
+        },
+        {
+          "role": "outil",
+          "nom": "harness",
+          "texte": "142 main.py"
+        },
+        {
+          "role": "assistant",
+          "nom": "model",
+          "texte": "The file has 142 lines."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "surligne": [
+            0
+          ],
+          "texte": "You ask your question. The harness sends it to the model, which only generates tokens."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The model generates a JSON block, not an execution. The end-of-turn marker stops generation."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "The harness detects the block, runs wc -l (or asks for confirmation, or refuses) and adds the output to the history."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "The model is called again with this extra message: it writes the final answer."
+        }
+      ],
+      "note": "Simplified: the model may emit free text before the block, or several calls in parallel."
+    },
+    {
+      "type": "flux",
+      "titre": "How an agent fixes a test without anyone stepping in",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Model",
+          "detail": "generates what follows"
+        },
+        {
+          "nom": "Tool call?",
+          "detail": "if not, we stop"
+        },
+        {
+          "nom": "Harness runs",
+          "detail": "permissions, validation"
+        },
+        {
+          "nom": "History",
+          "detail": "result appended"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "bash pytest",
+          "texte": "For \"fix the test\", the model asks to run pytest."
+        },
+        {
+          "actif": 1,
+          "objet": "call detected",
+          "texte": "The response contains a tool call: the loop continues. Without a call, it would stop."
+        },
+        {
+          "actif": 2,
+          "objet": "failure line 40",
+          "texte": "The harness runs pytest and collects the trace of an assertion failing on line 40."
+        },
+        {
+          "actif": 3,
+          "objet": "trace added",
+          "texte": "The trace joins the history, which is sent back in full to the model on the next turn."
+        },
+        {
+          "actif": 0,
+          "objet": "read, edit, rerun",
+          "texte": "Read, edit, run pytest again: each turn depends on the previous observation, until it goes green."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Why loading skills on demand changes everything",
+      "unite": "tokens in context",
+      "barres": [
+        {
+          "nom": "Index of 40 skills (permanent)",
+          "valeur": 2000
+        },
+        {
+          "nom": "Index + 1 skill loaded",
+          "valeur": 5000
+        },
+        {
+          "nom": "Load everything at startup",
+          "valeur": 120000
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Only the index is in context: 40 descriptions of 50 tokens, i.e. 2,000 tokens permanently."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "The model judges a skill relevant and reads its body (3,000 tokens): 2,000 + 3,000 = 5,000."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Loading everything would cost 40 × 3,000 = 120,000 tokens before the first question, out of a ~200,000 window."
+        }
+      ],
+      "note": "Illustrative orders of magnitude, given in the episode."
+    }
+  ]
+}

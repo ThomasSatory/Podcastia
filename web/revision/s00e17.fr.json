@@ -1,0 +1,218 @@
+{
+  "essentiel": "Un <strong>agent</strong> est un modèle de langue auquel on donne des <em>outils</em> : au lieu de répondre « voici un mail à envoyer », il ouvre ton agenda, écrit au cabinet et te rend une tâche terminée. Il travaille en <strong>boucle</strong> (comprendre, choisir un outil, agir, observer, recommencer), avec une limite d'essais. Des <strong>connecteurs</strong>, dont la prise commune MCP, lui ouvrent l'accès à tes services, une porte à la fois. Une erreur d'action coûte plus cher qu'une erreur de texte : on délègue ce qui est simple et rattrapable, on valide soi-même ce qui est grave, irréversible ou flou.",
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Répondre ou agir : ce que tu récupères vraiment",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Décale mon rendez-vous chez le dentiste."
+        },
+        {
+          "role": "assistant",
+          "nom": "Chatbot",
+          "texte": "Voici un mail à envoyer au cabinet : « Bonjour, je souhaite reporter mon rendez-vous... »"
+        },
+        {
+          "role": "outil",
+          "nom": "Agenda",
+          "texte": "Créneau libre : vendredi 10 h."
+        },
+        {
+          "role": "assistant",
+          "nom": "Agent",
+          "texte": "C'est fait : le cabinet est prévenu et ton calendrier est à jour."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "Tu demandes de décaler ton rendez-vous chez le dentiste."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Le chatbot rédige un mail : tu récupères un mode d'emploi, la suite reste pour toi."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Un agent consulte l'agenda grâce à un outil et trouve un créneau libre."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Il écrit au cabinet et met le calendrier à jour : tu récupères une tâche terminée."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "Comment l'agent insiste jusqu'à ce que ce soit réglé",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Comprendre",
+          "detail": "la demande"
+        },
+        {
+          "nom": "Choisir",
+          "detail": "un outil"
+        },
+        {
+          "nom": "Agir"
+        },
+        {
+          "nom": "Observer",
+          "detail": "le résultat"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "décaler le rendez-vous",
+          "texte": "Le but est posé : décaler le rendez-vous chez le dentiste."
+        },
+        {
+          "actif": 1,
+          "objet": "l'agenda",
+          "texte": "Il choisit d'abord l'agenda pour trouver un créneau libre. La messagerie viendra ensuite, pour écrire."
+        },
+        {
+          "actif": 2,
+          "objet": "jeudi 14 h proposé",
+          "texte": "Il écrit au cabinet en proposant jeudi à 14 heures."
+        },
+        {
+          "actif": 3,
+          "objet": "réponse : « Complet »",
+          "texte": "Le cabinet répond « complet » : le but n'est pas atteint."
+        },
+        {
+          "actif": 0,
+          "objet": "vendredi 10 h proposé",
+          "texte": "Nouveau tour avec cette information : vendredi 10 h. Réponse : « C'est noté »."
+        },
+        {
+          "actif": 3,
+          "objet": "limite d'essais atteinte",
+          "texte": "Si rien n'aboutit, un plafond d'essais l'arrête et il te prévient, au lieu de payer des tours sans fin."
+        }
+      ],
+      "note": "Les créneaux (jeudi 14 h, vendredi 10 h) sont inventés pour l'exemple."
+    },
+    {
+      "type": "tri",
+      "titre": "Qui décide : l'agent seul ou toi ?",
+      "bacs": [
+        "L'agent peut agir seul",
+        "Validation humaine"
+      ],
+      "objets": [
+        {
+          "nom": "ranger les factures reçues",
+          "bac": 0
+        },
+        {
+          "nom": "mail simple, après essais concluants",
+          "bac": 0
+        },
+        {
+          "nom": "mail de licenciement",
+          "bac": 1
+        },
+        {
+          "nom": "réponse à un gros client en colère",
+          "bac": 1
+        },
+        {
+          "nom": "envoi du mail de report au cabinet",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Le critère : le coût d'une erreur et la clarté de la mission."
+        },
+        {
+          "range": [
+            0,
+            1
+          ],
+          "texte": "Simple, clair, rattrapable : on délègue, comme à un stagiaire qui a fait ses preuves."
+        },
+        {
+          "range": [
+            2,
+            3,
+            4
+          ],
+          "texte": "Grave, irréversible ou flou : l'agent prépare, tu relis et tu valides avant l'envoi. Le report reste ici, au moins au début."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Outil",
+      "definition": "Une action que l'agent a le droit de déclencher : consulter un agenda, envoyer un mail, chercher sur le web.",
+      "exemple": "Comme l'assistante de direction qui prend le site de la SNCF, l'agenda partagé ou la messagerie."
+    },
+    {
+      "terme": "Boucle d'agent",
+      "definition": "Le cycle comprendre, choisir un outil, agir, observer, recommencer, jusqu'à la fin de la mission ou l'arrêt.",
+      "exemple": "Comme un GPS qui recalcule : le cabinet répond « complet », l'agent propose un autre créneau."
+    },
+    {
+      "terme": "Connecteur",
+      "definition": "Un accès accordé à l'agent vers un service, une porte à la fois, avec des droits précis (lire, écrire, supprimer).",
+      "exemple": "Comme l'appli qui demande « Autoriser l'accès à vos contacts ? » : tu ouvres l'agenda, puis la messagerie."
+    },
+    {
+      "terme": "MCP",
+      "definition": "Model Context Protocol : une prise commune pour brancher les services aux agents de la même façon partout.",
+      "exemple": "Comme l'USB-C : un même chargeur sert pour le téléphone et la tablette."
+    },
+    {
+      "terme": "Validation humaine",
+      "definition": "Le moment où l'agent te montre ce qu'il va faire et attend ton accord avant l'étape irréversible.",
+      "exemple": "Comme le serveur qui présente l'addition avant de débiter ta carte."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Qu'est-ce qui distingue un agent d'un simple assistant ?",
+      "reponse": "L'assistant répond : il te donne un mode d'emploi. L'agent agit grâce à des outils et te rend une tâche terminée. C'est le même cerveau, un modèle de langue, avec des mains en plus."
+    },
+    {
+      "question": "Pourquoi fixer une limite d'essais à un agent ?",
+      "reponse": "Chaque tour de boucle coûte du temps et de l'argent. Sans plafond, l'agent peut insister pour rien. Avec un plafond, il s'arrête et te prévient."
+    },
+    {
+      "question": "Parmi un mail de licenciement, le classement des factures et un mail de report de rendez-vous, que peut-on déléguer ?",
+      "reponse": "Le classement des factures, tâche courte et claire. Le mail de report se valide avant envoi, au moins au début. Le mail de licenciement reste décidé et relu par un humain."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Un agent, c'est une nouvelle IA bien plus intelligente.",
+      "realite": "C'est le même modèle de langue, avec des outils. Ce qui change, c'est le risque : un mail parti coûte plus cher à défaire qu'un texte à corriger."
+    },
+    {
+      "idee": "Si l'agent dit que c'est fait, c'est fait.",
+      "realite": "Il juge avec sa propre lecture des résultats, qui peut être fausse : « mail envoyé » ne veut pas dire « rendez-vous déplacé »."
+    },
+    {
+      "idee": "Avec le temps, l'agent devient fiable comme un stagiaire.",
+      "realite": "Il peut réussir dix fois puis se tromper gravement. La confiance se décide selon l'enjeu, et valider sans lire ne protège de rien."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'épisode 3 (Bien se servir d'un assistant IA au quotidien) et l'épisode 16 (Donner ses documents à l'IA : contexte et RAG) ; il est suivi de l'épisode 18, « Générer des images et des vidéos »."
+}

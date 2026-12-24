@@ -1,0 +1,190 @@
+{
+  "essentiel": "L'IA est déjà partout dans une journée de bureau (tri du courrier, réponse suggérée, résumé de réunion), mais discrète. Ce qui la distingue d'un programme classique : ses règles ont été <strong>découvertes à partir d'exemples</strong> au lieu d'être écrites à l'avance. Toutes les IA du quotidien sont <strong>spécialisées</strong> (une tâche, pas plus) ; l'IA générale, capable d'apprendre n'importe quel métier comme un humain, reste théorique. L'IA <strong>générative</strong>, comme ChatGPT, fabrique du texte plausible mot après mot, sans garantie qu'il soit vrai. Son essor récent tient à trois ingrédients : plus de calcul, plus de données, de meilleures méthodes.",
+  "scenes": [
+    {
+      "type": "tri",
+      "titre": "Une recette écrite ou une règle trouvée dans les exemples ?",
+      "bacs": [
+        "Règles écrites",
+        "Appris d'exemples"
+      ],
+      "objets": [
+        {
+          "nom": "filtre anti-spam d'autrefois",
+          "bac": 0
+        },
+        {
+          "nom": "filtre anti-spam d'aujourd'hui",
+          "bac": 1
+        },
+        {
+          "nom": "suggestion de séries",
+          "bac": 1
+        },
+        {
+          "nom": "correcteur orthographique d'il y a trente ans",
+          "bac": 0
+        },
+        {
+          "nom": "calcul du plus court chemin du GPS",
+          "bac": 0
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "Le critère : quelqu'un a-t-il pu écrire la règle à l'avance, ou a-t-elle été découverte dans des exemples ?"
+        },
+        {
+          "range": [
+            0,
+            3,
+            4
+          ],
+          "texte": "Liste de mots interdits, dictionnaire, méthode connue : un humain a écrit la recette."
+        },
+        {
+          "range": [
+            1,
+            2
+          ],
+          "texte": "Millions de mails étiquetés, goûts de millions de spectateurs : les critères sont sortis des exemples."
+        }
+      ]
+    },
+    {
+      "type": "echange",
+      "titre": "Pourquoi ChatGPT écrit du plausible, pas du vérifié",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Je suis en route"
+        },
+        {
+          "role": "assistant",
+          "texte": "pour"
+        },
+        {
+          "role": "assistant",
+          "texte": "Je suis en route pour la gare, je serai là dans dix minutes."
+        },
+        {
+          "role": "piege",
+          "nom": "Chiffre inventé",
+          "texte": "Selon une étude de 2019 de l'université de Lyon, 82 % des retards viennent du métro."
+        }
+      ],
+      "note": "Le message final est un exemple inventé pour illustrer une fausse source ; l'étude et le chiffre n'existent pas.",
+      "etapes": [
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "Comme la saisie prédictive du téléphone, le modèle propose le mot le plus plausible."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "Mot après mot, quelques centaines de mots donnent un mail entier : du texte qui n'existait pas."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "Même mécanisme pour une source ou un chiffre : plausible, mais inventé. Il faut relire."
+        }
+      ]
+    },
+    {
+      "type": "chronologie",
+      "titre": "Un seul outil, trois époques : de la règle à l'assistant",
+      "reperes": [
+        {
+          "date": "Il y a 30 ans",
+          "nom": "Le correcteur souligne les mots absents du dictionnaire"
+        },
+        {
+          "date": "Années suivantes",
+          "nom": "Il propose le bon mot selon le contexte, appris sur des données"
+        },
+        {
+          "date": "Aujourd'hui",
+          "nom": "Un assistant rédige un mail entier avec de très grands modèles"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "texte": "Règles écrites à la main : un mot inconnu du dictionnaire est souligné en rouge."
+        },
+        {
+          "actif": 1,
+          "texte": "Apprentissage sur des données : le correcteur tient compte du contexte de la phrase."
+        },
+        {
+          "actif": 2,
+          "texte": "Très grands modèles : l'outil ne corrige plus, il rédige. Plus de calcul, plus de données."
+        }
+      ]
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Apprendre à partir d'exemples",
+      "definition": "Au lieu de recevoir des règles, le système les découvre en observant beaucoup de cas déjà étiquetés.",
+      "exemple": "Le filtre anti-spam a vu des millions de mails marqués « spam » ou « pas spam » et a repéré ce qui les distingue."
+    },
+    {
+      "terme": "Programme classique",
+      "definition": "Un logiciel dont les règles ont été écrites à l'avance par un humain.",
+      "exemple": "L'ancien filtre bloquait tout mail contenant « gagnez un iPhone » ; « g@gnez un iPh0ne » le contournait."
+    },
+    {
+      "terme": "IA spécialisée",
+      "definition": "Une IA excellente pour une seule tâche et inutile pour le reste.",
+      "exemple": "Le GPS trouve un itinéraire vers Lyon mais ne corrigera pas votre mail ; le filtre trie le courrier mais ne vous guidera pas."
+    },
+    {
+      "terme": "IA générale",
+      "definition": "Une IA hypothétique capable d'apprendre n'importe quel métier comme un humain ; elle n'existe pas encore comme produit.",
+      "exemple": "Aucun des outils de la journée type au bureau n'en est une, pas même ChatGPT."
+    },
+    {
+      "terme": "IA générative",
+      "definition": "Une IA qui fabrique du contenu nouveau au lieu de trier ce qui existe.",
+      "exemple": "ChatGPT choisit le mot le plus plausible, puis le suivant, comme la saisie prédictive du téléphone en version géante."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Dans ta messagerie, comment savoir si le tri des indésirables relève de l'IA ou d'un simple programme ?",
+      "reponse": "Demande-toi si quelqu'un a pu écrire la règle à l'avance. Si oui, c'est un programme classique ; si la règle a été découverte à partir de millions de mails étiquetés, on est du côté de l'IA."
+    },
+    {
+      "question": "Pourquoi dit-on que le GPS et le filtre anti-spam sont des IA spécialisées, et qu'est-ce qui les sépare d'une IA générale ?",
+      "reponse": "Chacun excelle dans une seule tâche et ne sait rien faire d'autre. Une IA générale apprendrait n'importe quel métier comme un humain, mais elle reste un objectif théorique, pas un produit."
+    },
+    {
+      "question": "Quels éléments expliquent que l'IA ait explosé ces dix dernières années, et que montre l'exemple du correcteur orthographique ?",
+      "reponse": "Plus de puissance de calcul, plus de données et de meilleures méthodes. Le correcteur est passé de règles écrites à la main à l'apprentissage sur des données, puis à des assistants qui rédigent un mail entier."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Si un outil paraît intelligent, c'est forcément de l'IA.",
+      "realite": "Le critère est la façon dont les règles ont été obtenues : écrites à l'avance, c'est un programme classique ; découvertes sur des exemples, c'est de l'IA. Certains produits se disent « IA » par marketing."
+    },
+    {
+      "idee": "ChatGPT sait tout faire, donc c'est une IA générale.",
+      "realite": "Il est plus polyvalent qu'un GPS, mais il n'apprend pas n'importe quel métier comme un humain : il peut rédiger un poème et se tromper sur une addition."
+    },
+    {
+      "idee": "Ce que dit ChatGPT est forcément fiable.",
+      "realite": "Il produit du vraisemblable, pas du vérifié : il lui arrive d'inventer une source, un chiffre ou une citation, sans le savoir. Il faut toujours relire."
+    }
+  ],
+  "suite": "Cet épisode ouvre la série : aucune notion n'est reprise d'un épisode précédent, et l'épisode 2, « Un chatbot, ça marche comment ? Deviner la suite », prolonge l'IA générative en montrant comment ChatGPT devine le mot suivant."
+}

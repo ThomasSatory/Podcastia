@@ -1,0 +1,218 @@
+{
+  "essentiel": "An <strong>agent</strong> is a language model that you give <em>tools</em> to use: instead of replying \"here's an email you could send\", it opens your calendar, writes to the practice and hands you back a finished task. It works in a <strong>loop</strong> (understand, pick a tool, act, observe, start again), with a cap on attempts. <strong>Connectors</strong>, including the shared MCP plug, give it access to your services, one door at a time. A wrong action costs more than a wrong piece of text: you delegate what is simple and easy to undo, and you approve yourself whatever is serious, irreversible or vague.",
+  "suite": "This episode builds on episode 3 (Using an AI assistant well day to day) and episode 16 (Giving your documents to AI: context and RAG); it is followed by episode 18, \"Generating images and videos\".",
+  "notions": [
+    {
+      "terme": "Tool",
+      "definition": "An action the agent is allowed to trigger: checking a calendar, sending an email, searching the web.",
+      "exemple": "Like the executive assistant who uses the train company's website, the shared calendar or the email system."
+    },
+    {
+      "terme": "Agent loop",
+      "definition": "The cycle of understand, choose a tool, act, observe, start again, until the task is done or the agent is stopped.",
+      "exemple": "Like a GPS that recalculates: the practice replies \"fully booked\", so the agent proposes another slot."
+    },
+    {
+      "terme": "Connector",
+      "definition": "Access granted to the agent for a service, one door at a time, with precise permissions (read, write, delete).",
+      "exemple": "Like the app that asks \"Allow access to your contacts?\": you open the calendar, then email."
+    },
+    {
+      "terme": "MCP",
+      "definition": "Model Context Protocol: a shared plug for connecting services to agents in the same way everywhere.",
+      "exemple": "Like USB-C: one charger works for both the phone and the tablet."
+    },
+    {
+      "terme": "Human approval",
+      "definition": "The moment when the agent shows you what it is about to do and waits for your go-ahead before the irreversible step.",
+      "exemple": "Like the waiter who shows you the bill before charging your card."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What sets an agent apart from a simple assistant?",
+      "reponse": "The assistant replies: it gives you instructions. The agent acts using tools and hands you back a finished task. It is the same brain, a language model, with hands added."
+    },
+    {
+      "question": "Why set a limit on an agent's attempts?",
+      "reponse": "Every round of the loop costs time and money. Without a cap, the agent can keep trying for nothing. With a cap, it stops and tells you."
+    },
+    {
+      "question": "Among a dismissal email, sorting invoices and a rescheduling email, what can be delegated?",
+      "reponse": "Sorting invoices, a short and clear task. The rescheduling email gets approved before sending, at least at first. The dismissal email stays decided and reviewed by a human."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "An agent is a new, much smarter AI.",
+      "realite": "It is the same language model, with tools. What changes is the risk: a sent email costs more to undo than a text costs to fix."
+    },
+    {
+      "idee": "If the agent says it's done, it's done.",
+      "realite": "It judges by its own reading of the results, which can be wrong: \"email sent\" does not mean \"appointment moved\"."
+    },
+    {
+      "idee": "Over time, the agent becomes as reliable as an intern.",
+      "realite": "It can succeed ten times and then make a serious mistake. Trust is decided by the stakes, and approving without reading protects against nothing."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "echange",
+      "titre": "Replying or acting: what you really get back",
+      "messages": [
+        {
+          "role": "moi",
+          "texte": "Move my dentist appointment."
+        },
+        {
+          "role": "assistant",
+          "nom": "Chatbot",
+          "texte": "Here's an email to send to the practice: \"Hello, I would like to reschedule my appointment...\""
+        },
+        {
+          "role": "outil",
+          "nom": "Calendar",
+          "texte": "Free slot: Friday 10 a.m."
+        },
+        {
+          "role": "assistant",
+          "nom": "Agent",
+          "texte": "Done: the practice has been notified and your calendar is up to date."
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 1,
+          "texte": "You ask to move your dentist appointment."
+        },
+        {
+          "jusqua": 2,
+          "surligne": [
+            1
+          ],
+          "texte": "The chatbot drafts an email: you get instructions, and the rest is still up to you."
+        },
+        {
+          "jusqua": 3,
+          "surligne": [
+            2
+          ],
+          "texte": "An agent checks the calendar using a tool and finds a free slot."
+        },
+        {
+          "jusqua": 4,
+          "surligne": [
+            3
+          ],
+          "texte": "It writes to the practice and updates the calendar: you get back a finished task."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "How the agent keeps going until it's sorted",
+      "boucle": true,
+      "noeuds": [
+        {
+          "nom": "Understand",
+          "detail": "the request"
+        },
+        {
+          "nom": "Choose",
+          "detail": "a tool"
+        },
+        {
+          "nom": "Act"
+        },
+        {
+          "nom": "Observe",
+          "detail": "the result"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "move the appointment",
+          "texte": "The goal is set: move the dentist appointment."
+        },
+        {
+          "actif": 1,
+          "objet": "the calendar",
+          "texte": "It first picks the calendar to find a free slot. Email comes next, for writing."
+        },
+        {
+          "actif": 2,
+          "objet": "Thursday 2 p.m. proposed",
+          "texte": "It writes to the practice, proposing Thursday at 2 p.m."
+        },
+        {
+          "actif": 3,
+          "objet": "reply: \"Fully booked\"",
+          "texte": "The practice replies \"fully booked\": the goal has not been reached."
+        },
+        {
+          "actif": 0,
+          "objet": "Friday 10 a.m. proposed",
+          "texte": "New round with this information: Friday 10 a.m. Reply: \"Noted\"."
+        },
+        {
+          "actif": 3,
+          "objet": "attempt limit reached",
+          "texte": "If nothing works, a cap on attempts stops it and it tells you, instead of paying for endless rounds."
+        }
+      ],
+      "note": "The slots (Thursday 2 p.m., Friday 10 a.m.) are made up for the example."
+    },
+    {
+      "type": "tri",
+      "titre": "Who decides: the agent alone or you?",
+      "bacs": [
+        "The agent can act alone",
+        "Human approval"
+      ],
+      "objets": [
+        {
+          "nom": "filing received invoices",
+          "bac": 0
+        },
+        {
+          "nom": "simple email, after successful trials",
+          "bac": 0
+        },
+        {
+          "nom": "dismissal email",
+          "bac": 1
+        },
+        {
+          "nom": "reply to a big angry client",
+          "bac": 1
+        },
+        {
+          "nom": "sending the rescheduling email to the practice",
+          "bac": 1
+        }
+      ],
+      "etapes": [
+        {
+          "texte": "The criterion: the cost of a mistake and how clear the task is."
+        },
+        {
+          "range": [
+            0,
+            1
+          ],
+          "texte": "Simple, clear, easy to undo: you delegate, like with an intern who has proven themselves."
+        },
+        {
+          "range": [
+            2,
+            3,
+            4
+          ],
+          "texte": "Serious, irreversible or vague: the agent prepares, you read and approve before sending. The rescheduling stays here, at least at first."
+        }
+      ]
+    }
+  ]
+}

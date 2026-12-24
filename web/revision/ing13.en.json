@@ -1,0 +1,231 @@
+{
+  "essentiel": "An RGB 224×224 image is a <strong>tensor</strong> of shape (3, 224, 224), preceded by a batch dimension. Flattening it into a dense layer of 1000 neurons would cost 150 million weights and lose the pixel neighborhood. A <strong>convolution</strong> slides small filters with shared weights across the image and produces activation maps; stacked with pooling, they build a hierarchy of edges, textures, and object parts. A <strong>Vision Transformer</strong> cuts the image into 196 patches of 16×16 and applies a standard Transformer encoder: with no locality bias, it requires massive pre-training. <strong>Transfer learning</strong> reuses a pre-trained backbone: you replace the head, then freeze or fine-tune.",
+  "suite": "The notions recalled come from episode 3 (Everything is a tensor: matrices, GPUs and frameworks) and episode 7 (The Transformer block: the piece you stack); episode 14, CLIP: text and images in the same space, builds on them.",
+  "notions": [
+    {
+      "terme": "Pooling",
+      "definition": "A summary of a block of values (max or average) that reduces resolution without any weights.",
+      "exemple": "2×2 max pooling on [[1,3],[2,8]] keeps 8; resolution goes from 224 down to 7 across the network."
+    },
+    {
+      "terme": "Backbone and head",
+      "definition": "The backbone extracts feature maps; the head converts them into class scores.",
+      "exemple": "Backbone (3,224,224) → (512,7,7), then global average, a linear layer with 1000 scores, softmax."
+    },
+    {
+      "terme": "Residual block",
+      "definition": "A block whose output is <code>x + F(x)</code>: <code>x</code> is the input, <code>F</code> what the block computes. The gradient has a direct path.",
+      "exemple": "It lets ResNet reach 152 layers; it also appears in the Transformer block."
+    },
+    {
+      "terme": "Patch",
+      "definition": "A square of pixels, flattened and projected into an embedding, treated as a token by a Vision Transformer.",
+      "exemple": "A 16×16×3 patch gives 768 values, projected into a 768-dimensional embedding."
+    },
+    {
+      "terme": "Transfer learning",
+      "definition": "Reusing a pre-trained model by replacing its head, then freezing or fine-tuning the backbone.",
+      "exemple": "ResNet pre-trained on ImageNet (1.28 million images), a 2-output head for dogs/cats with 500 photos."
+    }
+  ],
+  "questions": [
+    {
+      "question": "What do the filters in the first layers capture compared with the last ones?",
+      "reponse": "The first layers capture edges and textures, the last ones object parts: an observed tendency, not a programmed rule."
+    },
+    {
+      "question": "How does a Vision Transformer turn an image into a sequence, and what is the price?",
+      "reponse": "It cuts it into patches, projects them into embeddings, and adds a CLS token and positions. With no locality bias, it requires massive pre-training (14 to 300 million images)."
+    },
+    {
+      "question": "Why do we almost always start from a pre-trained model?",
+      "reponse": "Pre-training has already paid for the data and compute. You change the head, then freeze or fine-tune with a low learning rate: 500 images and a few minutes are enough."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The Vision Transformer is strictly better than the CNN.",
+      "realite": "With no locality bias, it loses to a CNN at small scale. Its attention also costs the square of the number of patches."
+    },
+    {
+      "idee": "Patches work like the words of a vocabulary.",
+      "realite": "A patch has no discrete ID and no dictionary: it is a region of pixels linearly projected. The analogy is handy, not an equivalence."
+    },
+    {
+      "idee": "Transfer learning works equally well whatever the image.",
+      "realite": "If the images look little like ImageNet (radiology, satellite), the gain shrinks and full fine-tuning is needed. You also inherit the biases of the original model."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "matrice",
+      "titre": "Why a 3×3 filter responds to vertical edges",
+      "lignes": [
+        "top",
+        "middle",
+        "bottom"
+      ],
+      "colonnes": [
+        "left",
+        "center",
+        "right"
+      ],
+      "valeurs": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "format": "nombre",
+      "note": "Pixel values chosen for the example. Hand-written filter: in a real network, the weights are learned.",
+      "etapes": [
+        {
+          "texte": "Nine grayscale pixels: the left side is 0, the right side is 100. A sharp edge separates the two."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "texte": "The filter weighs −1 on the left column: 3 × (−1 × 0) = 0."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "texte": "It weighs 0 in the center: this column doesn't count."
+        },
+        {
+          "cellules": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "texte": "It weighs +1 on the right: 3 × (1 × 100) = 300. Total 300: vertical edge detected."
+        },
+        {
+          "texte": "On a uniform area of 100, −300 + 300 = 0: nothing to report. We shift by one pixel, same weights."
+        }
+      ]
+    },
+    {
+      "type": "barres",
+      "titre": "Why shared weights make convolution so economical",
+      "unite": "weights",
+      "log": true,
+      "barres": [
+        {
+          "nom": "One dense layer, 1000 neurons",
+          "valeur": 150528000
+        },
+        {
+          "nom": "64 filters 3×3×3 (no bias)",
+          "valeur": 1728
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Flattened image: 150,528 values into 1000 neurons, so 150,528 × 1000 ≈ 150 million weights."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "64 filters of 27 weights (3×3×3), reused at every position: 1,728 weights, whatever the image size. Logarithmic scale."
+        }
+      ]
+    },
+    {
+      "type": "flux",
+      "titre": "How the image becomes a sequence for a Transformer",
+      "noeuds": [
+        {
+          "nom": "Image",
+          "detail": "224×224×3"
+        },
+        {
+          "nom": "Patches",
+          "detail": "196 of 16×16×3"
+        },
+        {
+          "nom": "Embeddings",
+          "detail": "196 × 768"
+        },
+        {
+          "nom": "Encoder",
+          "detail": "+ CLS, positions"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "150,528 values",
+          "texte": "We start from the raw image, a 224×224×3 tensor."
+        },
+        {
+          "actif": 1,
+          "objet": "14 × 14 squares",
+          "texte": "We cut it into 16×16-pixel squares: 14 × 14 = 196 patches of 768 values."
+        },
+        {
+          "actif": 2,
+          "objet": "196 vectors",
+          "texte": "Each flattened patch is multiplied by a learned matrix: a 768-dimensional embedding."
+        },
+        {
+          "actif": 3,
+          "objet": "196×196 attention",
+          "texte": "We add CLS and positions. Each patch sees all the others: 196 × 196 = 38,416 scores per head."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "essentiel": "A <strong>neuron</strong> computes a weighted sum of its inputs, adds a bias, then applies an activation. Without <strong>non-linearity</strong> (ReLU), stacking layers amounts to a single linear function. A <strong>loss function</strong> boils the error down to one number; to classify, we pass the logits through a <strong>softmax</strong> and measure the <strong>cross-entropy</strong>. <strong>Backpropagation</strong> applies the chain rule in reverse to get the gradient of each weight, which is then corrected by a small step: learning is this loop.",
+  "suite": "This episode (1 of 26) opens the course, with no prerequisites; episode 2, \"Training in practice: optimizers, hyperparameters, overfitting\", extends backpropagation by tuning the step size and optimizers.",
+  "notions": [
+    {
+      "terme": "Perceptron",
+      "definition": "An artificial neuron: weighted sum of the inputs plus a bias, then a decision.",
+      "exemple": "z = 2×0.8 - 3×0.2 + 0.5 = 1.5 > 0: \"muffin\"."
+    },
+    {
+      "terme": "Activation function",
+      "definition": "Non-linear function applied to a neuron's output, which stops layers from collapsing into one.",
+      "exemple": "ReLU between two layers: x = -2 gives -4, x = 2 gives 11."
+    },
+    {
+      "terme": "Loss function",
+      "definition": "A number measuring the model's error, averaged over a batch; training means driving it down.",
+      "exemple": "Truth 1, prediction 0.1: squared error 0.81; prediction 0.9: 0.01."
+    },
+    {
+      "terme": "Softmax and cross-entropy",
+      "definition": "Softmax turns logits into probabilities; cross-entropy is -ln(p) for the true class.",
+      "exemple": "Logits [2; 1]: 0.73 and 0.27; loss ≈ 0.31, but ≈ 2.3 if the right label only gets 0.10."
+    },
+    {
+      "terme": "Gradient",
+      "definition": "Derivative of the loss with respect to a weight: its slope, which shows which way to correct.",
+      "exemple": "With y = w·x, x = 2, w = 0.5, t = 3: dL/dw = -8."
+    },
+    {
+      "terme": "Backpropagation",
+      "definition": "The chain rule applied in reverse on the computation graph to obtain all the gradients.",
+      "exemple": "<code>loss.backward()</code> replays the forward pass in reverse using the stored values, like a cache."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Write the computation of a neuron and say what non-linearity is for.",
+      "reponse": "<code>y = f(Σ w<sub>i</sub>·x<sub>i</sub> + b)</code>: inputs <code>x<sub>i</sub></code>, weights <code>w<sub>i</sub></code>, bias <code>b</code>, activation <code>f</code>. Without non-linearity, stacked layers reduce to a single linear transformation."
+    },
+    {
+      "question": "Why use cross-entropy for classification?",
+      "reponse": "It equals -ln(p) for the true class: it heavily punishes confident mistakes and gives good gradients even far from the right answer."
+    },
+    {
+      "question": "Walk through backpropagation on y = w·x with x = 2, w = 0.5, t = 3.",
+      "reponse": "Forward pass: y = 1, L = (y - t)² = 4. Backward: dL/dy = 2(y - t) = -4, dy/dw = x = 2, so dL/dw = -8. With a step of 0.1, w becomes 1.3 and L drops to 0.16."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "The more layers, the more expressive the network, no matter what.",
+      "realite": "Without a non-linear activation, a hundred layers are worth a single linear layer."
+    },
+    {
+      "idee": "The framework derives the formulas to compute gradients.",
+      "realite": "It does automatic differentiation: it records the graph during the forward pass and produces numerical values, not symbolic expressions."
+    },
+    {
+      "idee": "A softmax output of 0.73 means the model is right three times out of four.",
+      "realite": "These are model outputs, not necessarily calibrated: not observed success frequencies."
+    }
+  ],
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "How a neuron decides: muffin or chihuahua",
+      "noeuds": [
+        {
+          "nom": "Inputs",
+          "detail": "brightness, edges"
+        },
+        {
+          "nom": "Weights",
+          "detail": "2 and -3"
+        },
+        {
+          "nom": "Sum + bias",
+          "detail": "z = 1.5"
+        },
+        {
+          "nom": "Decision",
+          "detail": "sign of z"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "x1 = 0.8; x2 = 0.2",
+          "texte": "The photo is reduced to two numbers: brightness 0.8 and edge sharpness 0.2."
+        },
+        {
+          "actif": 1,
+          "objet": "w1 = 2; w2 = -3",
+          "texte": "Each input has a weight. The sharpness weight is negative: sharp edges push away from \"muffin\"."
+        },
+        {
+          "actif": 2,
+          "objet": "2×0.8 - 3×0.2 + 0.5",
+          "texte": "We add 1.6 and -0.6, giving 1, then the bias 0.5: z = 1.5."
+        },
+        {
+          "actif": 3,
+          "objet": "z > 0: muffin",
+          "texte": "z is positive: the perceptron answers \"muffin\"."
+        }
+      ],
+      "note": "Weights chosen by hand here; in a real network, training learns them."
+    },
+    {
+      "type": "courbe",
+      "titre": "Why depth is useless without an activation",
+      "x": {
+        "nom": "input x"
+      },
+      "y": {
+        "nom": "output"
+      },
+      "series": [
+        {
+          "nom": "two linear layers: 6x - 1",
+          "points": [
+            [
+              -2,
+              -13
+            ],
+            [
+              -1,
+              -7
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              11
+            ]
+          ]
+        },
+        {
+          "nom": "with ReLU in between",
+          "points": [
+            [
+              -2,
+              -4
+            ],
+            [
+              -1,
+              -4
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              11
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "series": [
+            0
+          ],
+          "texte": "Two linear layers, 3·(2x + 1) - 4, simplify to 6x - 1: a single straight line."
+        },
+        {
+          "series": [
+            0,
+            1
+          ],
+          "jusqua": 0,
+          "texte": "With ReLU: for x = -2, the first layer gives -3, clipped to 0; the output is -4, versus -13 for the line."
+        },
+        {
+          "series": [
+            0,
+            1
+          ],
+          "texte": "For x = 2: 5 then 11, same as the line. On the left, the curve bends: it has an elbow."
+        }
+      ],
+      "note": "Exact values from the example, plotted at integer x."
+    },
+    {
+      "type": "reseau",
+      "titre": "How the error flows back and corrects the weights",
+      "couches": [
+        {
+          "nom": "Inputs",
+          "n": 2
+        },
+        {
+          "nom": "Hidden layer",
+          "n": 4
+        },
+        {
+          "nom": "Output",
+          "n": 2
+        }
+      ],
+      "entrees": [
+        "brightness",
+        "edges"
+      ],
+      "sorties": [
+        "muffin",
+        "chihuahua"
+      ],
+      "etapes": [
+        {
+          "phase": "repos",
+          "texte": "Each line is a weight, initially set at random."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.27,
+            0.73
+          ],
+          "texte": "Forward pass on a muffin: the softmax wrongly answers \"chihuahua\" at 73%."
+        },
+        {
+          "phase": "erreur",
+          "texte": "Cross-entropy measures the gap with the truth: a single number, the loss."
+        },
+        {
+          "phase": "retour",
+          "texte": "The gradient flows back layer by layer, reusing the stored values."
+        },
+        {
+          "phase": "ajuste",
+          "texte": "Each weight moves by a small step, in the direction that lowers the loss."
+        },
+        {
+          "phase": "avant",
+          "scores": [
+            0.6,
+            0.4
+          ],
+          "texte": "Same photo: \"muffin\" now comes out ahead. Repeat millions of times, and that is training."
+        }
+      ],
+      "note": "Illustrative scores: only the principle of the loop matters."
+    }
+  ]
+}

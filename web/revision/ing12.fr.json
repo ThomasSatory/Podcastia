@@ -1,0 +1,222 @@
+{
+  "essentiel": "Un modèle <strong>mixture of experts</strong> (MoE) remplace le feed-forward unique de chaque bloc par 64 feed-forward et un routeur qui n'en garde que 2 par token : on stocke 970 milliards de paramètres, mais chaque token n'en traverse que 40 milliards (~4 %). Le calcul baisse, pas la mémoire. Côté contexte, deux obstacles : l'attention en <code>n × n</code>, que <strong>FlashAttention</strong> évite de stocker, et les positions jamais vues à l'entraînement, que l'extension de <strong>RoPE</strong> recompresse. Enfin, une grande fenêtre ne garantit pas une bonne exploitation : le softmax dilue l'attention, surtout au milieu.",
+  "scenes": [
+    {
+      "type": "flux",
+      "titre": "Pourquoi 970 milliards stockés ne coûtent que 40 milliards de calcul",
+      "noeuds": [
+        {
+          "nom": "Token",
+          "detail": "vecteur de 4096 nombres"
+        },
+        {
+          "nom": "Routeur",
+          "detail": "matrice 4096 × 64"
+        },
+        {
+          "nom": "Top-2",
+          "detail": "2 experts sur 64"
+        },
+        {
+          "nom": "Somme pondérée",
+          "detail": "0,7 A + 0,3 B"
+        }
+      ],
+      "etapes": [
+        {
+          "actif": 0,
+          "objet": "x, 4096 nombres",
+          "texte": "Un token arrive sous forme d'un vecteur de 4096 nombres, déjà passé par l'attention."
+        },
+        {
+          "actif": 1,
+          "objet": "64 scores",
+          "texte": "Le routeur, une couche linéaire, multiplie ce vecteur par une matrice 4096 × 64 : un score par expert."
+        },
+        {
+          "actif": 2,
+          "objet": "experts A et B",
+          "texte": "On garde les 2 meilleurs scores. Les 62 autres experts ne calculent rien, mais restent en mémoire."
+        },
+        {
+          "actif": 3,
+          "objet": "0,7 × A(x) + 0,3 × B(x)",
+          "texte": "Un softmax sur ces deux scores donne les poids. Actifs : 10 + 2 × 15 = 40 milliards, soit ~4 % de 970."
+        }
+      ],
+      "note": "Chiffres arrondis d'un modèle fictif ; les vrais modèles varient (experts partagés, top-k différent)."
+    },
+    {
+      "type": "barres",
+      "titre": "Dix fois moins de calcul, mais toute la mémoire à payer",
+      "unite": "milliards de paramètres",
+      "barres": [
+        {
+          "nom": "Dense : paramètres actifs",
+          "valeur": 400
+        },
+        {
+          "nom": "MoE : paramètres actifs",
+          "valeur": 40
+        },
+        {
+          "nom": "MoE : paramètres stockés",
+          "valeur": 970
+        }
+      ],
+      "etapes": [
+        {
+          "montre": [
+            0
+          ],
+          "texte": "Un dense de 400 milliards : environ 2 FLOPs par paramètre actif, soit ~800 GFLOPs par token."
+        },
+        {
+          "montre": [
+            0,
+            1
+          ],
+          "accent": [
+            1
+          ],
+          "texte": "Le MoE n'active que 40 milliards : ~80 GFLOPs par token, dix fois moins."
+        },
+        {
+          "montre": [
+            0,
+            1,
+            2
+          ],
+          "accent": [
+            2
+          ],
+          "texte": "Mais il faut charger les 970 milliards : environ 970 Go en 8 bits, répartis sur plusieurs GPU."
+        }
+      ],
+      "note": "Règle empirique de 2 FLOPs par paramètre actif ; elle ignore l'attention et le KV cache."
+    },
+    {
+      "type": "courbe",
+      "titre": "Pourquoi le fait caché au milieu du contexte se retrouve moins bien",
+      "illustratif": true,
+      "x": {
+        "nom": "position du fait dans le contexte (%)"
+      },
+      "y": {
+        "nom": "taux de réussite (%)"
+      },
+      "series": [
+        {
+          "nom": "retrouve le fait caché",
+          "points": [
+            [
+              0,
+              98
+            ],
+            [
+              10,
+              92
+            ],
+            [
+              25,
+              78
+            ],
+            [
+              40,
+              65
+            ],
+            [
+              50,
+              62
+            ],
+            [
+              60,
+              66
+            ],
+            [
+              75,
+              80
+            ],
+            [
+              90,
+              94
+            ],
+            [
+              100,
+              99
+            ]
+          ]
+        }
+      ],
+      "etapes": [
+        {
+          "jusqua": 10,
+          "texte": "Test de l'aiguille : un fait caché au début du texte est presque toujours retrouvé."
+        },
+        {
+          "jusqua": 50,
+          "texte": "En le déplaçant vers le centre, le taux de réussite chute."
+        },
+        {
+          "jusqua": 50,
+          "repere": {
+            "x": 50,
+            "nom": "milieu : poids dilué"
+          },
+          "texte": "Le softmax répartit un budget total de 1 sur des milliers de tokens : le poids du bon token s'y dilue."
+        },
+        {
+          "texte": "Près de la fin, le taux remonte : courbe en U. D'où la règle : l'essentiel au début et à la fin."
+        }
+      ],
+      "note": "Forme typique, valeurs inventées ; l'effet varie selon les modèles et s'atténue sur les plus récents."
+    }
+  ],
+  "notions": [
+    {
+      "terme": "Paramètres totaux et actifs",
+      "definition": "Les totaux sont tout ce qu'on stocke ; les actifs, ce qu'un token traverse, et ils fixent le calcul.",
+      "exemple": "970 milliards au total, 40 milliards actifs (10 partagés + 2 × 15)."
+    },
+    {
+      "terme": "Routeur",
+      "definition": "Couche linéaire apprise qui note chaque expert, garde les top-k et pondère leurs sorties par softmax.",
+      "exemple": "Un terme d'équilibrage dans la perte évite qu'il n'envoie presque tout vers 3 experts."
+    },
+    {
+      "terme": "FlashAttention",
+      "definition": "Calcul exact de l'attention par blocs dans la SRAM, avec softmax incrémental, sans stocker la matrice n × n.",
+      "exemple": "À n = 100 000, la matrice ferait ~20 Go en 16 bits pour une tête et une couche ; elle n'est jamais écrite."
+    },
+    {
+      "terme": "Extension de RoPE",
+      "definition": "Recompression des angles de rotation (interpolation, YaRN, ajustement de la base), suivie d'un bref affinage.",
+      "exemple": "128 000 positions ramenées dans la plage de 8 000 vue à l'entraînement."
+    }
+  ],
+  "questions": [
+    {
+      "question": "Dans une couche MoE à 64 experts et top-2, qu'économise-t-on et que ne gagne-t-on pas ?",
+      "reponse": "On économise le calcul : ~80 GFLOPs par token contre ~800 pour un dense de 400 milliards. Rien en mémoire : les 64 experts restent chargés."
+    },
+    {
+      "question": "Qu'est-ce qui limite la longueur de contexte, et quelle technique répond à quoi ?",
+      "reponse": "Le coût de l'attention en <code>n × n</code> et les positions jamais vues. FlashAttention calcule par blocs (mémoire linéaire, calcul toujours quadratique) ; l'extension de RoPE recompresse les angles, puis on affine."
+    },
+    {
+      "question": "Pourquoi un contexte d'un million de tokens ne garantit-il pas une bonne exploitation ?",
+      "reponse": "Le softmax répartit un budget de poids de 1 sur des milliers de tokens : un passage pertinent est dilué. Retrouver un fait isolé est aussi plus facile que raisonner sur plusieurs indices dispersés."
+    }
+  ],
+  "pieges": [
+    {
+      "idee": "Chaque expert est spécialisé : un pour les maths, un pour le code, un pour le droit.",
+      "realite": "Les experts captent surtout des régularités de bas niveau (syntaxe, motifs de tokens). Le routeur ressemble plus à un hachage appris qu'à un comité de spécialistes."
+    },
+    {
+      "idee": "Un MoE à 40 milliards actifs coûte autant à servir qu'un modèle de 40 milliards.",
+      "realite": "Le calcul est comparable, mais il faut héberger les 970 milliards de paramètres sur plusieurs GPU, et un grand batch réveille presque tous les experts."
+    }
+  ],
+  "suite": "Cet épisode prolonge l'attention (épisode 6, L'attention : requêtes, clés et valeurs), le bloc Transformer et RoPE (épisode 7, Le bloc Transformer : la pièce qu'on empile) et le KV cache (épisode 9, Générer du texte : logits, échantillonnage et KV cache) ; l'épisode 13, La vision : des convolutions aux Vision Transformers, lui succède."
+}
