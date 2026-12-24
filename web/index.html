@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#23201d">
-<title>Papiers IA de la semaine</title>
-<meta name="description" content="Un podcast sur la recherche en IA, en français et en anglais : les papiers qui comptent, expliqués simplement. Et les bases pour qui débute, avec transcript et résumé animé.">
-<link rel="alternate" type="application/rss+xml" title="Papiers IA de la semaine (FR)" href="feed.xml">
-<link rel="alternate" type="application/rss+xml" title="AI Papers of the Week (EN)" href="feed-en.xml">
+<title>Actu et papiers IA de la semaine</title>
+<meta name="description" content="Un podcast sur l’IA, en français et en anglais : l’actualité de la semaine et les papiers de recherche qui comptent, expliqués simplement. Et les bases pour qui débute, avec transcript et résumé animé.">
+<link rel="alternate" type="application/rss+xml" title="Actu et papiers IA de la semaine (FR)" href="feed.xml">
+<link rel="alternate" type="application/rss+xml" title="AI News and Papers of the Week (EN)" href="feed-en.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -299,6 +299,8 @@
   ol.papers li { counter-increment: p; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
   ol.papers li:first-child { padding-top: 4px; }
   ol.papers li::before { content: counter(p, decimal-leading-zero); font: 600 14px/1.4 var(--display); color: var(--ink-3); }
+  h3.src { margin: 0 0 12px; font: 600 15px/1.4 var(--display); }
+  ol.papers + h3.src { margin-top: 28px; }
   ol.papers .pt { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
   ol.papers .pl { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
   ol.papers a { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 600; text-decoration: none; color: var(--ink-2); transition: border-color .15s ease, color .15s ease; }
@@ -392,7 +394,7 @@
 <body>
 <main>
   <header class="top">
-    <a class="brand" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#f2b33d"/><circle cx="15" cy="15" r="4.5" fill="#23201d"/><path d="M15 0a15 15 0 0 1 15 15H15z" fill="#d9472b"/></svg><span data-i18n="brand">Papiers IA de la semaine</span></a>
+    <a class="brand" href="#"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#f2b33d"/><circle cx="15" cy="15" r="4.5" fill="#23201d"/><path d="M15 0a15 15 0 0 1 15 15H15z" fill="#d9472b"/></svg><span data-i18n="brand">Actu et papiers IA de la semaine</span></a>
     <nav data-i18n-aria="navLabel" aria-label="Rubriques">
       <a class="hide-s" href="#actu" data-i18n="navActu">L’actualité</a>
       <a class="hide-s" href="#bases" data-i18n="navBases">Les bases</a>
@@ -407,7 +409,7 @@
 
   <section id="actu">
     <div class="sh">
-      <div><h1 data-i18n="actuTitle">L’actualité des papiers</h1><p data-i18n="actuLead">Chaque semaine, les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les papiers sont dans l’épisode.</p></div>
+      <div><h1 data-i18n="actuTitle">L’actualité de l’IA</h1><p data-i18n="actuLead">Chaque semaine, l’actualité de l’IA et les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les sources sont dans l’épisode.</p></div>
       <span class="count" id="dailyCount"></span>
     </div>
     <ul class="crate" id="dailyList" style="margin-top:32px"></ul>
@@ -638,7 +640,7 @@
 
   /** Un épisode : champs fixes + champs de langue (title, url…) lus dans la langue choisie, ou l'autre à défaut. */
   function episode(o) {
-    const e = Object.assign({ papers: [], part: "", ep: 0 }, o);
+    const e = Object.assign({ papers: [], actus: [], part: "", ep: 0 }, o);
     const g = f => ({ get() { return e.L[f]; }, enumerable: true });
     return Object.defineProperties(e, {
       lang: { get: () => e.langs[P.lang] ? P.lang : LANGS.find(l => e.langs[l]) },
@@ -660,7 +662,7 @@
       restored = true;
     };
     document.title = e.title + " · " + T("brand");
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: T("brand"), album: e.base ? P.trackName(e.track) : "L’actualité des papiers" });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: e.title, artist: T("brand"), album: e.base ? P.trackName(e.track) : "L’actualité de l’IA" });
   }
 
   audio.onplay = audio.onpause = () => emit("play", !audio.paused);
@@ -715,7 +717,7 @@
       const fr = c.langs?.fr?.audio;
       return episode({ id: String(c.id), guid: fr ? String(fr).split("/").pop() : c.id + ".mp3", kind: c.kind, base, week, track: base ? c.kind : null,
         ep: +c.n || 0, part: c.part || "", date, monday: monday(m ? day(m[1]) : date),
-        papers: Array.isArray(c.papers) ? c.papers : [], langs });
+        papers: Array.isArray(c.papers) ? c.papers : [], actus: Array.isArray(c.actus) ? c.actus : [], langs });
     }).filter(Boolean);
   }
   function monday(d) { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); x.setHours(0, 0, 0, 0); return x; }
@@ -803,9 +805,9 @@ const P = window.Podcast, $ = id => document.getElementById(id), esc = P.esc;
 /* —— Textes de l'interface —— */
 const I18N = {
   fr: {
-    brand: "Papiers IA de la semaine", navLabel: "Rubriques", navActu: "L’actualité", navBases: "Les parcours", navIdeas: "Idées", rss: "Flux RSS", langLabel: "Langue des épisodes",
-    actuTitle: "L’actualité des papiers",
-    actuLead: "Chaque semaine, les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les papiers sont dans l’épisode.",
+    brand: "Actu et papiers IA de la semaine", navLabel: "Rubriques", navActu: "L’actualité", navBases: "Les parcours", navIdeas: "Idées", rss: "Flux RSS", langLabel: "Langue des épisodes",
+    actuTitle: "L’actualité de l’IA",
+    actuLead: "Chaque semaine, l’actualité de l’IA et les papiers de recherche qui comptent, triés sur le volet et expliqués simplement. Les liens vers les sources sont dans l’épisode.",
     basesTitle: "Les bases", basesLead: "Pour qui débute : comprendre l’IA pas à pas, sans prérequis. À écouter dans l’ordre, avec le transcript et un résumé animé pour chaque épisode.",
     ideasTitle: "La boîte à idées", ideasLead: "Un sujet que tu aimerais entendre expliqué ? Propose-le, ou vote pour ceux des autres.",
     fSubject: "Le sujet", fSubjectPh: "Ex. : comment marchent les agents", fDetails: "Ce qui t’intéresse dedans", fOptional: "(facultatif)",
@@ -831,16 +833,16 @@ const I18N = {
     textSize: "Taille du texte", textDown: "Texte plus petit", textUp: "Texte plus grand", kFocus: "plein écran du détail",
     search: "Chercher dans le transcript", prevHit: "Résultat précédent", nextHit: "Résultat suivant", hits: (i, n) => `${i} sur ${n}`, noHits: "Aucun résultat",
     openResume: "Ouvrir seul", resumePrint: "pour l’imprimer ou le garder",
-    tTranscript: "Transcript", tRevision: "Résumé", tEssentials: "L’essentiel", tPapers: "Papiers",
+    tTranscript: "Transcript", tRevision: "Résumé", tEssentials: "L’essentiel", tPapers: "Sources", sNews: "L’actualité", sPapers: "Les papiers",
     noTranscript: "Le transcript de cet épisode n’est pas encore disponible.", noRevision: "Pas encore de résumé pour cet épisode.",
-    noEssentials: "« L’essentiel » de cet épisode n’est pas encore disponible.", noPapers: "Les liens vers les papiers ne sont pas encore disponibles.",
+    noEssentials: "« L’essentiel » de cet épisode n’est pas encore disponible.", noPapers: "Les liens vers les sources ne sont pas encore disponibles.",
     txHint: "Choisis une réplique pour l’écouter à partir de là.", follow: "Revenir à la lecture", seekHere: "Écouter à partir de", revisionTitle: "Résumé",
-    revisionNote: "Résumé", essentialsNote: "L’essentiel de l’épisode, papier par papier.", pdf: "PDF", abs: "Page arXiv",
+    revisionNote: "Résumé", essentialsNote: "L’essentiel de l’épisode, sujet par sujet.", pdf: "PDF", abs: "Page arXiv",
   },
   en: {
-    brand: "AI Papers of the Week", navLabel: "Sections", navActu: "News", navBases: "Tracks", navIdeas: "Ideas", rss: "RSS feed", langLabel: "Episode language",
-    actuTitle: "Research news",
-    actuLead: "Every week, the research papers that matter, hand-picked and explained in plain words. Links to the papers are in each episode.",
+    brand: "AI News and Papers of the Week", navLabel: "Sections", navActu: "News", navBases: "Tracks", navIdeas: "Ideas", rss: "RSS feed", langLabel: "Episode language",
+    actuTitle: "AI news",
+    actuLead: "Every week, the AI news and research papers that matter, hand-picked and explained in plain words. Links to the sources are in each episode.",
     basesTitle: "The basics", basesLead: "For beginners: understand AI step by step, no prior knowledge needed. Best heard in order, with a transcript and an animated summary for every episode.",
     ideasTitle: "Idea box", ideasLead: "A topic you’d like explained? Suggest it, or vote for other people’s ideas.",
     fSubject: "Topic", fSubjectPh: "E.g. how AI agents work", fDetails: "What interests you about it", fOptional: "(optional)",
@@ -866,11 +868,11 @@ const I18N = {
     textSize: "Text size", textDown: "Smaller text", textUp: "Larger text", kFocus: "full-screen details",
     search: "Search the transcript", prevHit: "Previous match", nextHit: "Next match", hits: (i, n) => `${i} of ${n}`, noHits: "No matches",
     openResume: "Open on its own", resumePrint: "to print or keep it",
-    tTranscript: "Transcript", tRevision: "Summary", tEssentials: "Key points", tPapers: "Papers",
+    tTranscript: "Transcript", tRevision: "Summary", tEssentials: "Key points", tPapers: "Sources", sNews: "In the news", sPapers: "The papers",
     noTranscript: "The transcript for this episode isn’t available yet.", noRevision: "No summary for this episode yet.",
-    noEssentials: "No “Key points” for this episode yet.", noPapers: "Links to the papers aren’t available yet.",
+    noEssentials: "No “Key points” for this episode yet.", noPapers: "Links to the sources aren’t available yet.",
     txHint: "Pick a line to hear it from there.", follow: "Back to the current line", seekHere: "Play from", revisionTitle: "Summary",
-    revisionNote: "Summary", essentialsNote: "The episode’s key points, paper by paper.", pdf: "PDF", abs: "arXiv page",
+    revisionNote: "Summary", essentialsNote: "The episode’s key points, topic by topic.", pdf: "PDF", abs: "arXiv page",
   },
 };
 /** Textes propres à un parcours (titre, chapeau, mention courte), avec repli sur le nom de parcours.json. */
@@ -1081,7 +1083,7 @@ setBases(!!localStorage.getItem("bases-ouvertes"));
 $("basesFold").onclick = () => setBases($("basesList").hidden);
 
 /* —— Panneau de détail ——
- * Onglets : Papiers (épisodes de la semaine), Transcript, Résumé (« L'essentiel » pour la semaine).
+ * Onglets : Sources (actualités et papiers des épisodes de la semaine), Transcript, Résumé (« L'essentiel » pour la semaine).
  * Un seul défilement : l'en-tête part avec le texte, la barre du haut reprend alors le titre et un bouton lecture.
  * Plein écran : le panneau couvre la fenêtre (et l'écran entier là où le navigateur le permet), le lecteur reste visible. */
 let sheetEp = null, sheetTab = null, opener = null, focusMode = false, fsOurs = false, pushed = false;
@@ -1134,7 +1136,7 @@ function fillSheet(fresh = true) {
   paintSheetPlay();
   const tabs = tabsFor(e);
   if (!tabs.includes(sheetTab)) sheetTab = tabs[0];
-  $("shTabs").innerHTML = tabs.map(k => `<button role="tab" type="button" id="tab-${k}" aria-controls="tp-${k}" aria-selected="${k === sheetTab}" tabindex="${k === sheetTab ? 0 : -1}">${esc(tabName(k, e))}${k === "papers" && e.papers.length ? `<span class="n">${e.papers.length}</span>` : ""}</button>`).join("");
+  $("shTabs").innerHTML = tabs.map(k => `<button role="tab" type="button" id="tab-${k}" aria-controls="tp-${k}" aria-selected="${k === sheetTab}" tabindex="${k === sheetTab ? 0 : -1}">${esc(tabName(k, e))}${k === "papers" && e.papers.length + e.actus.length ? `<span class="n">${e.papers.length + e.actus.length}</span>` : ""}</button>`).join("");
   ["papers", "transcript", "revision"].forEach(k => { $("tp-" + k).hidden = k !== sheetTab; });
   $("tp-revision").innerHTML = ""; // rechargée à la demande
   if (fresh) $("shBody").scrollTop = 0;
@@ -1165,13 +1167,15 @@ new IntersectionObserver(([en]) => $("sheet").classList.toggle("scrolled", !!she
 
 const safeUrl = u => /^https?:\/\//i.test(String(u || "")) ? u : null;
 function fillPapers() {
-  const e = sheetEp, list = e.papers.filter(p => p && (p.title || p.url));
-  $("tp-papers").innerHTML = list.length ? `<ol class="papers">${list.map(p => {
-    const url = safeUrl(p.url), pdf = safeUrl(p.pdf);
-    return `<li><span class="pt">${esc(p.title || p.url)}</span><span class="pl">`
-      + (url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(/arxiv\.org/.test(url) ? "arXiv" : T("abs"))} ${ICON.ext}</a>` : "")
-      + (pdf ? `<a href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">${T("pdf")} ${ICON.ext}</a>` : "")
-      + `</span></li>`; }).join("")}</ol>` : `<p class="empty">${esc(T("noPapers"))}</p>`;
+  const e = sheetEp, papers = e.papers.filter(p => p && (p.title || p.url)), actus = e.actus.filter(a => a && a.title);
+  const link = (u, label) => (u = safeUrl(u)) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${ICON.ext}</a>` : "";
+  const list = items => `<ol class="papers">${items.map(([t, links]) => `<li><span class="pt">${esc(t)}</span><span class="pl">${links}</span></li>`).join("")}</ol>`;
+  const news = list(actus.map(a => [a.title[e.lang] || a.title.fr, link(a.url, a.source || "Source") + link(a.fellow, "Fellow News")]));
+  const research = list(papers.map(p => [p.title || p.url, link(p.url, /arxiv\.org/.test(p.url) ? "arXiv" : T("abs")) + link(p.pdf, T("pdf"))]));
+  // Les titres de partie ne servent que si l'épisode a de l'actualité.
+  $("tp-papers").innerHTML = !actus.length && !papers.length ? `<p class="empty">${esc(T("noPapers"))}</p>`
+    : (actus.length ? `<h3 class="src">${esc(T("sNews"))}</h3>${news}` : "")
+    + (papers.length ? (actus.length ? `<h3 class="src">${esc(T("sPapers"))}</h3>` : "") + research : "");
 }
 
 /* —— taille du texte de lecture (transcript et résumé), gardée dans ce navigateur —— */

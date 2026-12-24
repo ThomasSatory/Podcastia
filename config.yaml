@@ -2,9 +2,9 @@
 
 podcast:
   title: "Podcast IA"
-  description: "Les bases de l'IA, puis chaque semaine les papiers de recherche qui comptent, expliqués à plusieurs voix."
+  description: "Les bases de l'IA, puis chaque semaine l'actualité et les papiers de recherche qui comptent, expliqués à plusieurs voix."
   title_en: "AI Podcast"
-  description_en: "The basics of AI, then each week the research papers that matter, explained by several voices."
+  description_en: "The basics of AI, then each week the news and research papers that matter, explained by several voices."
   author: "Toam"
   language: "fr"
   # URL publique où le dossier public/ est servi (ton VPS). Sert au flux RSS.
@@ -37,6 +37,13 @@ selection:
   weekly_max_papers: 3
   weekly_shortlist_size: 8
   weekly_max_candidates: 60
+
+# Actualité IA de l'épisode de la semaine, racontée avant les papiers. Source : la veille de Fellow News
+# (https://www.fellow.news/mcp, gratuit et sans clé). Si elle est indisponible, l'épisode se fait avec les papiers seuls.
+actus:
+  actif: true
+  url: "https://www.fellow.news/api/mcp"
+  max: 5                 # nouvelles par épisode, environ une minute chacune
 
 # Les voix du podcast : autant de personnages que tu veux (2 à 4 conseillé).
 # Chaque épisode existe en français et en anglais : rôle et voix Gradium par langue.

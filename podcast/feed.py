@@ -3,7 +3,8 @@ d'écoute, programme des bases, transcripts, et copie de la page et des résumé
 
 Une entrée de state/episodes.json :
   {"id": "s00e04" | "2026-12-14-semaine", "kind": "bases" | "semaine", "date": "...", "episode": 4,
-   "papers": [{"id", "title", "url", "pdf"}], "langs": {"fr": {file, title, description, bytes, duration}, "en": {...}}}
+   "papers": [{"id", "title", "url", "pdf"}],
+   "actus": [{"title": {"fr", "en"}, "source", "url", "fellow"}], "langs": {"fr": {file, title, description, bytes, duration}, "en": {...}}}
 Les anciennes entrées (une langue, champs à plat) sont migrées à la lecture.
 """
 from __future__ import annotations
@@ -24,6 +25,11 @@ CHAMPS_LANGUE = ("file", "title", "description", "bytes", "duration")
 
 def paper_ref(pid: str, title: str) -> dict[str, str]:
     return {"id": pid, "title": title, "url": f"https://arxiv.org/abs/{pid}", "pdf": f"https://arxiv.org/pdf/{pid}"}
+
+
+def actu_ref(a: dict[str, Any]) -> dict[str, Any]:
+    """Actualité retenue (actus.py) → ce qu'on en publie : titres, source, lien d'origine et page Fellow News."""
+    return {"title": a["titre"], "source": a.get("source") or "", "url": a["url"], "fellow": a.get("fellow")}
 
 
 def _papiers_du_journal(eid: str) -> list[dict]:
@@ -182,6 +188,7 @@ def build_feed(cfg: dict[str, Any]) -> None:
             item["part"] = parties.get((item["kind"], int(e["episode"])), "")
         if e.get("kind") == "semaine":
             item["papers"] = [{k: p[k] for k in ("title", "url", "pdf") if k in p} for p in e.get("papers", [])]
+            item["actus"] = e.get("actus", [])
         item["langs"] = langs
         catalogue.append(item)
     C.write_json(C.PUBLIC_DIR / "catalogue.json", catalogue)

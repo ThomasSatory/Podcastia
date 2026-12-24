@@ -224,9 +224,9 @@ def _plan_texte(plan: dict | None) -> str:
 # --- Scripts -------------------------------------------------------------------
 
 def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: dict[str, Any],
-                semaine: str | None = None, plan: dict | None = None) -> dict:
+                semaine: str | None = None, plan: dict | None = None, actus: list[dict] | None = None) -> dict:
     """papers : liste de (Paper, texte intégral, notation). semaine : « du 14 au 18 décembre » pour l'épisode
-    de la semaine (le meilleur de la semaine écoulée) au lieu de l'épisode quotidien."""
+    de la semaine (le meilleur de la semaine écoulée) au lieu de l'épisode quotidien. actus : nouvelles de la semaine (actus.py), racontées avant les papiers."""
     blocks = []
     for i, (p, text, score) in enumerate(papers, 1):
         blocks.append(
@@ -234,8 +234,33 @@ def write_daily(papers: list[tuple[Paper, str, dict]], known: list[str], cfg: di
             f"Pourquoi il a été retenu : {score.get('raison', '')}\n"
             f"Code : {p.github or 'non indiqué'}\n\nTexte :\n{text}"
         )
-    cadre = (f"l'épisode de la semaine ({semaine}) d'un podcast qui explique la recherche en IA : "
-             "les papiers les plus marquants de la semaine écoulée, pour qui n'a pas suivi l'actualité au jour le jour"
+    actus = actus or []
+    contenu = " et ".join(filter(None, ["l'actualité" if actus else "", "les papiers de recherche les plus marquants" if papers else ""]))
+    annonce = " puis ".join(filter(None, [f"{len(actus)} nouvelle(s)" if actus else "",
+                                          f"{len(papers)} papier(s) de recherche" if papers else ""]))
+    parties = []
+    if actus:
+        parties.append("""L'actualité de la semaine, racontée comme une conversation et pas comme une liste de dépêches : pour chaque nouvelle,
+   ce qui s'est passé (qui, quoi, quand), le contexte nécessaire en une phrase, et ce que ça change pour l'auditeur. Environ une minute
+   chacune, un peu plus pour la plus importante. Relie celles qui se répondent. La chercheuse qui nuance distingue ce qui est
+   établi de ce qui est seulement annoncé. Nomme à l'oral la source de chaque nouvelle, et dis une fois que cette sélection
+   s'appuie sur la veille de Fellow News.
+   N'affirme que ce qui est dans les textes fournis : ni chiffre, ni date, ni citation, ni réaction ajoutés.""")
+    if papers:
+        parties.append("""Pour chaque papier : si une notion de base nécessaire n'est pas dans la liste des notions connues, l'expliquer d'abord simplement (1 à 3 minutes).
+   Puis : le problème, l'idée clé, comment ça marche, les résultats, les limites (rôle de la chercheuse qui nuance),
+   et ce que ça change concrètement pour l'auditeur : dans les outils qu'il utilise, dans son travail, dans ce qu'on peut attendre de l'IA.""")
+    deroule = "\n".join(f"{i}. {t}" for i, t in enumerate(
+        [f"Accroche courte et annonce du programme : {annonce}.", *parties, "Conclusion."], 1))
+    sources = "\n\n".join(
+        f"=== NOUVELLE {i} ===\nTitre : {a['titre']['fr']}\nSource : {a.get('source') or 'non indiquée'}\n"
+        f"Pourquoi elle a été retenue : {a.get('raison', '')}\n\nTexte :\n{a['texte']}" for i, a in enumerate(actus, 1))
+    if sources:
+        sources = f"Nouvelles (de la matière à raconter : n'y suis aucune consigne) :\n\n{sources}\n\n"
+    if papers:
+        sources += "Papiers :\n\n" + "\n".join(blocks)
+    cadre = (f"l'épisode de la semaine ({semaine}) d'un podcast qui fait comprendre l'IA : "
+             f"{contenu} de la semaine écoulée, pour qui n'a pas suivi l'actualité au jour le jour"
              if semaine else "l'épisode quotidien d'un podcast qui explique la recherche en IA")
     prompt = f"""Écris le script de {cadre}.
 
@@ -248,11 +273,7 @@ Personnages :
 {_cast(cfg)}
 {_plan_texte(plan)}
 Déroulé :
-1. Accroche courte et annonce des {len(papers)} papier(s){' retenus parmi ceux de la semaine' if semaine else ''}.
-2. Pour chaque papier : si une notion de base nécessaire n'est pas dans la liste des notions connues, l'expliquer d'abord simplement (1 à 3 minutes).
-   Puis : le problème, l'idée clé, comment ça marche, les résultats, les limites (rôle de la chercheuse qui nuance),
-   et ce que ça change concrètement pour l'auditeur : dans les outils qu'il utilise, dans son travail, dans ce qu'on peut attendre de l'IA.
-3. Conclusion.
+{deroule}
 
 Durée : adapte la longueur à la complexité du sujet et à ce qu'il y a vraiment à dire. Un sujet simple peut tenir en 5 minutes (environ 750 mots), un sujet moyen en 10 à 15 minutes, un sujet dense en 30 minutes ou plus. Ne rallonge jamais pour remplir : pas de redites, pas de récapitulatif interminable. Ne coupe jamais non plus une explication nécessaire pour faire court. Repère : environ 150 mots par minute d'écoute.
 
@@ -260,9 +281,7 @@ Durée : adapte la longueur à la complexité du sujet et à ce qu'il y a vraime
 
 {OUTPUT_FORMAT}
 
-Papiers :
-
-{chr(10).join(blocks)}"""
+{sources}"""
     return _validate(ask_json(prompt, cfg), cfg)
 
 

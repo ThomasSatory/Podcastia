@@ -6,14 +6,15 @@ Un podcast à trois voix pour une équipe mixte (curieux de tech, pour la plupar
 
 **Les parcours** : en plus des bases (débutants), d'autres programmes pour d'autres publics, au choix sur le site. Le **parcours ingénieur IA** (`curriculum-ingenieur.yaml`, 26 épisodes d'environ 20 minutes) s'adresse aux développeurs : réseaux de neurones, Transformer et attention, multimodal, RAG, agents, déploiement, MLOps. Chaque parcours a dans `config.yaml → parcours` son profil d'auditeurs, les rôles de ses personnages (mêmes voix), sa durée, ses identifiants (`ing01`…) et ses flux (`feed-ingenieur.xml`, `feed-ingenieur-en.xml`). Tout générer, en reprenant là où on s'est arrêté : `setsid nohup ./generer-parcours.sh ingenieur >/dev/null 2>&1 &` (journal `logs/parcours-ingenieur.log`) ; ou à la main : `course --parcours ingenieur --episodes 1-5`, `resume --parcours ingenieur --all`.
 
-**L'épisode de la semaine**, chaque dimanche soir, sur les papiers du lundi au dimanche (toute la semaine suivante pour l'écouter) :
+**L'épisode de la semaine**, chaque dimanche soir, sur l'actualité IA et les papiers du lundi au dimanche (toute la semaine suivante pour l'écouter) :
 
 1. récupère les papiers de recherche IA les plus votés de la semaine sur **Hugging Face Daily Papers** (sans ceux déjà racontés) ;
-2. confie le choix à un **agent éditorial** en deux étapes : présélection sur les résumés, puis lecture complète et décision (utilité, portée, solidité pour le public décrit dans `config.yaml` → `profile`). Une semaine sans papier assez solide, aucun épisode ; chaque décision est notée dans `state/decisions/` ;
+2. confie le choix à un **agent éditorial** en deux étapes : présélection sur les résumés, puis lecture complète et décision (utilité, portée, solidité pour le public décrit dans `config.yaml` → `profile`). Chaque décision est notée dans `state/decisions/` ;
 3. télécharge leur texte intégral sur arXiv ;
-4. fait **choisir les exemples** par deux appels qui se concertent (un idéateur propose plusieurs analogies du quotidien par notion, un critique qui joue des auditeurs non développeurs retient les meilleures ; plan dans `output/scripts/<id>.plan.json`), puis écrire le **dialogue** en français, et l'**adapter** à l'oral en anglais ;
-5. génère l'audio dans les deux langues avec **Gradium Full-Duplex**, avec de vrais temps de respiration (voir « Voix ») ;
-6. publie : flux RSS (`feed.xml` en français, `feed-en.xml` en anglais), catalogue de la page, transcripts, et « L'essentiel » avec les liens vers chaque papier (arXiv et PDF).
+4. choisit jusqu'à cinq **nouvelles de la semaine** dans la veille de [Fellow News](https://www.fellow.news) (`config.yaml` → `actus`), racontées avant les papiers, avec leur source ; si Fellow est indisponible, l'épisode se fait avec les papiers seuls, et une semaine sans papier assez solide garde un épisode d'actualité. Sans l'un ni l'autre, pas d'épisode ;
+5. fait **choisir les exemples** par deux appels qui se concertent (un idéateur propose plusieurs analogies du quotidien par notion, un critique qui joue des auditeurs non développeurs retient les meilleures ; plan dans `output/scripts/<id>.plan.json`), puis écrire le **dialogue** en français, et l'**adapter** à l'oral en anglais ;
+6. génère l'audio dans les deux langues avec **Gradium Full-Duplex**, avec de vrais temps de respiration (voir « Voix ») ;
+7. publie : flux RSS (`feed.xml` en français, `feed-en.xml` en anglais), catalogue de la page, transcripts, et « L'essentiel » avec les liens vers chaque nouvelle (source et page Fellow) et chaque papier (arXiv et PDF).
 
 Claude passe par le module commun **`claude-appel`** (dossier `claude-appel/`) : l'**API Anthropic** d'abord (crédits API du plan, quelques dizaines de centimes par épisode et par langue avec Sonnet 5.5), puis **`claude -p`** sur l'abonnement si l'API échoue. Sans le module, `claude -p` seul (`llm.backend: cli`).
 
@@ -150,6 +151,7 @@ Pour avoir plus de personnages, ajoute une entrée à `speakers` : le scénario 
 ```
 podcast/
   fetch.py    Hugging Face Daily Papers + PDF arXiv
+  actus.py    actualité de la semaine : veille Fellow News (serveur MCP) et choix des nouvelles
   select.py   notation de pertinence par Claude
   script.py   concertation sur les exemples, dialogues (semaine et bases), adaptation anglaise
   resume.py   résumés (parcours) et « L'essentiel » (semaine)
